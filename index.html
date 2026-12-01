@@ -18,11 +18,10 @@
     #sidebar {
       width: 150px;
       flex-shrink: 0;
-      background: #ffffff;
+      background: #fff;
       border-right: 1px solid #d9dee7;
       padding: 12px;
       overflow-y: auto;
-      transition: width 0.2s ease, padding 0.2s ease;
     }
     #sidebar.collapsed {
       width: 0;
@@ -56,7 +55,7 @@
       overflow: hidden;
     }
     .toolbar {
-      background: #ffffff;
+      background: #fff;
       border-bottom: 1px solid #d9dee7;
       padding: 8px 12px;
       display: flex;
@@ -65,15 +64,8 @@
       flex-wrap: wrap;
       flex-shrink: 0;
     }
-    .toolbar.draw-bar {
-      border-top: 1px solid #eef2f6;
-      background: #fafbfd;
-    }
-    .toolbar.sticker-bar {
-      border-top: 1px solid #eef2f6;
-      background: #f8fafc;
-      align-items: flex-start;
-    }
+    .toolbar.draw-bar { background: #fafbfd; }
+    .toolbar.sticker-bar { background: #f8fafc; align-items: flex-start; }
     .toolbar-divider {
       width: 1px;
       height: 20px;
@@ -90,387 +82,233 @@
       border-radius: 6px;
       white-space: nowrap;
     }
-    input[type="number"] {
-      width: 62px;
-      cursor: text;
-    }
+    input[type="number"] { width: 62px; cursor: text; }
     button:hover:not(:disabled) { background: #f1f5f9; }
-    button:disabled {
-      opacity: 0.45;
-      cursor: not-allowed;
-    }
-    button.active {
-      background: #1d4ed8;
-      color: #fff;
-      border-color: #1d4ed8;
-    }
-    input[type="range"] {
-      width: 82px;
-      vertical-align: middle;
-      cursor: pointer;
-    }
-    .inline-group {
-      display: inline-flex;
-      align-items: center;
-      gap: 5px;
-      font-size: 13px;
-    }
+    button:disabled { opacity: 0.45; cursor: not-allowed; }
+    button.active { background: #1d4ed8; color: #fff; border-color: #1d4ed8; }
+    input[type="range"] { width: 82px; vertical-align: middle; cursor: pointer; }
+    .inline-group { display: inline-flex; align-items: center; gap: 5px; font-size: 13px; }
 
-    .palette-wrapper {
-      position: relative;
-      display: inline-flex;
-      align-items: center;
-    }
+    .palette-wrapper { position: relative; display: inline-flex; align-items: center; }
     .palette-trigger {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      padding: 4px 8px;
-      background: #ffffff;
-      border: 1px solid #cbd5e1;
-      border-radius: 6px;
-      cursor: pointer;
-      font-size: 13px;
+      display: inline-flex; align-items: center; gap: 6px; padding: 4px 8px;
+      background: #fff; border: 1px solid #cbd5e1; border-radius: 6px; cursor: pointer; font-size: 13px;
     }
     .palette-swatch-preview {
-      width: 18px;
-      height: 18px;
-      border: 1px solid #64748b;
-      border-radius: 3px;
-      background: #ff0000;
-      display: inline-block;
+      width: 18px; height: 18px; border: 1px solid #64748b; border-radius: 3px;
+      background: #ff0000; display: inline-block;
     }
     .palette-popover {
-      display: none;
-      position: absolute;
-      top: calc(100% + 4px);
-      left: 0;
-      width: 236px;
-      background: #ffffff;
-      border: 1px solid #94a3b8;
-      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.18);
-      border-radius: 4px;
-      padding: 4px;
-      z-index: 100;
-      user-select: none;
+      display: none; position: absolute; top: calc(100% + 4px); left: 0; width: 236px;
+      background: #fff; border: 1px solid #94a3b8; box-shadow: 0 6px 18px rgba(0,0,0,0.18);
+      border-radius: 4px; padding: 4px; z-index: 100; user-select: none;
     }
-    .palette-popover.open {
-      display: block;
+    .palette-popover.open { display: block; }
+    .palette-auto-row, .palette-more-row {
+      display: flex; align-items: center; gap: 8px; padding: 5px 6px; cursor: pointer; border-radius: 3px; font-size: 13px;
     }
-    .palette-auto-row {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      padding: 5px 6px;
-      cursor: pointer;
-      border-radius: 3px;
-      font-size: 13px;
-    }
-    .palette-auto-row:hover { background: #e2e8f0; }
-    .palette-auto-box {
-      width: 18px;
-      height: 18px;
-      background: #ff0000;
-      border: 1px solid #64748b;
-    }
-    .palette-section-title {
-      background: #dde7f5;
-      color: #1e3a8a;
-      font-size: 12px;
-      font-weight: bold;
-      padding: 3px 6px;
-      margin: 4px 0;
-    }
-    .palette-grid-10 {
-      display: grid;
-      grid-template-columns: repeat(10, 1fr);
-      gap: 3px;
-      padding: 2px 4px;
-    }
-    .palette-shades-grid {
-      display: grid;
-      grid-template-columns: repeat(10, 1fr);
-      gap: 0 3px;
-      padding: 3px 4px 4px;
-    }
-    .palette-shade-col {
-      display: flex;
-      flex-direction: column;
-      border: 1px solid #cbd5e1;
-    }
-    .palette-cell {
-      width: 100%;
-      height: 16px;
-      border: 1px solid #cbd5e1;
-      cursor: pointer;
-      padding: 0;
-      border-radius: 0;
-    }
-    .palette-shade-col .palette-cell {
-      border: none;
-      height: 14px;
-    }
-    .palette-cell:hover, .palette-cell.active-color {
-      outline: 2px solid #ea580c;
-      outline-offset: -1px;
-      z-index: 2;
-    }
-    .palette-more-row {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      padding: 5px 6px;
-      margin-top: 4px;
-      border-top: 1px solid #e2e8f0;
-      cursor: pointer;
-      font-size: 13px;
-    }
-    .palette-more-row:hover { background: #e2e8f0; }
+    .palette-auto-row:hover, .palette-more-row:hover { background: #e2e8f0; }
+    .palette-more-row { margin-top: 4px; border-top: 1px solid #e2e8f0; }
+    .palette-auto-box { width: 18px; height: 18px; background: #ff0000; border: 1px solid #64748b; }
+    .palette-section-title { background: #dde7f5; color: #1e3a8a; font-size: 12px; font-weight: bold; padding: 3px 6px; margin: 4px 0; }
+    .palette-grid-10 { display: grid; grid-template-columns: repeat(10, 1fr); gap: 3px; padding: 2px 4px; }
+    .palette-shades-grid { display: grid; grid-template-columns: repeat(10, 1fr); gap: 0 3px; padding: 3px 4px 4px; }
+    .palette-shade-col { display: flex; flex-direction: column; border: 1px solid #cbd5e1; }
+    .palette-cell { width: 100%; height: 16px; border: 1px solid #cbd5e1; cursor: pointer; padding: 0; border-radius: 0; }
+    .palette-shade-col .palette-cell { border: none; height: 14px; }
+    .palette-cell:hover, .palette-cell.active-color { outline: 2px solid #ea580c; outline-offset: -1px; z-index: 2; }
 
-    .sticker-groups-wrap {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      flex-wrap: wrap;
-      flex: 1;
-      min-width: 0;
-    }
+    .sticker-groups-wrap { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; flex: 1; min-width: 0; }
     .sticker-group {
-      display: inline-flex;
-      align-items: center;
-      background: #ffffff;
-      border: 1px solid #cbd5e1;
-      border-radius: 7px;
-      padding: 2px 6px;
-      gap: 6px;
+      display: inline-flex; align-items: center; background: #fff;
+      border: 1px solid #cbd5e1; border-radius: 7px; padding: 2px 6px; gap: 6px;
     }
     .sticker-group-toggle {
-      display: inline-flex;
-      align-items: center;
-      gap: 4px;
-      padding: 2px 6px;
-      font-size: 12.5px;
-      font-weight: bold;
-      color: #1e293b;
-      background: #f1f5f9;
-      border: 1px solid #cbd5e1;
-      border-radius: 5px;
-      cursor: pointer;
+      display: inline-flex; align-items: center; gap: 4px; padding: 2px 6px;
+      font-size: 12.5px; font-weight: bold; color: #1e293b; background: #f1f5f9;
+      border: 1px solid #cbd5e1; border-radius: 5px; cursor: pointer;
     }
-    .sticker-group-toggle:hover {
-      background: #e2e8f0;
-    }
-    .sticker-group-items {
-      display: inline-flex;
-      align-items: center;
-      gap: 4px;
-      flex-wrap: wrap;
-    }
-    .sticker-group.collapsed .sticker-group-items {
-      display: none;
-    }
+    .sticker-group-toggle:hover { background: #e2e8f0; }
+    .sticker-group-items { display: inline-flex; align-items: center; gap: 4px; flex-wrap: wrap; }
+    .sticker-group.collapsed .sticker-group-items { display: none; }
     .sticker-btn {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      padding: 2px 5px;
-      background: #ffffff;
-      border: 1px solid #cbd5e1;
-      border-radius: 6px;
-      cursor: pointer;
+      display: inline-flex; align-items: center; justify-content: center; padding: 2px 5px;
+      background: #fff; border: 1px solid #cbd5e1; border-radius: 6px; cursor: pointer;
     }
-    .sticker-btn:hover {
-      background: #eff6ff;
-      border-color: #3b82f6;
-    }
-    #viewer-container {
-      flex: 1;
-      overflow: auto;
-      padding: 0;
-      text-align: left;
-    }
-    #viewer-container.hand-mode {
-      cursor: grab;
-    }
-    #viewer-container.hand-mode.hand-grabbing {
-      cursor: grabbing;
-      user-select: none;
-    }
-    #canvas-stack {
-      position: relative;
-      display: inline-block;
-      margin: 0;
-      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.12);
-      background: #fff;
-    }
-    #pdf-canvas {
-      display: block;
-    }
-    #draw-canvas {
-      position: absolute;
-      top: 0;
-      left: 0;
-      touch-action: none;
-      z-index: 3;
-    }
-    #vector-draw-layer {
-      position: absolute;
-      top: 0;
-      left: 0;
-      width: 100%;
-      height: 100%;
-      pointer-events: none;
-      overflow: visible;
-      z-index: 4;
-    }
-    #vector-draw-layer.drawing-active {
-      pointer-events: auto;
-      touch-action: none;
-    }
-    .vector-shape-group {
-      cursor: pointer;
-      pointer-events: auto;
-    }
-    .vector-shape-group.selected {
-      filter: drop-shadow(0 0 4px rgba(29, 78, 216, 0.85));
-    }
+    .sticker-btn:hover { background: #eff6ff; border-color: #3b82f6; }
+
+    #viewer-container { flex: 1; overflow: auto; padding: 0; text-align: left; }
+    #viewer-container.hand-mode { cursor: grab; }
+    #viewer-container.hand-mode.hand-grabbing { cursor: grabbing; user-select: none; }
+    #canvas-stack { position: relative; display: inline-block; margin: 0; box-shadow: 0 4px 16px rgba(0,0,0,0.12); background: #fff; }
+    #pdf-canvas { display: block; }
+    #draw-canvas { position: absolute; top: 0; left: 0; touch-action: none; z-index: 3; }
+    #vector-draw-layer { position: absolute; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; overflow: visible; z-index: 4; }
+    #vector-draw-layer.drawing-active { pointer-events: auto; touch-action: none; }
+    .vector-shape-group { cursor: pointer; pointer-events: auto; }
+    .vector-shape-group.selected { filter: drop-shadow(0 0 4px rgba(29,78,216,0.85)); }
     #eraser-cursor {
-      display: none;
-      position: absolute;
-      border: 1.5px solid #334155;
-      background: rgba(255, 255, 255, 0.28);
-      border-radius: 50%;
-      pointer-events: none;
-      transform: translate(-50%, -50%);
-      box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.85);
-      z-index: 9;
+      display: none; position: absolute; border: 1.5px solid #334155;
+      background: rgba(255,255,255,0.28); border-radius: 50%; pointer-events: none;
+      transform: translate(-50%, -50%); box-shadow: 0 0 0 1px rgba(255,255,255,0.85); z-index: 9;
     }
-    #overlay-layer {
-      position: absolute;
-      top: 0;
-      left: 0;
-      width: 100%;
-      height: 100%;
-      pointer-events: none;
-      overflow: hidden;
-      z-index: 5;
-    }
-    #overlay-layer.text-placing {
-      pointer-events: auto;
-      cursor: text;
-    }
-    .vector-sticker-item {
-      position: absolute;
-      cursor: move;
-      user-select: none;
-      touch-action: none;
-      pointer-events: auto;
-      z-index: 6;
-    }
-    .vector-sticker-item svg {
-      display: block;
-      overflow: visible;
-    }
-    .vector-sticker-item.selected svg {
-      filter: drop-shadow(0 0 4px rgba(29, 78, 216, 0.7));
-    }
+    #overlay-layer { position: absolute; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; overflow: hidden; z-index: 5; }
+    #overlay-layer.text-placing { pointer-events: auto; cursor: text; }
+    .vector-sticker-item { position: absolute; cursor: move; user-select: none; touch-action: none; pointer-events: auto; z-index: 6; }
+    .vector-sticker-item svg { display: block; overflow: visible; }
+    .vector-sticker-item.selected svg { filter: drop-shadow(0 0 4px rgba(29,78,216,0.7)); }
     .sticker-del-badge {
-      display: none;
-      position: absolute;
-      top: 100%;
-      left: 50%;
-      transform: translateX(-50%);
-      margin-top: 3px;
-      background: #dc2626;
-      color: #fff;
-      font-size: 11px;
-      padding: 1px 6px;
-      border-radius: 4px;
-      cursor: pointer;
-      white-space: nowrap;
-      z-index: 12;
+      display: none; position: absolute; top: 100%; left: 50%; transform: translateX(-50%);
+      margin-top: 3px; background: #dc2626; color: #fff; font-size: 11px; padding: 1px 6px;
+      border-radius: 4px; cursor: pointer; white-space: nowrap; z-index: 12;
     }
-    .vector-sticker-item.selected .sticker-del-badge {
-      display: inline-block;
-    }
+    .vector-sticker-item.selected .sticker-del-badge { display: inline-block; }
+
     .floating-text-box {
-      position: absolute;
-      padding: 0.15cm;
-      border: 1px dashed rgba(29, 78, 216, 0.65);
-      background: rgba(255, 255, 255, 0.88);
-      border-radius: 4px;
-      cursor: move;
-      user-select: none;
-      touch-action: none;
-      pointer-events: auto;
-      line-height: 1.3;
-      font-family: "Microsoft JhengHei", "Noto Sans TC", sans-serif;
-      font-weight: bold;
-      z-index: 7;
-      white-space: pre-wrap;
-      word-break: break-word;
-      overflow: visible;
+      position: absolute; padding: 0.15cm; border: 1px dashed rgba(29,78,216,0.65);
+      background: rgba(255,255,255,0.88); border-radius: 4px; cursor: move; user-select: none;
+      touch-action: none; pointer-events: auto; line-height: 1.3;
+      font-family: "Microsoft JhengHei", "Noto Sans TC", sans-serif; font-weight: bold;
+      z-index: 7; white-space: pre-wrap; word-break: break-word; overflow: visible;
     }
-    .floating-text-box.selected {
-      border: 1.5px solid #1d4ed8;
-      box-shadow: 0 2px 8px rgba(29, 78, 216, 0.25);
-    }
-    .floating-text-content {
-      display: block;
-      width: 100%;
-      height: 100%;
-    }
+    .floating-text-box.selected { border: 1.5px solid #1d4ed8; box-shadow: 0 2px 8px rgba(29,78,216,0.25); }
+    .floating-text-content { display: block; width: 100%; height: 100%; }
     .text-resize-handle {
-      display: none;
-      position: absolute;
-      right: -5px;
-      bottom: -5px;
-      width: 11px;
-      height: 11px;
-      background: #1d4ed8;
-      border: 1.5px solid #ffffff;
-      border-radius: 2px;
-      cursor: nwse-resize;
-      z-index: 11;
+      display: none; position: absolute; right: -5px; bottom: -5px; width: 11px; height: 11px;
+      background: #1d4ed8; border: 1.5px solid #fff; border-radius: 2px; cursor: nwse-resize; z-index: 11;
     }
-    .floating-text-box.selected .text-resize-handle {
-      display: block;
-    }
+    .floating-text-box.selected .text-resize-handle { display: block; }
     .floating-text-actions {
-      display: none;
-      position: absolute;
-      top: 100%;
-      left: 0;
-      margin-top: 4px;
-      gap: 4px;
-      background: #ffffff;
-      border: 1px solid #cbd5e1;
-      border-radius: 4px;
-      padding: 2px 5px;
-      font-size: 12px;
-      font-weight: normal;
-      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.12);
-      white-space: nowrap;
-      z-index: 10;
+      display: none; position: absolute; top: 100%; left: 0; margin-top: 4px; gap: 4px;
+      background: #fff; border: 1px solid #cbd5e1; border-radius: 4px; padding: 2px 5px;
+      font-size: 12px; font-weight: normal; box-shadow: 0 2px 6px rgba(0,0,0,0.12); white-space: nowrap; z-index: 10;
     }
-    .floating-text-box.selected .floating-text-actions {
-      display: inline-flex;
-    }
-    .floating-text-actions span {
-      cursor: pointer;
-      padding: 1px 5px;
-      color: #1e293b;
-    }
-    .floating-text-actions span:hover {
-      background: #e2e8f0;
-      border-radius: 3px;
-    }
-    .floating-text-actions span.del-btn {
-      color: #dc2626;
-    }
+    .floating-text-box.selected .floating-text-actions { display: inline-flex; }
+    .floating-text-actions span { cursor: pointer; padding: 1px 5px; color: #1e293b; }
+    .floating-text-actions span:hover { background: #e2e8f0; border-radius: 3px; }
+    .floating-text-actions span.del-btn { color: #dc2626; }
   </style>
 </head>
 <body>
   <aside id="sidebar">
     <h2>圖層 (Layers)</h2>
-    <div id="layers-list">正在
+    <div id="layers-list">正在載入 PDF 與圖層...</div>
+  </aside>
+
+  <section id="main">
+    <div class="toolbar">
+      <button id="toggle-sidebar">收合圖層</button>
+      <span class="toolbar-divider"></span>
+      <button id="zoom-out">縮小 (-)</button>
+      <span id="zoom-label">150%</span>
+      <button id="zoom-in">放大 (+)</button>
+      <button id="zoom-150">150%</button>
+      <button id="zoom-reset">重設 100%</button>
+      <span class="toolbar-divider"></span>
+      <button id="tool-hand-top">🖐 手抓移動</button>
+      <span class="toolbar-divider"></span>
+      <button id="layers-check-all">全部勾選</button>
+      <button id="layers-uncheck-all">全部取消</button>
+    </div>
+
+    <div class="toolbar draw-bar">
+      <strong style="font-size: 13.5px;">繪圖工具：</strong>
+      <button id="tool-none" class="active">瀏覽模式</button>
+      <button id="tool-hand">🖐 手抓移動</button>
+      <button id="tool-pen">隨意畫線</button>
+      <button id="tool-line">直線</button>
+      <button id="tool-arrow">箭頭</button>
+      <button id="tool-circle">圓形</button>
+      <button id="tool-rect">正方形</button>
+      <button id="tool-text">加文字</button>
+
+      <span class="inline-group">
+        <button id="tool-eraser">橡皮擦</button>
+        <input type="range" id="eraser-size" min="8" max="60" value="20" />
+        <span id="eraser-size-label">20</span>
+      </span>
+
+      <span class="toolbar-divider"></span>
+
+      <div class="palette-wrapper" id="palette-wrapper">
+        <button type="button" class="palette-trigger" id="palette-trigger">
+          <span>顏色</span>
+          <span class="palette-swatch-preview" id="palette-preview"></span>
+          <span style="font-size: 10px;">▼</span>
+        </button>
+        <input type="color" id="draw-color" value="#ff0000" style="position:absolute;opacity:0;width:0;height:0;pointer-events:none;" />
+        <div class="palette-popover" id="palette-popover">
+          <div class="palette-auto-row" id="palette-auto-btn"><span class="palette-auto-box"></span><span>自動(A)</span></div>
+          <div class="palette-section-title">佈景主題色彩</div>
+          <div class="palette-grid-10" id="palette-theme-top"></div>
+          <div class="palette-shades-grid" id="palette-theme-shades"></div>
+          <div class="palette-section-title">標準色彩</div>
+          <div class="palette-grid-10" id="palette-standard"></div>
+          <div class="palette-more-row" id="palette-more-btn"><span>🎨</span><span>其他色彩(M)...</span></div>
+        </div>
+      </div>
+
+      <label class="inline-group">線寬
+        <select id="line-width">
+          <option value="2">細</option>
+          <option value="5" selected>中等</option>
+          <option value="9">粗</option>
+        </select>
+      </label>
+
+      <label class="inline-group">字級(8-36)
+        <input type="number" id="font-size" min="8" max="36" value="20" />
+      </label>
+
+      <button id="draw-undo" disabled>復原上一步</button>
+      <button id="draw-clear">清除筆跡</button>
+      <span class="toolbar-divider"></span>
+      <button id="download-png">下載 PNG</button>
+    </div>
+
+    <div class="toolbar sticker-bar">
+      <strong style="font-size: 13.5px; padding-top: 4px;">向量貼紙區：</strong>
+      <div id="sticker-groups-container" class="sticker-groups-wrap"></div>
+      <span class="toolbar-divider"></span>
+      <label class="inline-group" style="padding-top: 4px;">貼紙大小
+        <input type="range" id="sticker-scale" min="0.3" max="3.0" step="0.1" value="1.0" />
+        <span id="sticker-scale-label">1.0x</span>
+      </label>
+    </div>
+
+    <div id="viewer-container">
+      <div id="canvas-stack">
+        <canvas id="pdf-canvas" width="600" height="360"></canvas>
+        <canvas id="draw-canvas" width="600" height="360"></canvas>
+        <svg id="vector-draw-layer" width="600" height="360" viewBox="0 0 600 360" xmlns="http://www.w3.org/2000/svg"></svg>
+        <div id="eraser-cursor"></div>
+        <div id="overlay-layer" style="width:600px;height:360px;"></div>
+      </div>
+    </div>
+  </section>
+
+  <script>
+    const FONT_FAMILY = '"Microsoft JhengHei", "Noto Sans TC", sans-serif';
+    const SVG_NS = 'http://www.w3.org/2000/svg';
+    const BASE_SCALE = 1.5;
+
+    function getPad015CmPx(zoomRatio = getZoomRatio()) {
+      return (0.15 / 2.54) * 96 * zoomRatio;
+    }
+
+    const THEME_BASE_COLORS = ['#ffffff','#000000','#eeece1','#1f497d','#4f81bd','#c0504d','#9bbb59','#8064a2','#4bacc6','#f79646'];
+    const THEME_SHADE_COLUMNS = [
+      ['#f2f2f2','#d9d9d9','#bfbfbf','#a6a6a6','#808080'],
+      ['#7f7f7f','#595959','#3f3f3f','#262626','#0d0d0d'],
+      ['#ddd9c3','#c4bd97','#938953','#494429','#1d1b10'],
+      ['#c6d9f0','#8db3e2','#548dd4','#17365d','#0f243e'],
+      ['#dbe5f1','#b8cce4','#95b3d7','#366092','#244062'],
+      ['#f2dcdb','#e5b9b7','#d99694','#953734','#632423'],
+      ['#ebf1dd','#d7e3bc','#c3d69b','#76923c','#4f6128'],
+      ['#e5e0ec','#ccc1d9','#b2a2c7','#5f497a','#3f3151'],
+      ['#dbeef3','#b7dde8','#92cddc','#31859b','#205867'],
+      ['#fdeada','#fbd5b5','#fac08f','#e36c09','#974806']
+    ];
+    const STANDARD_COLORS = ['#c00000','#ff0000','#ffc000','#ffff00','#92d050','#00b050','#00b0f0','#0070c0','#002060','#7030a0'];
+
+    const

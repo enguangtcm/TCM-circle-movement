@@ -91,97 +91,277 @@
 
     .palette-wrapper { position: relative; display: inline-flex; align-items: center; }
     .palette-trigger {
-      display: inline-flex; align-items: center; gap: 6px; padding: 4px 8px;
-      background: #fff; border: 1px solid #cbd5e1; border-radius: 6px; cursor: pointer; font-size: 13px;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 8px;
+      background: #fff;
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 13px;
     }
     .palette-swatch-preview {
-      width: 18px; height: 18px; border: 1px solid #64748b; border-radius: 3px;
-      background: #ff0000; display: inline-block;
+      width: 18px;
+      height: 18px;
+      border: 1px solid #64748b;
+      border-radius: 3px;
+      background: #ff0000;
+      display: inline-block;
     }
     .palette-popover {
-      display: none; position: absolute; top: calc(100% + 4px); left: 0; width: 236px;
-      background: #fff; border: 1px solid #94a3b8; box-shadow: 0 6px 18px rgba(0,0,0,0.18);
-      border-radius: 4px; padding: 4px; z-index: 100; user-select: none;
+      display: none;
+      position: absolute;
+      top: calc(100% + 4px);
+      left: 0;
+      width: 236px;
+      background: #fff;
+      border: 1px solid #94a3b8;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.18);
+      border-radius: 4px;
+      padding: 4px;
+      z-index: 100;
+      user-select: none;
     }
     .palette-popover.open { display: block; }
     .palette-auto-row, .palette-more-row {
-      display: flex; align-items: center; gap: 8px; padding: 5px 6px; cursor: pointer; border-radius: 3px; font-size: 13px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 5px 6px;
+      cursor: pointer;
+      border-radius: 3px;
+      font-size: 13px;
     }
     .palette-auto-row:hover, .palette-more-row:hover { background: #e2e8f0; }
     .palette-more-row { margin-top: 4px; border-top: 1px solid #e2e8f0; }
-    .palette-auto-box { width: 18px; height: 18px; background: #ff0000; border: 1px solid #64748b; }
-    .palette-section-title { background: #dde7f5; color: #1e3a8a; font-size: 12px; font-weight: bold; padding: 3px 6px; margin: 4px 0; }
-    .palette-grid-10 { display: grid; grid-template-columns: repeat(10, 1fr); gap: 3px; padding: 2px 4px; }
-    .palette-shades-grid { display: grid; grid-template-columns: repeat(10, 1fr); gap: 0 3px; padding: 3px 4px 4px; }
-    .palette-shade-col { display: flex; flex-direction: column; border: 1px solid #cbd5e1; }
-    .palette-cell { width: 100%; height: 16px; border: 1px solid #cbd5e1; cursor: pointer; padding: 0; border-radius: 0; }
+    .palette-auto-box {
+      width: 18px;
+      height: 18px;
+      background: #ff0000;
+      border: 1px solid #64748b;
+    }
+    .palette-section-title {
+      background: #dde7f5;
+      color: #1e3a8a;
+      font-size: 12px;
+      font-weight: bold;
+      padding: 3px 6px;
+      margin: 4px 0;
+    }
+    .palette-grid-10 {
+      display: grid;
+      grid-template-columns: repeat(10, 1fr);
+      gap: 3px;
+      padding: 2px 4px;
+    }
+    .palette-shades-grid {
+      display: grid;
+      grid-template-columns: repeat(10, 1fr);
+      gap: 0 3px;
+      padding: 3px 4px 4px;
+    }
+    .palette-shade-col {
+      display: flex;
+      flex-direction: column;
+      border: 1px solid #cbd5e1;
+    }
+    .palette-cell {
+      width: 100%;
+      height: 16px;
+      border: 1px solid #cbd5e1;
+      cursor: pointer;
+      padding: 0;
+      border-radius: 0;
+    }
     .palette-shade-col .palette-cell { border: none; height: 14px; }
-    .palette-cell:hover, .palette-cell.active-color { outline: 2px solid #ea580c; outline-offset: -1px; z-index: 2; }
+    .palette-cell:hover, .palette-cell.active-color {
+      outline: 2px solid #ea580c;
+      outline-offset: -1px;
+      z-index: 2;
+    }
 
-    .sticker-groups-wrap { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; flex: 1; min-width: 0; }
+    .sticker-groups-wrap {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      flex: 1;
+      min-width: 0;
+    }
     .sticker-group {
-      display: inline-flex; align-items: center; background: #fff;
-      border: 1px solid #cbd5e1; border-radius: 7px; padding: 2px 6px; gap: 6px;
+      display: inline-flex;
+      align-items: center;
+      background: #fff;
+      border: 1px solid #cbd5e1;
+      border-radius: 7px;
+      padding: 2px 6px;
+      gap: 6px;
     }
     .sticker-group-toggle {
-      display: inline-flex; align-items: center; gap: 4px; padding: 2px 6px;
-      font-size: 12.5px; font-weight: bold; color: #1e293b; background: #f1f5f9;
-      border: 1px solid #cbd5e1; border-radius: 5px; cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 6px;
+      font-size: 12.5px;
+      font-weight: bold;
+      color: #1e293b;
+      background: #f1f5f9;
+      border: 1px solid #cbd5e1;
+      border-radius: 5px;
+      cursor: pointer;
     }
     .sticker-group-toggle:hover { background: #e2e8f0; }
-    .sticker-group-items { display: inline-flex; align-items: center; gap: 4px; flex-wrap: wrap; }
+    .sticker-group-items {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      flex-wrap: wrap;
+    }
     .sticker-group.collapsed .sticker-group-items { display: none; }
     .sticker-btn {
-      display: inline-flex; align-items: center; justify-content: center; padding: 2px 5px;
-      background: #fff; border: 1px solid #cbd5e1; border-radius: 6px; cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 2px 5px;
+      background: #fff;
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+      cursor: pointer;
     }
-    .sticker-btn:hover { background: #eff6ff; border-color: #3b82f6; }
+    .sticker-btn:hover {
+      background: #eff6ff;
+      border-color: #3b82f6;
+    }
 
     #viewer-container { flex: 1; overflow: auto; padding: 0; text-align: left; }
     #viewer-container.hand-mode { cursor: grab; }
     #viewer-container.hand-mode.hand-grabbing { cursor: grabbing; user-select: none; }
-    #canvas-stack { position: relative; display: inline-block; margin: 0; box-shadow: 0 4px 16px rgba(0,0,0,0.12); background: #fff; }
+    #canvas-stack {
+      position: relative;
+      display: inline-block;
+      margin: 0;
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.12);
+      background: #fff;
+    }
     #pdf-canvas { display: block; }
     #draw-canvas { position: absolute; top: 0; left: 0; touch-action: none; z-index: 3; }
-    #vector-draw-layer { position: absolute; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; overflow: visible; z-index: 4; }
+    #vector-draw-layer {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      overflow: visible;
+      z-index: 4;
+    }
     #vector-draw-layer.drawing-active { pointer-events: auto; touch-action: none; }
     .vector-shape-group { cursor: pointer; pointer-events: auto; }
-    .vector-shape-group.selected { filter: drop-shadow(0 0 4px rgba(29,78,216,0.85)); }
+    .vector-shape-group.selected { filter: drop-shadow(0 0 4px rgba(29, 78, 216, 0.85)); }
     #eraser-cursor {
-      display: none; position: absolute; border: 1.5px solid #334155;
-      background: rgba(255,255,255,0.28); border-radius: 50%; pointer-events: none;
-      transform: translate(-50%, -50%); box-shadow: 0 0 0 1px rgba(255,255,255,0.85); z-index: 9;
+      display: none;
+      position: absolute;
+      border: 1.5px solid #334155;
+      background: rgba(255, 255, 255, 0.28);
+      border-radius: 50%;
+      pointer-events: none;
+      transform: translate(-50%, -50%);
+      box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.85);
+      z-index: 9;
     }
-    #overlay-layer { position: absolute; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; overflow: hidden; z-index: 5; }
+    #overlay-layer {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      overflow: hidden;
+      z-index: 5;
+    }
     #overlay-layer.text-placing { pointer-events: auto; cursor: text; }
-    .vector-sticker-item { position: absolute; cursor: move; user-select: none; touch-action: none; pointer-events: auto; z-index: 6; }
+    .vector-sticker-item {
+      position: absolute;
+      cursor: move;
+      user-select: none;
+      touch-action: none;
+      pointer-events: auto;
+      z-index: 6;
+    }
     .vector-sticker-item svg { display: block; overflow: visible; }
-    .vector-sticker-item.selected svg { filter: drop-shadow(0 0 4px rgba(29,78,216,0.7)); }
+    .vector-sticker-item.selected svg { filter: drop-shadow(0 0 4px rgba(29, 78, 216, 0.7)); }
     .sticker-del-badge {
-      display: none; position: absolute; top: 100%; left: 50%; transform: translateX(-50%);
-      margin-top: 3px; background: #dc2626; color: #fff; font-size: 11px; padding: 1px 6px;
-      border-radius: 4px; cursor: pointer; white-space: nowrap; z-index: 12;
+      display: none;
+      position: absolute;
+      top: 100%;
+      left: 50%;
+      transform: translateX(-50%);
+      margin-top: 3px;
+      background: #dc2626;
+      color: #fff;
+      font-size: 11px;
+      padding: 1px 6px;
+      border-radius: 4px;
+      cursor: pointer;
+      white-space: nowrap;
+      z-index: 12;
     }
     .vector-sticker-item.selected .sticker-del-badge { display: inline-block; }
 
     .floating-text-box {
-      position: absolute; padding: 0.15cm; border: 1px dashed rgba(29,78,216,0.65);
-      background: rgba(255,255,255,0.88); border-radius: 4px; cursor: move; user-select: none;
-      touch-action: none; pointer-events: auto; line-height: 1.3;
-      font-family: "Microsoft JhengHei", "Noto Sans TC", sans-serif; font-weight: bold;
-      z-index: 7; white-space: pre-wrap; word-break: break-word; overflow: visible;
+      position: absolute;
+      padding: 0.15cm;
+      border: 1px dashed rgba(29, 78, 216, 0.65);
+      background: rgba(255, 255, 255, 0.88);
+      border-radius: 4px;
+      cursor: move;
+      user-select: none;
+      touch-action: none;
+      pointer-events: auto;
+      line-height: 1.3;
+      font-family: "Microsoft JhengHei", "Noto Sans TC", sans-serif;
+      font-weight: bold;
+      z-index: 7;
+      white-space: pre-wrap;
+      word-break: break-word;
+      overflow: visible;
     }
-    .floating-text-box.selected { border: 1.5px solid #1d4ed8; box-shadow: 0 2px 8px rgba(29,78,216,0.25); }
+    .floating-text-box.selected {
+      border: 1.5px solid #1d4ed8;
+      box-shadow: 0 2px 8px rgba(29, 78, 216, 0.25);
+    }
     .floating-text-content { display: block; width: 100%; height: 100%; }
     .text-resize-handle {
-      display: none; position: absolute; right: -5px; bottom: -5px; width: 11px; height: 11px;
-      background: #1d4ed8; border: 1.5px solid #fff; border-radius: 2px; cursor: nwse-resize; z-index: 11;
+      display: none;
+      position: absolute;
+      right: -5px;
+      bottom: -5px;
+      width: 11px;
+      height: 11px;
+      background: #1d4ed8;
+      border: 1.5px solid #fff;
+      border-radius: 2px;
+      cursor: nwse-resize;
+      z-index: 11;
     }
     .floating-text-box.selected .text-resize-handle { display: block; }
     .floating-text-actions {
-      display: none; position: absolute; top: 100%; left: 0; margin-top: 4px; gap: 4px;
-      background: #fff; border: 1px solid #cbd5e1; border-radius: 4px; padding: 2px 5px;
-      font-size: 12px; font-weight: normal; box-shadow: 0 2px 6px rgba(0,0,0,0.12); white-space: nowrap; z-index: 10;
+      display: none;
+      position: absolute;
+      top: 100%;
+      left: 0;
+      margin-top: 4px;
+      gap: 4px;
+      background: #fff;
+      border: 1px solid #cbd5e1;
+      border-radius: 4px;
+      padding: 2px 5px;
+      font-size: 12px;
+      font-weight: normal;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.12);
+      white-space: nowrap;
+      z-index: 10;
     }
     .floating-text-box.selected .floating-text-actions { display: inline-flex; }
     .floating-text-actions span { cursor: pointer; padding: 1px 5px; color: #1e293b; }
@@ -238,13 +418,19 @@
         </button>
         <input type="color" id="draw-color" value="#ff0000" style="position:absolute;opacity:0;width:0;height:0;pointer-events:none;" />
         <div class="palette-popover" id="palette-popover">
-          <div class="palette-auto-row" id="palette-auto-btn"><span class="palette-auto-box"></span><span>自動(A)</span></div>
+          <div class="palette-auto-row" id="palette-auto-btn">
+            <span class="palette-auto-box"></span>
+            <span>自動(A)</span>
+          </div>
           <div class="palette-section-title">佈景主題色彩</div>
           <div class="palette-grid-10" id="palette-theme-top"></div>
           <div class="palette-shades-grid" id="palette-theme-shades"></div>
           <div class="palette-section-title">標準色彩</div>
           <div class="palette-grid-10" id="palette-standard"></div>
-          <div class="palette-more-row" id="palette-more-btn"><span>🎨</span><span>其他色彩(M)...</span></div>
+          <div class="palette-more-row" id="palette-more-btn">
+            <span>🎨</span>
+            <span>其他色彩(M)...</span>
+          </div>
         </div>
       </div>
 
@@ -292,23 +478,808 @@
     const SVG_NS = 'http://www.w3.org/2000/svg';
     const BASE_SCALE = 1.5;
 
+    function getZoomRatio() {
+      const s = window.__APP_STATE__ && window.__APP_STATE__.scale ? window.__APP_STATE__.scale : BASE_SCALE;
+      return s / BASE_SCALE;
+    }
+
     function getPad015CmPx(zoomRatio = getZoomRatio()) {
       return (0.15 / 2.54) * 96 * zoomRatio;
     }
 
-    const THEME_BASE_COLORS = ['#ffffff','#000000','#eeece1','#1f497d','#4f81bd','#c0504d','#9bbb59','#8064a2','#4bacc6','#f79646'];
-    const THEME_SHADE_COLUMNS = [
-      ['#f2f2f2','#d9d9d9','#bfbfbf','#a6a6a6','#808080'],
-      ['#7f7f7f','#595959','#3f3f3f','#262626','#0d0d0d'],
-      ['#ddd9c3','#c4bd97','#938953','#494429','#1d1b10'],
-      ['#c6d9f0','#8db3e2','#548dd4','#17365d','#0f243e'],
-      ['#dbe5f1','#b8cce4','#95b3d7','#366092','#244062'],
-      ['#f2dcdb','#e5b9b7','#d99694','#953734','#632423'],
-      ['#ebf1dd','#d7e3bc','#c3d69b','#76923c','#4f6128'],
-      ['#e5e0ec','#ccc1d9','#b2a2c7','#5f497a','#3f3151'],
-      ['#dbeef3','#b7dde8','#92cddc','#31859b','#205867'],
-      ['#fdeada','#fbd5b5','#fac08f','#e36c09','#974806']
+    const THEME_BASE_COLORS = [
+      '#ffffff', '#000000', '#eeece1', '#1f497d', '#4f81bd',
+      '#c0504d', '#9bbb59', '#8064a2', '#4bacc6', '#f79646'
     ];
-    const STANDARD_COLORS = ['#c00000','#ff0000','#ffc000','#ffff00','#92d050','#00b050','#00b0f0','#0070c0','#002060','#7030a0'];
 
-    const
+    const THEME_SHADE_COLUMNS = [
+      ['#f2f2f2', '#d9d9d9', '#bfbfbf', '#a6a6a6', '#808080'],
+      ['#7f7f7f', '#595959', '#3f3f3f', '#262626', '#0d0d0d'],
+      ['#ddd9c3', '#c4bd97', '#938953', '#494429', '#1d1b10'],
+      ['#c6d9f0', '#8db3e2', '#548dd4', '#17365d', '#0f243e'],
+      ['#dbe5f1', '#b8cce4', '#95b3d7', '#366092', '#244062'],
+      ['#f2dcdb', '#e5b9b7', '#d99694', '#953734', '#632423'],
+      ['#ebf1dd', '#d7e3bc', '#c3d69b', '#76923c', '#4f6128'],
+      ['#e5e0ec', '#ccc1d9', '#b2a2c7', '#5f497a', '#3f3151'],
+      ['#dbeef3', '#b7dde8', '#92cddc', '#31859b', '#205867'],
+      ['#fdeada', '#fbd5b5', '#fac08f', '#e36c09', '#974806']
+    ];
+
+    const STANDARD_COLORS = [
+      '#c00000', '#ff0000', '#ffc000', '#ffff00', '#92d050',
+      '#00b050', '#00b0f0', '#0070c0', '#002060', '#7030a0'
+    ];
+
+    const STICKER_GROUPS = [
+      {
+        id: 'wuxing',
+        name: '五行',
+        items: [
+          { key: 'wood', label: '木', shape: 'ring', fill: 'none', stroke: '#0000ff', textColor: '#0000ff' },
+          { key: 'fire_wuxing', label: '火', shape: 'ring', fill: 'none', stroke: '#ff0000', textColor: '#ff0000' },
+          { key: 'earth', label: '土', shape: 'ring', fill: 'none', stroke: '#f5b800', textColor: '#f5b800' },
+          { key: 'metal', label: '金', shape: 'ring', fill: 'none', stroke: '#b3b3b3', textColor: '#b3b3b3' },
+          { key: 'water', label: '水', shape: 'ring', fill: 'none', stroke: '#000000', textColor: '#000000' }
+        ]
+      },
+      {
+        id: 'external',
+        name: '外因',
+        items: [
+          { key: 'wind', label: '風', shape: 'circle', fill: '#00f0ff', textColor: '#ffffff' },
+          { key: 'fire_ext_1', label: '火', shape: 'circle', fill: '#ff0000', textColor: '#ffffff' },
+          { key: 'summer', label: '暑', shape: 'circle', fill: '#ff00ff', textColor: '#ffffff' },
+          { key: 'damp', label: '濕', shape: 'circle', fill: '#ff8000', textColor: '#ffffff' },
+          { key: 'dry', label: '燥', shape: 'circle', fill: '#a6a6a6', textColor: '#ffffff' },
+          { key: 'fire_ext_2', label: '火', shape: 'circle', fill: '#dc2626', textColor: '#ffffff' },
+          { key: 'bacteria', label: '細菌', shape: 'oval', fill: 'none', stroke: '#000000', textColor: '#000000' },
+          { key: 'virus', label: '病毒', shape: 'oval', fill: 'none', stroke: '#000000', textColor: '#000000' }
+        ]
+      },
+      {
+        id: 'emotion',
+        name: '情志',
+        items: [
+          { key: 'anger', label: '怒', shape: 'circle', fill: '#e11d48', textColor: '#ffffff' },
+          { key: 'joy', label: '喜', shape: 'circle', fill: '#f59e0b', textColor: '#ffffff' },
+          { key: 'thought', label: '思', shape: 'circle', fill: '#8b5cf6', textColor: '#ffffff' },
+          { key: 'grief', label: '悲', shape: 'circle', fill: '#2563eb', textColor: '#ffffff' },
+          { key: 'fear', label: '恐', shape: 'circle', fill: '#334155', textColor: '#ffffff' },
+          { key: 'fright', label: '驚', shape: 'circle', fill: '#0d9488', textColor: '#ffffff' }
+        ]
+      }
+    ];
+
+    const ALL_STICKER_DEFS = STICKER_GROUPS.flatMap(g => g.items);
+
+    window.__APP_STATE__ = window.__APP_STATE__ || { scale: BASE_SCALE };
+
+    let activeTool = 'none';
+    let isDrawing = false;
+    let penRelPoints = [];
+    let draftVectorShape = null;
+    let hasStrokeMoved = false;
+    const undoStack = [];
+    const MAX_UNDO = 30;
+
+    let vectorShapes = [];
+    let selectedShapeId = null;
+
+    let textItems = [];
+    let selectedTextId = null;
+    let draggingTextId = null;
+    let resizingTextId = null;
+    let textDragOffsetX = 0;
+    let textDragOffsetY = 0;
+    let textResizeStartX = 0;
+    let textResizeStartY = 0;
+    let textResizeStartW = 0;
+    let textResizeStartH = 0;
+
+    let stickerItems = [];
+    let selectedStickerId = null;
+    let draggingStickerId = null;
+    let stickerDragOffsetX = 0;
+    let stickerDragOffsetY = 0;
+
+    const sidebarEl = document.getElementById('sidebar');
+    const toggleSidebarBtn = document.getElementById('toggle-sidebar');
+    const canvas = document.getElementById('pdf-canvas');
+    const drawCanvas = document.getElementById('draw-canvas');
+    const drawCtx = drawCanvas.getContext('2d');
+    const vectorDrawLayerEl = document.getElementById('vector-draw-layer');
+    const eraserCursorEl = document.getElementById('eraser-cursor');
+    const overlayLayerEl = document.getElementById('overlay-layer');
+    const stickerGroupsContainerEl = document.getElementById('sticker-groups-container');
+    const stickerScaleInput = document.getElementById('sticker-scale');
+    const stickerScaleLabel = document.getElementById('sticker-scale-label');
+    const viewerContainerEl = document.getElementById('viewer-container');
+    const colorInput = document.getElementById('draw-color');
+    const paletteTrigger = document.getElementById('palette-trigger');
+    const palettePreview = document.getElementById('palette-preview');
+    const palettePopover = document.getElementById('palette-popover');
+    const lineWidthSelect = document.getElementById('line-width');
+    const fontSizeInput = document.getElementById('font-size');
+    const eraserSizeInput = document.getElementById('eraser-size');
+    const eraserSizeLabel = document.getElementById('eraser-size-label');
+    const undoBtn = document.getElementById('draw-undo');
+    const clearBtn = document.getElementById('draw-clear');
+    const downloadPngBtn = document.getElementById('download-png');
+
+    function getCurrentScale() {
+      return window.__APP_STATE__ && window.__APP_STATE__.scale ? window.__APP_STATE__.scale : BASE_SCALE;
+    }
+
+    function getLayerDimensions() {
+      return { w: canvas.width || 600, h: canvas.height || 360 };
+    }
+
+    function pxToRel(x, y) {
+      const { w, h } = getLayerDimensions();
+      return {
+        nx: Math.max(0, Math.min(1, x / w)),
+        ny: Math.max(0, Math.min(1, y / h))
+      };
+    }
+
+    function relToPx(nx, ny) {
+      const { w, h } = getLayerDimensions();
+      return { x: nx * w, y: ny * h };
+    }
+
+    function setSelectedColor(hex) {
+      colorInput.value = hex;
+      if (palettePreview) palettePreview.style.background = hex;
+      document.querySelectorAll('.palette-cell').forEach(cell => {
+        const c = cell.dataset.color || '';
+        cell.classList.toggle('active-color', c.toLowerCase() === hex.toLowerCase());
+      });
+      if (selectedTextId !== null) {
+        const t = textItems.find(item => item.id === selectedTextId);
+        if (t && t.color !== hex) {
+          pushUndoState();
+          t.color = hex;
+          renderOverlays();
+        }
+      }
+      if (selectedShapeId !== null) {
+        const s = vectorShapes.find(item => item.id === selectedShapeId);
+        if (s && s.color !== hex) {
+          pushUndoState();
+          s.color = hex;
+          renderVectorShapes();
+        }
+      }
+    }
+
+    function initColorPalette() {
+      const themeTopEl = document.getElementById('palette-theme-top');
+      const themeShadesEl = document.getElementById('palette-theme-shades');
+      const standardEl = document.getElementById('palette-standard');
+      if (!themeTopEl || !themeShadesEl || !standardEl) return;
+      themeTopEl.innerHTML = '';
+      themeShadesEl.innerHTML = '';
+      standardEl.innerHTML = '';
+
+      const makeSwatch = (hex) => {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'palette-cell';
+        b.style.background = hex;
+        b.dataset.color = hex;
+        b.title = hex;
+        b.addEventListener('click', (e) => {
+          e.stopPropagation();
+          setSelectedColor(hex);
+          if (palettePopover) palettePopover.classList.remove('open');
+        });
+        return b;
+      };
+
+      THEME_BASE_COLORS.forEach(h => themeTopEl.appendChild(makeSwatch(h)));
+      THEME_SHADE_COLUMNS.forEach(col => {
+        const d = document.createElement('div');
+        d.className = 'palette-shade-col';
+        col.forEach(h => d.appendChild(makeSwatch(h)));
+        themeShadesEl.appendChild(d);
+      });
+      STANDARD_COLORS.forEach(h => standardEl.appendChild(makeSwatch(h)));
+
+      if (paletteTrigger) {
+        paletteTrigger.addEventListener('click', (e) => {
+          e.stopPropagation();
+          if (palettePopover) palettePopover.classList.toggle('open');
+        });
+      }
+      const autoBtn = document.getElementById('palette-auto-btn');
+      if (autoBtn) {
+        autoBtn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          setSelectedColor('#ff0000');
+          if (palettePopover) palettePopover.classList.remove('open');
+        });
+      }
+      const moreBtn = document.getElementById('palette-more-btn');
+      if (moreBtn) {
+        moreBtn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          if (palettePopover) palettePopover.classList.remove('open');
+          if (colorInput) colorInput.click();
+        });
+      }
+      if (colorInput) {
+        colorInput.addEventListener('input', () => setSelectedColor(colorInput.value));
+      }
+      document.addEventListener('click', (e) => {
+        const w = document.getElementById('palette-wrapper');
+        if (w && !w.contains(e.target) && palettePopover) {
+          palettePopover.classList.remove('open');
+        }
+      });
+      setSelectedColor('#ff0000');
+    }
+
+    function createStickerSvgElement(def, itemScale = 1, zoomRatio = getZoomRatio()) {
+      const svg = document.createElementNS(SVG_NS, 'svg');
+      const eff = itemScale * zoomRatio;
+      if (def.shape === 'ring') {
+        const size = Math.max(12, Math.round(72 * eff));
+        svg.setAttribute('viewBox', '0 0 100 100');
+        svg.setAttribute('width', size);
+        svg.setAttribute('height', size);
+        const c = document.createElementNS(SVG_NS, 'circle');
+        c.setAttribute('cx', '50');
+        c.setAttribute('cy', '50');
+        c.setAttribute('r', '44');
+        c.setAttribute('fill', def.fill || 'none');
+        c.setAttribute('stroke', def.stroke || '#000');
+        c.setAttribute('stroke-width', '6.5');
+        svg.appendChild(c);
+        const t = document.createElementNS(SVG_NS, 'text');
+        t.setAttribute('x', '50');
+        t.setAttribute('y', '53');
+        t.setAttribute('text-anchor', 'middle');
+        t.setAttribute('dominant-baseline', 'central');
+        t.setAttribute('fill', def.textColor);
+        t.setAttribute('font-size', '52');
+        t.setAttribute('font-weight', 'bold');
+        t.setAttribute('font-family', FONT_FAMILY);
+        t.textContent = def.label;
+        svg.appendChild(t);
+      } else if (def.shape === 'circle') {
+        const size = Math.max(12, Math.round(68 * eff));
+        svg.setAttribute('viewBox', '0 0 100 100');
+        svg.setAttribute('width', size);
+        svg.setAttribute('height', size);
+        const c = document.createElementNS(SVG_NS, 'circle');
+        c.setAttribute('cx', '50');
+        c.setAttribute('cy', '50');
+        c.setAttribute('r', '46');
+        c.setAttribute('fill', def.fill);
+        svg.appendChild(c);
+        const t = document.createElementNS(SVG_NS, 'text');
+        t.setAttribute('x', '50');
+        t.setAttribute('y', '53');
+        t.setAttribute('text-anchor', 'middle');
+        t.setAttribute('dominant-baseline', 'central');
+        t.setAttribute('fill', def.textColor);
+        t.setAttribute('font-size', '52');
+        t.setAttribute('font-weight', 'bold');
+        t.setAttribute('font-family', FONT_FAMILY);
+        t.textContent = def.label;
+        svg.appendChild(t);
+      } else {
+        const w = Math.max(18, Math.round(112 * eff));
+        const h = Math.max(12, Math.round(68 * eff));
+        svg.setAttribute('viewBox', '0 0 160 100');
+        svg.setAttribute('width', w);
+        svg.setAttribute('height', h);
+        const el = document.createElementNS(SVG_NS, 'ellipse');
+        el.setAttribute('cx', '80');
+        el.setAttribute('cy', '50');
+        el.setAttribute('rx', '73');
+        el.setAttribute('ry', '42');
+        el.setAttribute('fill', def.fill);
+        el.setAttribute('stroke', def.stroke || '#000');
+        el.setAttribute('stroke-width', '7');
+        svg.appendChild(el);
+        const t = document.createElementNS(SVG_NS, 'text');
+        t.setAttribute('x', '80');
+        t.setAttribute('y', '52');
+        t.setAttribute('text-anchor', 'middle');
+        t.setAttribute('dominant-baseline', 'central');
+        t.setAttribute('fill', def.textColor);
+        t.setAttribute('font-size', '44');
+        t.setAttribute('font-weight', 'bold');
+        t.setAttribute('font-family', FONT_FAMILY);
+        t.textContent = def.label;
+        svg.appendChild(t);
+      }
+      return svg;
+    }
+
+    function initStickerGroups() {
+      if (!stickerGroupsContainerEl) return;
+      stickerGroupsContainerEl.innerHTML = '';
+
+      for (const group of STICKER_GROUPS) {
+        const box = document.createElement('div');
+        box.className = 'sticker-group';
+
+        const toggle = document.createElement('button');
+        toggle.type = 'button';
+        toggle.className = 'sticker-group-toggle';
+
+        const arrow = document.createElement('span');
+        arrow.textContent = '▾';
+
+        const title = document.createElement('span');
+        title.textContent = group.name;
+
+        toggle.appendChild(arrow);
+        toggle.appendChild(title);
+
+        const itemsBox = document.createElement('div');
+        itemsBox.className = 'sticker-group-items';
+
+        toggle.addEventListener('click', () => {
+          const collapsed = box.classList.toggle('collapsed');
+          arrow.textContent = collapsed ? '▸' : '▾';
+        });
+
+        for (const def of group.items) {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'sticker-btn';
+          btn.title = `加入向量貼紙（${group.name}）：${def.label}`;
+          btn.appendChild(createStickerSvgElement(def, 0.38, 1));
+
+          btn.addEventListener('click', () => {
+            pushUndoState();
+            const rawScale = stickerScaleInput ? Number(stickerScaleInput.value) : 1.0;
+            const sc = Math.min(3.0, Math.max(0.3, rawScale || 1.0));
+            const idx = stickerItems.length % 8;
+            const sl = viewerContainerEl ? viewerContainerEl.scrollLeft : 0;
+            const st = viewerContainerEl ? viewerContainerEl.scrollTop : 0;
+            const rel = pxToRel(sl + 28 + idx * 18, st + 28 + idx * 18);
+            const ns = {
+              id: `st_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+              key: def.key,
+              nx: rel.nx,
+              ny: rel.ny,
+              stickerScale: sc
+            };
+            stickerItems.push(ns);
+            selectedStickerId = ns.id;
+            selectedTextId = null;
+            selectedShapeId = null;
+            renderOverlays();
+            renderVectorShapes();
+          });
+
+          itemsBox.appendChild(btn);
+        }
+
+        box.appendChild(toggle);
+        box.appendChild(itemsBox);
+        stickerGroupsContainerEl.appendChild(box);
+      }
+    }
+
+    if (stickerScaleInput) {
+      stickerScaleInput.addEventListener('input', () => {
+        const val = Math.min(3.0, Math.max(0.3, Number(stickerScaleInput.value) || 1.0));
+        if (stickerScaleLabel) stickerScaleLabel.textContent = `${val.toFixed(1)}x`;
+        if (selectedStickerId !== null) {
+          const s = stickerItems.find(item => item.id === selectedStickerId);
+          if (s) {
+            s.stickerScale = val;
+            renderOverlays();
+          }
+        }
+      });
+    }
+
+    function updateEraserCursorSize() {
+      const sz = eraserSizeInput ? Number(eraserSizeInput.value) : 20;
+      eraserCursorEl.style.width = `${sz}px`;
+      eraserCursorEl.style.height = `${sz}px`;
+    }
+
+    function updateEraserCursorPosition(x, y) {
+      if (activeTool !== 'eraser') {
+        eraserCursorEl.style.display = 'none';
+        return;
+      }
+      updateEraserCursorSize();
+      eraserCursorEl.style.left = `${x}px`;
+      eraserCursorEl.style.top = `${y}px`;
+      eraserCursorEl.style.display = 'block';
+    }
+
+    if (eraserSizeInput) {
+      eraserSizeInput.addEventListener('input', () => {
+        if (eraserSizeLabel) eraserSizeLabel.textContent = eraserSizeInput.value;
+        updateEraserCursorSize();
+      });
+    }
+
+    function clampFontSize(val) {
+      const n = parseInt(val, 10);
+      return Number.isNaN(n) ? 20 : Math.min(36, Math.max(8, n));
+    }
+
+    if (fontSizeInput) {
+      fontSizeInput.addEventListener('change', () => {
+        const v = clampFontSize(fontSizeInput.value);
+        fontSizeInput.value = v;
+        if (selectedTextId !== null) {
+          const t = textItems.find(item => item.id === selectedTextId);
+          if (t && t.fontSize !== v) {
+            pushUndoState();
+            t.fontSize = v;
+            renderOverlays();
+          }
+        }
+      });
+    }
+
+    function cloneVectorShape(sh) {
+      return {
+        ...sh,
+        points: sh.points ? sh.points.map(p => ({ ...p })) : undefined
+      };
+    }
+
+    function createSnapshotRecord() {
+      return {
+        canvasDataUrl: drawCanvas.toDataURL('image/png'),
+        shapes: vectorShapes.map(cloneVectorShape),
+        texts: textItems.map(t => ({ ...t })),
+        stickers: stickerItems.map(s => ({ ...s }))
+      };
+    }
+
+    function updateUndoButton() {
+      if (undoBtn) undoBtn.disabled = undoStack.length === 0;
+    }
+
+    function pushUndoState() {
+      if (!drawCanvas.width || !drawCanvas.height) return;
+      undoStack.push(createSnapshotRecord());
+      if (undoStack.length > MAX_UNDO) undoStack.shift();
+      updateUndoButton();
+    }
+
+    function restoreRecord(rec) {
+      return new Promise(resolve => {
+        vectorShapes = (rec.shapes || []).map(cloneVectorShape);
+        textItems = (rec.texts || []).map(t => ({ ...t }));
+        stickerItems = (rec.stickers || []).map(s => ({ ...s }));
+        selectedShapeId = null;
+        selectedTextId = null;
+        selectedStickerId = null;
+        draftVectorShape = null;
+        renderVectorShapes();
+        renderOverlays();
+        const img = new Image();
+        img.onload = () => {
+          drawCtx.clearRect(0, 0, drawCanvas.width, drawCanvas.height);
+          drawCtx.drawImage(img, 0, 0, drawCanvas.width, drawCanvas.height);
+          resolve();
+        };
+        img.src = rec.canvasDataUrl;
+      });
+    }
+
+    if (undoBtn) {
+      undoBtn.addEventListener('click', async () => {
+        if (undoStack.length) {
+          const r = undoStack.pop();
+          updateUndoButton();
+          await restoreRecord(r);
+        }
+      });
+    }
+
+    if (clearBtn) {
+      clearBtn.addEventListener('click', () => {
+        const hasPix = drawCtx.getImageData(0, 0, drawCanvas.width || 1, drawCanvas.height || 1).data.some(a => a !== 0);
+        if (hasPix || vectorShapes.length || textItems.length || stickerItems.length) {
+          pushUndoState();
+        }
+        drawCtx.clearRect(0, 0, drawCanvas.width, drawCanvas.height);
+        vectorShapes = [];
+        textItems = [];
+        stickerItems = [];
+        selectedShapeId = null;
+        selectedTextId = null;
+        selectedStickerId = null;
+        draftVectorShape = null;
+        renderVectorShapes();
+        renderOverlays();
+      });
+    }
+
+    function distToSegment(px, py, x1, y1, x2, y2) {
+      const dx = x2 - x1;
+      const dy = y2 - y1;
+      const lenSq = dx * dx + dy * dy;
+      if (!lenSq) return Math.hypot(px - x1, py - y1);
+      const t = Math.max(0, Math.min(1, ((px - x1) * dx + (py - y1) * dy) / lenSq));
+      return Math.hypot(px - (x1 + t * dx), py - (y1 + t * dy));
+    }
+
+    function splitPolylineByEraser(points, px, py, radius) {
+      const { w, h } = getLayerDimensions();
+      if (!Array.isArray(points) || !points.length) return { segments: [], modified: false };
+      if (points.length === 1) {
+        const hit = Math.hypot(px - points[0].nx * w, py - points[0].ny * h) <= radius;
+        return hit ? { segments: [], modified: true } : { segments: [[{ ...points[0] }]], modified: false };
+      }
+      const segments = [];
+      let seg = [];
+      let modified = false;
+      for (let i = 0; i < points.length - 1; i++) {
+        const a = points[i];
+        const b = points[i + 1];
+        const ax = a.nx * w;
+        const ay = a.ny * h;
+        const bx = b.nx * w;
+        const by = b.ny * h;
+        const aHit = Math.hypot(px - ax, py - ay) <= radius;
+        const bHit = Math.hypot(px - bx, py - by) <= radius;
+        const segHit = distToSegment(px, py, ax, ay, bx, by) <= radius;
+        if (!segHit) {
+          if (!seg.length) seg.push({ ...a });
+          seg.push({ ...b });
+        } else {
+          modified = true;
+          if (!aHit && !seg.length) seg.push({ ...a });
+          if (seg.length) {
+            segments.push(seg);
+            seg = [];
+          }
+          if (!bHit) seg = [{ ...b }];
+        }
+      }
+      if (seg.length) segments.push(seg);
+      return { segments, modified };
+    }
+
+    function samplePoints(type, nx1, ny1, nx2, ny2) {
+      const lerp = (a, b, steps) => Array.from({ length: steps + 1 }, (_, i) => ({
+        nx: a.nx + (b.nx - a.nx) * (i / steps),
+        ny: a.ny + (b.ny - a.ny) * (i / steps)
+      }));
+      if (type === 'line' || type === 'arrow') {
+        return lerp({ nx: nx1, ny: ny1 }, { nx: nx2, ny: ny2 }, 32);
+      }
+      if (type === 'rect') {
+        const minX = Math.min(nx1, nx2);
+        const maxX = Math.max(nx1, nx2);
+        const minY = Math.min(ny1, ny2);
+        const maxY = Math.max(ny1, ny2);
+        return [
+          ...lerp({ nx: minX, ny: minY }, { nx: maxX, ny: minY }, 16),
+          ...lerp({ nx: maxX, ny: minY }, { nx: maxX, ny: maxY }, 16),
+          ...lerp({ nx: maxX, ny: maxY }, { nx: minX, ny: maxY }, 16),
+          ...lerp({ nx: minX, ny: maxY }, { nx: minX, ny: minY }, 16)
+        ];
+      }
+      const rx = Math.abs(nx2 - nx1) / 2;
+      const ry = Math.abs(ny2 - ny1) / 2;
+      const cx = Math.min(nx1, nx2) + rx;
+      const cy = Math.min(ny1, ny2) + ry;
+      return Array.from({ length: 73 }, (_, i) => {
+        const th = (i / 72) * Math.PI * 2;
+        return { nx: cx + rx * Math.cos(th), ny: cy + ry * Math.sin(th) };
+      });
+    }
+
+    function eraseVectorShapesAt(px, py) {
+      const radius = (eraserSizeInput ? Number(eraserSizeInput.value) : 20) / 2;
+      if (!vectorShapes.length) return false;
+      let anyMod = false;
+      const next = [];
+      for (const sh of vectorShapes) {
+        const pad = radius + Math.max(2, (sh.lineWidth * getZoomRatio()) / 2);
+        const pts = sh.type === 'pen' ? sh.points : samplePoints(sh.type, sh.nx1, sh.ny1, sh.nx2, sh.ny2);
+        const { segments, modified } = splitPolylineByEraser(pts, px, py, pad);
+        if (modified) {
+          anyMod = true;
+          segments.forEach((segPts, idx) => {
+            if (segPts.length >= 2) {
+              next.push({
+                id: `${sh.id}_p${idx}_${Date.now()}`,
+                type: 'pen',
+                points: segPts,
+                lineWidth: sh.lineWidth,
+                color: sh.color
+              });
+            }
+          });
+        } else {
+          next.push(sh);
+        }
+      }
+      if (anyMod) {
+        vectorShapes = next;
+        if (selectedShapeId && !vectorShapes.some(s => s.id === selectedShapeId)) {
+          selectedShapeId = null;
+        }
+        renderVectorShapes();
+      }
+      return anyMod;
+    }
+
+    function buildVectorShapeNode(shape, zoomRatio = getZoomRatio()) {
+      const { w, h } = getLayerDimensions();
+      const g = document.createElementNS(SVG_NS, 'g');
+      g.classList.add('vector-shape-group');
+      if (shape.id === selectedShapeId) g.classList.add('selected');
+      const sw = Math.max(1, shape.lineWidth * zoomRatio);
+
+      if (shape.type === 'pen' && shape.points && shape.points.length) {
+        const p = document.createElementNS(SVG_NS, 'path');
+        p.setAttribute('d', shape.points.map((pt, i) => `${i === 0 ? 'M' : 'L'} ${(pt.nx * w).toFixed(1)} ${(pt.ny * h).toFixed(1)}`).join(' '));
+        p.setAttribute('fill', 'none');
+        p.setAttribute('stroke', shape.color);
+        p.setAttribute('stroke-width', sw);
+        p.setAttribute('stroke-linecap', 'round');
+        p.setAttribute('stroke-linejoin', 'round');
+        g.appendChild(p);
+      } else if (shape.type === 'line' || shape.type === 'arrow') {
+        const x1 = shape.nx1 * w;
+        const y1 = shape.ny1 * h;
+        const x2 = shape.nx2 * w;
+        const y2 = shape.ny2 * h;
+        const l = document.createElementNS(SVG_NS, 'line');
+        l.setAttribute('x1', x1);
+        l.setAttribute('y1', y1);
+        l.setAttribute('x2', x2);
+        l.setAttribute('y2', y2);
+        l.setAttribute('stroke', shape.color);
+        l.setAttribute('stroke-width', sw);
+        l.setAttribute('stroke-linecap', 'round');
+        g.appendChild(l);
+        if (shape.type === 'arrow') {
+          const hl = Math.max(8, sw * 3.2);
+          const ang = Math.atan2(y2 - y1, x2 - x1);
+          const poly = document.createElementNS(SVG_NS, 'polygon');
+          poly.setAttribute('points', `${x2},${y2} ${(x2 - hl * Math.cos(ang - Math.PI / 6)).toFixed(1)},${(y2 - hl * Math.sin(ang - Math.PI / 6)).toFixed(1)} ${(x2 - hl * Math.cos(ang + Math.PI / 6)).toFixed(1)},${(y2 - hl * Math.sin(ang + Math.PI / 6)).toFixed(1)}`);
+          poly.setAttribute('fill', shape.color);
+          g.appendChild(poly);
+        }
+      } else if (shape.type === 'circle') {
+        const x1 = shape.nx1 * w;
+        const y1 = shape.ny1 * h;
+        const x2 = shape.nx2 * w;
+        const y2 = shape.ny2 * h;
+        const rx = Math.max(1, Math.abs(x2 - x1) / 2);
+        const ry = Math.max(1, Math.abs(y2 - y1) / 2);
+        const el = document.createElementNS(SVG_NS, 'ellipse');
+        el.setAttribute('cx', Math.min(x1, x2) + rx);
+        el.setAttribute('cy', Math.min(y1, y2) + ry);
+        el.setAttribute('rx', rx);
+        el.setAttribute('ry', ry);
+        el.setAttribute('fill', 'none');
+        el.setAttribute('stroke', shape.color);
+        el.setAttribute('stroke-width', sw);
+        g.appendChild(el);
+      } else if (shape.type === 'rect') {
+        const x1 = shape.nx1 * w;
+        const y1 = shape.ny1 * h;
+        const x2 = shape.nx2 * w;
+        const y2 = shape.ny2 * h;
+        const r = document.createElementNS(SVG_NS, 'rect');
+        r.setAttribute('x', Math.min(x1, x2));
+        r.setAttribute('y', Math.min(y1, y2));
+        r.setAttribute('width', Math.abs(x2 - x1));
+        r.setAttribute('height', Math.abs(y2 - y1));
+        r.setAttribute('fill', 'none');
+        r.setAttribute('stroke', shape.color);
+        r.setAttribute('stroke-width', sw);
+        g.appendChild(r);
+      }
+      return g;
+    }
+
+    function renderVectorShapes() {
+      vectorDrawLayerEl.innerHTML = '';
+      for (const sh of vectorShapes) {
+        const node = buildVectorShapeNode(sh);
+        node.addEventListener('click', (e) => {
+          if (activeTool === 'eraser') {
+            e.stopPropagation();
+            const pt = getStackCoords(e, vectorDrawLayerEl);
+            pushUndoState();
+            eraseVectorShapesAt(pt.x, pt.y);
+            return;
+          }
+          if (activeTool === 'none') {
+            e.stopPropagation();
+            selectedShapeId = selectedShapeId === sh.id ? null : sh.id;
+            selectedTextId = null;
+            selectedStickerId = null;
+            renderVectorShapes();
+            renderOverlays();
+          }
+        });
+        vectorDrawLayerEl.appendChild(node);
+      }
+      if (draftVectorShape) {
+        vectorDrawLayerEl.appendChild(buildVectorShapeNode(draftVectorShape));
+      }
+    }
+    window.__APP_STATE__.renderVectorShapes = renderVectorShapes;
+
+    window.addEventListener('keydown', (e) => {
+      if ((e.key === 'Delete' || e.key === 'Backspace') && selectedShapeId !== null) {
+        const tag = document.activeElement ? document.activeElement.tagName : '';
+        if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+        pushUndoState();
+        vectorShapes = vectorShapes.filter(s => s.id !== selectedShapeId);
+        selectedShapeId = null;
+        renderVectorShapes();
+      }
+    });
+
+    function renderOverlays() {
+      overlayLayerEl.innerHTML = '';
+      const zoomRatio = getZoomRatio();
+      const { w: layerW, h: layerH } = getLayerDimensions();
+      const padPx = getPad015CmPx(zoomRatio);
+
+      for (const sItem of stickerItems) {
+        const def = ALL_STICKER_DEFS.find(d => d.key === sItem.key);
+        if (!def) continue;
+        const pos = relToPx(sItem.nx, sItem.ny);
+        const wrap = document.createElement('div');
+        wrap.className = 'vector-sticker-item' + (sItem.id === selectedStickerId ? ' selected' : '');
+        wrap.style.left = `${pos.x}px`;
+        wrap.style.top = `${pos.y}px`;
+        wrap.appendChild(createStickerSvgElement(def, sItem.stickerScale || 1, zoomRatio));
+
+        const del = document.createElement('span');
+        del.className = 'sticker-del-badge';
+        del.textContent = '刪除';
+        del.addEventListener('pointerdown', e => e.stopPropagation());
+        del.addEventListener('click', e => {
+          e.stopPropagation();
+          pushUndoState();
+          stickerItems = stickerItems.filter(s => s.id !== sItem.id);
+          if (selectedStickerId === sItem.id) selectedStickerId = null;
+          renderOverlays();
+        });
+        wrap.appendChild(del);
+
+        wrap.addEventListener('pointerdown', e => {
+          if (activeTool === 'hand') return;
+          e.stopPropagation();
+          selectedStickerId = sItem.id;
+          selectedTextId = null;
+          selectedShapeId = null;
+          if (stickerScaleInput) stickerScaleInput.value = sItem.stickerScale || 1;
+          if (stickerScaleLabel) stickerScaleLabel.textContent = `${Number(sItem.stickerScale || 1).toFixed(1)}x`;
+          renderOverlays();
+          renderVectorShapes();
+          const cur = overlayLayerEl.querySelector('.vector-sticker-item.selected');
+          if (!cur) return;
+          pushUndoState();
+          draggingStickerId = sItem.id;
+          const r = overlayLayerEl.getBoundingClientRect();
+          const cpx = relToPx(sItem.nx, sItem.ny);
+          stickerDragOffsetX = e.clientX - r.left - cpx.x;
+          stickerDragOffsetY = e.clientY - r.top - cpx.y;
+          cur.setPointerCapture(e.pointerId);
+        });
+
+        wrap.addEventListener('pointermove', e => {
+          if (draggingStickerId !== sItem.id) return;
+          const r = overlayLayerEl.getBoundingClientRect();
+          const nx = Math.max(0, e.clientX - r.left - stickerDragOffsetX);
+          const ny = Math.max(0, e.clientY - r.top - stickerDragOffsetY);
+          const rel = pxToRel(nx, ny);
+          sItem.nx = rel.nx;
+          sItem.

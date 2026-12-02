@@ -226,11 +226,43 @@
     }
     .palette-more-row:hover { background: #e2e8f0; }
 
+    .sticker-group-card {
+      display: inline-flex;
+      align-items: center;
+      background: #ffffff;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      padding: 2px 6px;
+      gap: 6px;
+    }
+    .sticker-group-toggle {
+      border: none;
+      background: #eff6ff;
+      color: #1e3a8a;
+      font-weight: bold;
+      font-size: 12.5px;
+      padding: 3px 7px;
+      border-radius: 5px;
+      cursor: pointer;
+    }
+    .sticker-group-toggle:hover {
+      background: #dbeafe;
+    }
+    .sticker-group-items {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      flex-wrap: wrap;
+    }
+    .sticker-group-card.collapsed .sticker-group-items {
+      display: none;
+    }
+
     .sticker-btn {
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      padding: 3px 6px;
+      padding: 2px 5px;
       background: #ffffff;
       border: 1px solid #cbd5e1;
       border-radius: 6px;
@@ -350,8 +382,6 @@
     .vector-sticker-item.selected .sticker-del-badge {
       display: inline-block;
     }
-
-    /* 多行、可調長寬、文字距邊界 0.15cm 的文字框 */
     .floating-text-box {
       position: absolute;
       padding: 0.15cm;
@@ -514,7 +544,7 @@
 
     <div class="toolbar sticker-bar">
       <strong style="font-size: 13.5px;">向量貼紙區：</strong>
-      <div id="sticker-buttons" style="display: inline-flex; align-items: center; gap: 6px; flex-wrap: wrap;"></div>
+      <div id="sticker-groups" style="display: inline-flex; align-items: center; gap: 8px; flex-wrap: wrap;"></div>
       <span class="toolbar-divider"></span>
       <label class="inline-group">貼紙大小
         <input type="range" id="sticker-scale" min="0.3" max="3.0" step="0.1" value="1.0" />
@@ -538,7 +568,6 @@
     const SVG_NS = 'http://www.w3.org/2000/svg';
     const BASE_SCALE = 1.5;
 
-    // 0.15cm 換算為 96 DPI 螢幕像素（1 inch = 2.54 cm -> 0.15 / 2.54 * 96 ≈ 5.67 px）
     function getPad015CmPx(zoomRatio = getZoomRatio()) {
       return (0.15 / 2.54) * 96 * zoomRatio;
     }
@@ -564,20 +593,31 @@
       '#00b050', '#00b0f0', '#0070c0', '#002060', '#7030a0'
     ];
 
-    const STICKER_DEFS = [
-      { key: 'wood', label: '木', shape: 'ring', fill: 'none', stroke: '#0000ff', textColor: '#0000ff' },
-      { key: 'fire_wuxing', label: '火', shape: 'ring', fill: 'none', stroke: '#ff0000', textColor: '#ff0000' },
-      { key: 'earth', label: '土', shape: 'ring', fill: 'none', stroke: '#f5b800', textColor: '#f5b800' },
-      { key: 'metal', label: '金', shape: 'ring', fill: 'none', stroke: '#b3b3b3', textColor: '#b3b3b3' },
-      { key: 'water', label: '水', shape: 'ring', fill: 'none', stroke: '#000000', textColor: '#000000' },
-      { key: 'wind', label: '風', shape: 'circle', fill: '#00f0ff', textColor: '#ffffff' },
-      { key: 'cold', label: '寒', shape: 'circle', fill: '#000000', textColor: '#ffffff' },
-      { key: 'summer', label: '暑', shape: 'circle', fill: '#ff00ff', textColor: '#ffffff' },
-      { key: 'damp', label: '濕', shape: 'circle', fill: '#ff8000', textColor: '#ffffff' },
-      { key: 'dry', label: '燥', shape: 'circle', fill: '#a6a6a6', textColor: '#ffffff' },
-      { key: 'fire_xie', label: '火', shape: 'circle', fill: '#ff0000', textColor: '#ffffff' },
-      { key: 'bacteria', label: '細菌', shape: 'oval', fill: 'none', stroke: '#000000', textColor: '#000000' },
-      { key: 'virus', label: '病毒', shape: 'oval', fill: 'none', stroke: '#000000', textColor: '#000000' },
+    const STICKER_DEFS = {
+      wood: { key: 'wood', label: '木', shape: 'ring', fill: 'none', stroke: '#0000ff', textColor: '#0000ff' },
+      fire_wuxing: { key: 'fire_wuxing', label: '火', shape: 'ring', fill: 'none', stroke: '#ff0000', textColor: '#ff0000' },
+      earth: { key: 'earth', label: '土', shape: 'ring', fill: 'none', stroke: '#f5b800', textColor: '#f5b800' },
+      metal: { key: 'metal', label: '金', shape: 'ring', fill: 'none', stroke: '#b3b3b3', textColor: '#b3b3b3' },
+      water: { key: 'water', label: '水', shape: 'ring', fill: 'none', stroke: '#000000', textColor: '#000000' },
+      wind: { key: 'wind', label: '風', shape: 'circle', fill: '#00f0ff', textColor: '#ffffff' },
+      fire_waiyin_a: { key: 'fire_waiyin_a', label: '火', shape: 'circle', fill: '#ff0000', textColor: '#ffffff' },
+      summer: { key: 'summer', label: '暑', shape: 'circle', fill: '#ff00ff', textColor: '#ffffff' },
+      damp: { key: 'damp', label: '濕', shape: 'circle', fill: '#ff8000', textColor: '#ffffff' },
+      dry: { key: 'dry', label: '燥', shape: 'circle', fill: '#a6a6a6', textColor: '#ffffff' },
+      fire_waiyin_b: { key: 'fire_waiyin_b', label: '火', shape: 'circle', fill: '#ff0000', textColor: '#ffffff' },
+      bacteria: { key: 'bacteria', label: '細菌', shape: 'oval', fill: 'none', stroke: '#000000', textColor: '#000000' },
+      virus: { key: 'virus', label: '病毒', shape: 'oval', fill: 'none', stroke: '#000000', textColor: '#000000' }
+    };
+
+    const STICKER_GROUP_LIST = [
+      {
+        name: '五行',
+        keys: ['wood', 'fire_wuxing', 'earth', 'metal', 'water']
+      },
+      {
+        name: '外因',
+        keys: ['wind', 'fire_waiyin_a', 'summer', 'damp', 'dry', 'fire_waiyin_b', 'bacteria', 'virus']
+      }
     ];
 
     window.__APP_STATE__ = window.__APP_STATE__ || { scale: BASE_SCALE };
@@ -593,7 +633,6 @@
     let vectorShapes = [];
     let selectedShapeId = null;
 
-    // textItem 支援多行、自訂寬高比例（nw, nh，若為 null 則自動貼合文字大小）
     let textItems = [];
     let selectedTextId = null;
     let draggingTextId = null;
@@ -619,7 +658,7 @@
     const vectorDrawLayerEl = document.getElementById('vector-draw-layer');
     const eraserCursorEl = document.getElementById('eraser-cursor');
     const overlayLayerEl = document.getElementById('overlay-layer');
-    const stickerButtonsEl = document.getElementById('sticker-buttons');
+    const stickerGroupsEl = document.getElementById('sticker-groups');
     const stickerScaleInput = document.getElementById('sticker-scale');
     const stickerScaleLabel = document.getElementById('sticker-scale-label');
     const viewerContainerEl = document.getElementById('viewer-container');
@@ -835,38 +874,67 @@
       return svg;
     }
 
-    function initStickerButtons() {
-      if (!stickerButtonsEl) return;
-      stickerButtonsEl.innerHTML = '';
-      for (const def of STICKER_DEFS) {
-        const btn = document.createElement('button');
-        btn.type = 'button';
-        btn.className = 'sticker-btn';
-        btn.title = `加入向量貼紙：${def.label}`;
-        btn.appendChild(createStickerSvgElement(def, 0.42, 1));
-        btn.addEventListener('click', () => {
-          pushUndoState();
-          const currentScale = Math.min(3.0, Math.max(0.3, Number(stickerScaleInput?.value) || 1.0));
-          const offsetIndex = stickerItems.length % 8;
-          const startPxX = (viewerContainerEl?.scrollLeft || 0) + 28 + offsetIndex * 18;
-          const startPxY = (viewerContainerEl?.scrollTop || 0) + 28 + offsetIndex * 18;
-          const rel = pxToRel(startPxX, startPxY);
-          const newSticker = {
-            id: `${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
-            key: def.key,
-            nx: rel.nx,
-            ny: rel.ny,
-            stickerScale: currentScale,
-          };
-          stickerItems.push(newSticker);
-          selectedStickerId = newSticker.id;
-          selectedTextId = null;
-          selectedShapeId = null;
-          renderOverlays();
-          renderVectorShapes();
+    function initStickerGroups() {
+      if (!stickerGroupsEl) return;
+      stickerGroupsEl.innerHTML = '';
+
+      STICKER_GROUP_LIST.forEach((group) => {
+        const card = document.createElement('div');
+        card.className = 'sticker-group-card';
+
+        const toggleBtn = document.createElement('button');
+        toggleBtn.type = 'button';
+        toggleBtn.className = 'sticker-group-toggle';
+        toggleBtn.textContent = `▾ ${group.name}`;
+        toggleBtn.title = `點擊收合／展開「${group.name}」群組`;
+
+        const itemsBox = document.createElement('div');
+        itemsBox.className = 'sticker-group-items';
+
+        toggleBtn.addEventListener('click', () => {
+          const collapsed = card.classList.toggle('collapsed');
+          toggleBtn.textContent = `${collapsed ? '▸' : '▾'} ${group.name}`;
         });
-        stickerButtonsEl.appendChild(btn);
-      }
+
+        group.keys.forEach((key) => {
+          const def = STICKER_DEFS[key];
+          if (!def) return;
+
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'sticker-btn';
+          btn.title = `${group.name}：加入向量貼紙「${def.label}」`;
+          btn.appendChild(createStickerSvgElement(def, 0.38, 1));
+
+          btn.addEventListener('click', () => {
+            pushUndoState();
+            const currentScale = Math.min(3.0, Math.max(0.3, Number(stickerScaleInput?.value) || 1.0));
+            const offsetIndex = stickerItems.length % 8;
+            const startPxX = (viewerContainerEl?.scrollLeft || 0) + 28 + offsetIndex * 18;
+            const startPxY = (viewerContainerEl?.scrollTop || 0) + 28 + offsetIndex * 18;
+            const rel = pxToRel(startPxX, startPxY);
+            const newSticker = {
+              id: `${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
+              key: def.key,
+              nx: rel.nx,
+              ny: rel.ny,
+              stickerScale: currentScale,
+            };
+            stickerItems.push(newSticker);
+            selectedStickerId = newSticker.id;
+            selectedTextId = null;
+            selectedShapeId = null;
+            renderOverlays();
+            renderVectorShapes();
+          });
+
+          itemsBox.appendChild(btn);
+        });
+
+        card.appendChild(toggleBtn);
+        card.appendChild(itemsBox);
+        stickerGroupsEl.appendChild(card);
+      });
     }
 
     stickerScaleInput?.addEventListener('input', () => {
@@ -997,9 +1065,6 @@
       renderOverlays();
     });
 
-    // ---------------------------------------------------------
-    // 局部精準橡皮擦：將線段中落在橡皮擦半徑內的點/段裁切掉，保留其餘部分
-    // ---------------------------------------------------------
     function distToSegment(px, py, x1, y1, x2, y2) {
       const dx = x2 - x1;
       const dy = y2 - y1;
@@ -1346,7 +1411,7 @@
       const padPx = getPad015CmPx(zoomRatio);
 
       for (const sItem of stickerItems) {
-        const def = STICKER_DEFS.find((d) => d.key === sItem.key);
+        const def = STICKER_DEFS[sItem.key];
         if (!def) continue;
 
         const posPx = relToPx(sItem.nx, sItem.ny);
@@ -1489,7 +1554,6 @@
         actions.appendChild(editSpan);
         actions.appendChild(delSpan);
 
-        // 右下角把手：拖曳調整長與寬
         resizeHandle.addEventListener('pointerdown', (e) => {
           e.stopPropagation();
           pushUndoState();
@@ -1526,7 +1590,6 @@
         resizeHandle.addEventListener('pointerup', stopTextResize);
         resizeHandle.addEventListener('pointercancel', stopTextResize);
 
-        // 文字框本體：拖曳移動位置
         box.addEventListener('pointerdown', (e) => {
           if (activeTool === 'hand' || resizingTextId === item.id) return;
           e.stopPropagation();
@@ -1658,7 +1721,7 @@
       }
 
       for (const sItem of stickerItems) {
-        const def = STICKER_DEFS.find((d) => d.key === sItem.key);
+        const def = STICKER_DEFS[sItem.key];
         if (def) {
           const posPx = relToPx(sItem.nx, sItem.ny);
           const svgEl = createStickerSvgElement(def, sItem.stickerScale || 1, zoomRatio);
@@ -1903,7 +1966,7 @@
       toggleSidebarBtn.textContent = isCollapsed ? '展開圖層' : '收合圖層';
     });
 
-    initStickerButtons();
+    initStickerGroups();
     initColorPalette();
     setTool('none');
   </script>

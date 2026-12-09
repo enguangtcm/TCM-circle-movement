@@ -1553,4 +1553,698 @@
 
       for (const item of textItems) {
         const posPx = relToPx(item.nx, item.ny);
-        const scaledFont
+        const scaledFontSize = Math.max(6, Math.round(item.fontSize * zoomRatio));
+
+        const box = document.createElement('div');
+        box.className = 'floating-text-box' + (item.id === selectedTextId ? ' selected' : '');
+        box.style.left = `${posPx.x}px`;
+        box.style.top = `${posPx.y}px`;
+        box.style.padding = `${padPx.toFixed(2)}px`;
+        box.style.color = item.color;
+        box.style.fontSize = `${scaledFontSize}px`;
+        box.style.fontFamily = FONT_FAMILY;
+
+        if (item.nw) {
+          box.style.width = `${Math.max(24, item.nw * layerW)}px`;
+        }
+        if (item.nh) {
+          box.style.height = `${Math.max(20, item.nh * layerH)}px`;
+        }
+
+        const contentSpan = document.createElement('span');
+        contentSpan.className = 'floating-text-content';
+        contentSpan.textContent = item.text;
+
+        const resizeHandle = document.createElement('div');
+        resizeHandle.className = 'text-resize-handle';
+        resizeHandle.title = '拖曳調整文字框長與寬';
+
+        const actions = document.createElement('div');
+        actions.className = 'floating-text-actions';
+
+        const fitSpan = document.createElement('span');
+        fitSpan.textContent = '貼合文字';
+        fitSpan.addEventListener('pointerdown', (e) => e.stopPropagation());
+        fitSpan.addEventListener('click', (e) => {
+          e.stopPropagation();
+          pushUndoState();
+          item.nw = null;
+          item.nh = null;
+          renderOverlays();
+        });
+
+        const editSpan = document.createElement('span');
+        editSpan.textContent = '編輯';
+        editSpan.addEventListener('pointerdown', (e) => e.stopPropagation());
+        editSpan.addEventListener('click', (e) => {
+          e.stopPropagation();
+          const updated = prompt('修改文字內容（可用 Enter 換行）：', item.text);
+          if (updated !== null && updated.trim()) {
+            pushUndoState();
+            item.text = updated;
+            renderOverlays();
+          }
+        });
+
+        const delSpan = document.createElement('span');
+        delSpan.className = 'del-btn';
+        delSpan.textContent = '刪除';
+        delSpan.addEventListener('pointerdown', (e) => e.stopPropagation());
+        delSpan.addEventListener('click', (e) => {
+          e.stopPropagation();
+          pushUndoState();
+          textItems = textItems.filter((t) => t.id !== item.id);
+          if (selectedTextId === item.id) selectedTextId = null;
+          renderOverlays();
+        });
+
+        box.appendChild(contentSpan);
+        box.appendChild(resizeHandle);
+        box.appendChild(actions);
+        actions.appendChild(fitSpan);
+        actions.appendChild(editSpan);
+        actions.appendChild(delSpan);
+
+        resizeHandle.addEventListener('pointerdown', (e) => {
+          e.stopPropagation();
+          pushUndoState();
+          resizingTextId = item.id;
+          textResizeStartX = e.clientX;
+          textResizeStartY = e.clientY;
+          const rect = box.getBoundingClientRect();
+          textResizeStartW = rect.width;
+          textResizeStartH = rect.height;
+          resizeHandle.setPointerCapture(e.pointerId);
+        });
+
+        resizeHandle.addEventListener('pointermove', (e) => {
+          if (resizingTextId !== item.id) return;
+          const dx = e.clientX - textResizeStartX;
+          const dy = e.clientY - textResizeStartY;
+          const nextW = Math.max(24, textResizeStartW + dx);
+          const nextH = Math.max(20, textResizeStartH + dy);
+          const { w, h } = getLayerDimensions();
+          item.nw = nextW / w;
+          item.nh = nextH / h;
+          box.style.width = `${nextW}px`;
+          box.style.height = `${nextH}px`;
+        });
+
+        const stopTextResize = (e) => {
+          if (resizingTextId === item.id) {
+            resizingTextId = null;
+            if (e && resizeHandle.hasPointerCapture(e.pointerId)) {
+              resizeHandle.releasePointerCapture(e.pointerId);
+            }
+          }
+        };
+        resizeHandle.addEventListener('pointerup', stopTextResize);
+        resizeHandle.addEventListener('pointercancel', stopTextResize);
+
+        box.addEventListener('pointerdown', (e) => {
+          if (activeTool === 'hand' || resizingTextId === item.id) return;
+          e.stopPropagation();
+          selectedTextId = item.id;
+          selectedStickerId = null;
+          selectedShapeId = null;
+          if (fontSizeInput) fontSizeInput.value = item.fontSize;
+          renderOverlays();
+          renderVectorShapes();
+
+          const targetBox = overlayLayerEl.querySelector('.floating-text-box.selected');
+          if (!targetBox) return;
+
+          pushUndoState();
+          draggingTextId = item.id;
+          const stackRect = overlayLayerEl.getBoundingClientRect();
+          const currentPx = relToPx(item.nx, item.ny);
+          textDragOffsetX = e.clientX - stackRect.left - currentPx.x;
+          textDragOffsetY = e.clientY - stackRect.top - currentPx.y;
+          targetBox.setPointerCapture(e.pointerId);
+        });
+
+        box.addEventListener('pointermove', (e) => {
+          if (draggingTextId !== item.id) return;
+          const stackRect = overlayLayerEl.getBoundingClientRect();
+          const nextPxX = Math.max(0, e.clientX - stackRect.left - textDragOffsetX);
+          const nextPxY = Math.max(0, e.clientY - stackRect.top - textDragOffsetY);
+          const nextRel = pxToRel(nextPxX, nextPxY);
+          item.nx = nextRel.nx;
+          item.ny = nextRel.ny;
+          box.style.left = `${nextPxX}px`;
+          box.style.top = `${nextPxY}px`;
+        });
+
+        const stopTextDrag = (e) => {
+          if (draggingTextId === item.id) {
+            draggingTextId = null;
+            if (e && box.hasPointerCapture(e.pointerId)) box.releasePointerCapture(e.pointerId);
+          }
+        };
+        box.addEventListener('pointerup', stopTextDrag);
+        box.addEventListener('pointercancel', stopTextDrag);
+        overlayLayerEl.appendChild(box);
+      }
+    }
+
+    window.__APP_STATE__.renderOverlays = renderOverlays;
+
+    overlayLayerEl.addEventListener('pointerdown', (e) => {
+      if (activeTool === 'text' && e.target === overlayLayerEl) {
+        e.stopPropagation();
+        const rect = overlayLayerEl.getBoundingClientRect();
+        const rel = pxToRel(e.clientX - rect.left, e.clientY - rect.top);
+        const content = prompt('請輸入要加入的文字（可多行）：', '');
+        if (content !== null && content.trim()) {
+          pushUndoState();
+          const newText = {
+            id: `txt_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
+            text: content,
+            nx: rel.nx,
+            ny: rel.ny,
+            nw: null,
+            nh: null,
+            fontSize: clampFontSize(fontSizeInput?.value || 20),
+            color: colorInput?.value || '#ff0000',
+          };
+          textItems.push(newText);
+          selectedTextId = newText.id;
+          selectedStickerId = null;
+          selectedShapeId = null;
+          renderOverlays();
+          renderVectorShapes();
+          setTool('none');
+        }
+        return;
+      }
+
+      if (e.target === overlayLayerEl) {
+        selectedTextId = null;
+        selectedStickerId = null;
+        selectedShapeId = null;
+        renderOverlays();
+        renderVectorShapes();
+      }
+    });
+
+    function renderSvgMarkupToContext(svgEl, width, height, targetCtx, x, y) {
+      const xml = new XMLSerializer().serializeToString(svgEl);
+      const blob = new Blob([xml], { type: 'image/svg+xml;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+
+      return new Promise((resolve) => {
+        const img = new Image();
+        img.onload = () => {
+          targetCtx.drawImage(img, x, y, width, height);
+          URL.revokeObjectURL(url);
+          resolve();
+        };
+        img.onerror = () => {
+          URL.revokeObjectURL(url);
+          resolve();
+        };
+        img.src = url;
+      });
+    }
+
+    downloadPngBtn?.addEventListener('click', async () => {
+      if (canvas.width === 0 || canvas.height === 0) return;
+      const exportCanvas = document.createElement('canvas');
+      exportCanvas.width = canvas.width;
+      exportCanvas.height = canvas.height;
+      const exportCtx = exportCanvas.getContext('2d');
+      const zoomRatio = getZoomRatio();
+      const padPx = getPad015CmPx(zoomRatio);
+
+      exportCtx.drawImage(canvas, 0, 0);
+      exportCtx.drawImage(drawCanvas, 0, 0);
+
+      if (vectorShapes.length > 0) {
+        const tempSvg = document.createElementNS(SVG_NS, 'svg');
+        tempSvg.setAttribute('xmlns', SVG_NS);
+        tempSvg.setAttribute('width', canvas.width);
+        tempSvg.setAttribute('height', canvas.height);
+        tempSvg.setAttribute('viewBox', `0 0 ${canvas.width} ${canvas.height}`);
+        for (const shape of vectorShapes) {
+          tempSvg.appendChild(buildVectorShapeNode(shape, zoomRatio));
+        }
+        await renderSvgMarkupToContext(tempSvg, canvas.width, canvas.height, exportCtx, 0, 0);
+      }
+
+      for (const sItem of stickerItems) {
+        const def = STICKER_DEFS[sItem.key];
+        if (def) {
+          const posPx = relToPx(sItem.nx, sItem.ny);
+          const svgEl = createStickerSvgElement(def, sItem.stickerScale || 1, zoomRatio);
+          await renderSvgMarkupToContext(
+            svgEl,
+            Number(svgEl.getAttribute('width')),
+            Number(svgEl.getAttribute('height')),
+            exportCtx,
+            posPx.x,
+            posPx.y
+          );
+        }
+      }
+
+      for (const item of textItems) {
+        const posPx = relToPx(item.nx, item.ny);
+        const scaledFontSize = Math.max(6, Math.round(item.fontSize * zoomRatio));
+        const lineHeight = scaledFontSize * 1.3;
+        const lines = String(item.text).split('\n');
+
+        exportCtx.save();
+        exportCtx.font = `bold ${scaledFontSize}px ${FONT_FAMILY}`;
+        exportCtx.fillStyle = item.color;
+        exportCtx.textBaseline = 'top';
+        lines.forEach((line, idx) => {
+          exportCtx.fillText(line, posPx.x + padPx, posPx.y + padPx + idx * lineHeight);
+        });
+        exportCtx.restore();
+      }
+
+      const link = document.createElement('a');
+      const now = new Date();
+      const stamp = `${now.getFullYear()}${String(now.getMonth() + 1).padStart(2, '0')}${String(now.getDate()).padStart(2, '0')}_${String(now.getHours()).padStart(2, '0')}${String(now.getMinutes()).padStart(2, '0')}`;
+      link.download = `chart_annotated_${Math.round(getCurrentScale() * 100)}pct_${stamp}.png`;
+      link.href = exportCanvas.toDataURL('image/png');
+      link.click();
+    });
+
+    const toolButtons = {
+      none: document.getElementById('tool-none'),
+      hand: document.getElementById('tool-hand'),
+      pen: document.getElementById('tool-pen'),
+      line: document.getElementById('tool-line'),
+      arrow: document.getElementById('tool-arrow'),
+      circle: document.getElementById('tool-circle'),
+      rect: document.getElementById('tool-rect'),
+      text: document.getElementById('tool-text'),
+      eraser: document.getElementById('tool-eraser'),
+    };
+    const handTopBtn = document.getElementById('tool-hand-top');
+    const VECTOR_SHAPE_TOOLS = ['pen', 'line', 'arrow', 'circle', 'rect'];
+
+    function setTool(toolName) {
+      activeTool = toolName;
+      Object.entries(toolButtons).forEach(([key, btn]) => {
+        if (btn) btn.classList.toggle('active', key === toolName);
+      });
+      if (handTopBtn) handTopBtn.classList.toggle('active', toolName === 'hand');
+
+      const isVectorShapeTool = VECTOR_SHAPE_TOOLS.includes(toolName);
+      vectorDrawLayerEl.classList.toggle('drawing-active', isVectorShapeTool);
+      overlayLayerEl.classList.toggle('text-placing', toolName === 'text');
+      drawCanvas.style.pointerEvents = toolName === 'eraser' ? 'auto' : 'none';
+      viewerContainerEl?.classList.toggle('hand-mode', toolName === 'hand');
+
+      if (toolName === 'eraser') {
+        drawCanvas.style.cursor = 'none';
+        updateEraserCursorSize();
+      } else {
+        eraserCursorEl.style.display = 'none';
+        vectorDrawLayerEl.style.cursor = isVectorShapeTool ? 'crosshair' : 'default';
+      }
+    }
+
+    Object.entries(toolButtons).forEach(([key, btn]) => {
+      if (btn) btn.addEventListener('click', () => setTool(key));
+    });
+    handTopBtn?.addEventListener('click', () => {
+      setTool(activeTool === 'hand' ? 'none' : 'hand');
+    });
+
+    let isHandPanning = false;
+    let handStartX = 0;
+    let handStartY = 0;
+    let handStartScrollLeft = 0;
+    let handStartScrollTop = 0;
+
+    viewerContainerEl?.addEventListener('pointerdown', (e) => {
+      if (activeTool !== 'hand') return;
+      isHandPanning = true;
+      handStartX = e.clientX;
+      handStartY = e.clientY;
+      handStartScrollLeft = viewerContainerEl.scrollLeft;
+      handStartScrollTop = viewerContainerEl.scrollTop;
+      viewerContainerEl.classList.add('hand-grabbing');
+      viewerContainerEl.setPointerCapture(e.pointerId);
+    });
+
+    viewerContainerEl?.addEventListener('pointermove', (e) => {
+      if (!isHandPanning || activeTool !== 'hand') return;
+      viewerContainerEl.scrollLeft = handStartScrollLeft - (e.clientX - handStartX);
+      viewerContainerEl.scrollTop = handStartScrollTop - (e.clientY - handStartY);
+    });
+
+    const stopHandPan = (e) => {
+      if (!isHandPanning) return;
+      isHandPanning = false;
+      viewerContainerEl?.classList.remove('hand-grabbing');
+      if (e && viewerContainerEl?.hasPointerCapture(e.pointerId)) {
+        viewerContainerEl.releasePointerCapture(e.pointerId);
+      }
+    };
+    viewerContainerEl?.addEventListener('pointerup', stopHandPan);
+    viewerContainerEl?.addEventListener('pointercancel', stopHandPan);
+
+    function getStackCoords(e, targetEl) {
+      const rect = targetEl.getBoundingClientRect();
+      return { x: e.clientX - rect.left, y: e.clientY - rect.top };
+    }
+
+    vectorDrawLayerEl.addEventListener('pointerdown', (e) => {
+      if (!VECTOR_SHAPE_TOOLS.includes(activeTool)) return;
+      const { x, y } = getStackCoords(e, vectorDrawLayerEl);
+      const rel = pxToRel(x, y);
+      pushUndoState();
+      isDrawing = true;
+      hasStrokeMoved = false;
+      selectedShapeId = null;
+      vectorDrawLayerEl.setPointerCapture(e.pointerId);
+
+      const lineWidth = Number(lineWidthSelect?.value || 5);
+      const color = colorInput?.value || '#ff0000';
+
+      if (activeTool === 'pen') {
+        penRelPoints = [{ nx: rel.nx, ny: rel.ny }];
+        draftVectorShape = { id: 'draft', type: 'pen', points: penRelPoints, lineWidth, color };
+      } else {
+        draftVectorShape = {
+          id: 'draft',
+          type: activeTool,
+          nx1: rel.nx,
+          ny1: rel.ny,
+          nx2: rel.nx,
+          ny2: rel.ny,
+          lineWidth,
+          color,
+        };
+      }
+      renderVectorShapes();
+    });
+
+    vectorDrawLayerEl.addEventListener('pointermove', (e) => {
+      if (!isDrawing || !draftVectorShape || !VECTOR_SHAPE_TOOLS.includes(activeTool)) return;
+      const { x, y } = getStackCoords(e, vectorDrawLayerEl);
+      const rel = pxToRel(x, y);
+      hasStrokeMoved = true;
+      if (activeTool === 'pen') {
+        penRelPoints.push({ nx: rel.nx, ny: rel.ny });
+        draftVectorShape.points = penRelPoints;
+      } else {
+        draftVectorShape.nx2 = rel.nx;
+        draftVectorShape.ny2 = rel.ny;
+      }
+      renderVectorShapes();
+    });
+
+    function finishVectorDrawing(e) {
+      if (!isDrawing) return;
+      isDrawing = false;
+      if (hasStrokeMoved && draftVectorShape) {
+        const finalized = cloneVectorShape(draftVectorShape);
+        finalized.id = `vec_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
+        vectorShapes.push(finalized);
+      } else if (undoStack.length > 0) {
+        undoStack.pop();
+        updateUndoButton();
+      }
+      draftVectorShape = null;
+      penRelPoints = [];
+      hasStrokeMoved = false;
+      renderVectorShapes();
+      if (e && vectorDrawLayerEl.hasPointerCapture(e.pointerId)) {
+        vectorDrawLayerEl.releasePointerCapture(e.pointerId);
+      }
+    }
+    vectorDrawLayerEl.addEventListener('pointerup', finishVectorDrawing);
+    vectorDrawLayerEl.addEventListener('pointercancel', finishVectorDrawing);
+
+    let isErasing = false;
+    let eraseDidModify = false;
+
+    drawCanvas.addEventListener('pointerdown', (e) => {
+      if (activeTool !== 'eraser') return;
+      const { x, y } = getStackCoords(e, drawCanvas);
+      updateEraserCursorPosition(x, y);
+      pushUndoState();
+      isErasing = true;
+      eraseDidModify = false;
+      drawCanvas.setPointerCapture(e.pointerId);
+      if (eraseVectorShapesAt(x, y)) eraseDidModify = true;
+      drawCtx.beginPath();
+      drawCtx.moveTo(x, y);
+    });
+
+    drawCanvas.addEventListener('pointermove', (e) => {
+      const { x, y } = getStackCoords(e, drawCanvas);
+      updateEraserCursorPosition(x, y);
+      if (!isErasing || activeTool !== 'eraser') return;
+      if (eraseVectorShapesAt(x, y)) eraseDidModify = true;
+      drawCtx.save();
+      drawCtx.globalCompositeOperation = 'destination-out';
+      drawCtx.lineWidth = Number(eraserSizeInput?.value || 20);
+      drawCtx.lineCap = 'round';
+      drawCtx.lineJoin = 'round';
+      drawCtx.lineTo(x, y);
+      drawCtx.stroke();
+      drawCtx.restore();
+      eraseDidModify = true;
+    });
+
+    drawCanvas.addEventListener('pointerleave', () => {
+      eraserCursorEl.style.display = 'none';
+    });
+
+    function finishErasing(e) {
+      if (!isErasing) return;
+      isErasing = false;
+      if (!eraseDidModify && undoStack.length > 0) {
+        undoStack.pop();
+        updateUndoButton();
+      }
+      eraseDidModify = false;
+      if (e && drawCanvas.hasPointerCapture(e.pointerId)) {
+        drawCanvas.releasePointerCapture(e.pointerId);
+      }
+    }
+    drawCanvas.addEventListener('pointerup', finishErasing);
+    drawCanvas.addEventListener('pointercancel', finishErasing);
+
+    toggleSidebarBtn?.addEventListener('click', () => {
+      const isCollapsed = sidebarEl?.classList.toggle('collapsed');
+      toggleSidebarBtn.textContent = isCollapsed ? '展開圖層' : '收合圖層';
+    });
+
+    initStickerGroups();
+    initColorPalette();
+    setTool('none');
+  </script>
+
+  <script type="module">
+    const PDF_URL = './chart.pdf';
+    const HIDDEN_NUMBERS = [90, 16, 54];
+    const layersListEl = document.getElementById('layers-list');
+    const zoomLabelEl = document.getElementById('zoom-label');
+    const canvas = document.getElementById('pdf-canvas');
+    const ctx = canvas.getContext('2d');
+    const drawCanvas = document.getElementById('draw-canvas');
+    const drawCtx = drawCanvas.getContext('2d');
+    const vectorDrawLayerEl = document.getElementById('vector-draw-layer');
+    const overlayLayerEl = document.getElementById('overlay-layer');
+
+    let pdfDoc = null;
+    let optionalContentConfig = null;
+    let renderTask = null;
+    let visibleGroupIds = [];
+
+    function extractLeadingNumber(name) {
+      const normalized = String(name || '')
+        .replace(/[０-９]/g, (ch) => String.fromCharCode(ch.charCodeAt(0) - 0xfee0))
+        .trim();
+      const match = normalized.match(/^(\d+)/);
+      return match ? parseInt(match[1], 10) : Number.MAX_SAFE_INTEGER;
+    }
+
+    function isHiddenLayer(name) {
+      return HIDDEN_NUMBERS.includes(extractLeadingNumber(name));
+    }
+
+    async function renderLayersUI() {
+      if (!layersListEl) return;
+      layersListEl.innerHTML = '';
+      visibleGroupIds = [];
+
+      if (!optionalContentConfig) {
+        layersListEl.textContent = '此 PDF 未包含圖層資訊';
+        return;
+      }
+
+      const groups = optionalContentConfig.getGroups();
+      if (!groups || Object.keys(groups).length === 0) {
+        layersListEl.textContent = '找不到可用圖層';
+        return;
+      }
+
+      for (const [groupId, group] of Object.entries(groups)) {
+        if (isHiddenLayer(group.name || groupId)) {
+          optionalContentConfig.setVisibility(groupId, false);
+        }
+      }
+
+      const entries = Object.entries(groups)
+        .filter(([groupId, group]) => !isHiddenLayer(group.name || groupId))
+        .sort((a, b) => {
+          const nameA = a[1].name || a[0];
+          const nameB = b[1].name || b[0];
+          const numA = extractLeadingNumber(nameA);
+          const numB = extractLeadingNumber(nameB);
+          if (numA !== numB) return numA - numB;
+          return String(nameA).localeCompare(String(nameB), 'zh-Hant');
+        });
+
+      for (const [groupId, group] of entries) {
+        visibleGroupIds.push(groupId);
+        const label = document.createElement('label');
+        label.className = 'layer-item';
+
+        const checkbox = document.createElement('input');
+        checkbox.type = 'checkbox';
+        checkbox.dataset.groupId = groupId;
+        checkbox.checked = optionalContentConfig.isVisible(groupId);
+
+        checkbox.addEventListener('change', async () => {
+          optionalContentConfig.setVisibility(groupId, checkbox.checked);
+          await renderPage();
+        });
+
+        const text = document.createElement('span');
+        text.textContent = group.name || groupId;
+
+        label.appendChild(checkbox);
+        label.appendChild(text);
+        layersListEl.appendChild(label);
+      }
+    }
+
+    async function setAllLayersVisibility(checked) {
+      if (!optionalContentConfig || visibleGroupIds.length === 0) return;
+      for (const groupId of visibleGroupIds) {
+        optionalContentConfig.setVisibility(groupId, checked);
+      }
+      layersListEl?.querySelectorAll('input[type="checkbox"]').forEach((cb) => {
+        cb.checked = checked;
+      });
+      await renderPage();
+    }
+
+    async function renderPage() {
+      const scale = window.__APP_STATE__.scale;
+      if (zoomLabelEl) zoomLabelEl.textContent = `${Math.round(scale * 100)}%`;
+      if (!pdfDoc) return;
+      if (renderTask) renderTask.cancel();
+
+      const page = await pdfDoc.getPage(1);
+      const viewport = page.getViewport({ scale });
+
+      canvas.height = viewport.height;
+      canvas.width = viewport.width;
+
+      const prevDrawing = document.createElement('canvas');
+      prevDrawing.width = drawCanvas.width;
+      prevDrawing.height = drawCanvas.height;
+      prevDrawing.getContext('2d').drawImage(drawCanvas, 0, 0);
+
+      drawCanvas.height = viewport.height;
+      drawCanvas.width = viewport.width;
+      drawCtx.drawImage(prevDrawing, 0, 0, drawCanvas.width, drawCanvas.height);
+
+      vectorDrawLayerEl.setAttribute('width', viewport.width);
+      vectorDrawLayerEl.setAttribute('height', viewport.height);
+      vectorDrawLayerEl.setAttribute('viewBox', `0 0 ${viewport.width} ${viewport.height}`);
+      vectorDrawLayerEl.style.width = `${viewport.width}px`;
+      vectorDrawLayerEl.style.height = `${viewport.height}px`;
+      window.__APP_STATE__.renderVectorShapes?.();
+
+      overlayLayerEl.style.width = `${viewport.width}px`;
+      overlayLayerEl.style.height = `${viewport.height}px`;
+      window.__APP_STATE__.renderOverlays?.();
+
+      renderTask = page.render({
+        canvasContext: ctx,
+        viewport,
+        optionalContentConfigPromise: Promise.resolve(optionalContentConfig),
+      });
+
+      try {
+        await renderTask.promise;
+      } catch (err) {
+        if (err?.name !== 'RenderingCancelledException') console.error(err);
+      }
+    }
+
+    document.getElementById('zoom-in')?.addEventListener('click', async () => {
+      window.__APP_STATE__.scale = Math.min(6.0, +(window.__APP_STATE__.scale + 0.5).toFixed(2));
+      await renderPage();
+    });
+    document.getElementById('zoom-out')?.addEventListener('click', async () => {
+      window.__APP_STATE__.scale = Math.max(0.25, +(window.__APP_STATE__.scale - 0.5).toFixed(2));
+      await renderPage();
+    });
+    document.getElementById('zoom-150')?.addEventListener('click', async () => {
+      window.__APP_STATE__.scale = 1.5;
+      await renderPage();
+    });
+    document.getElementById('zoom-reset')?.addEventListener('click', async () => {
+      window.__APP_STATE__.scale = 1.0;
+      await renderPage();
+    });
+    document.getElementById('layers-check-all')?.addEventListener('click', async () => {
+      await setAllLayersVisibility(true);
+    });
+    document.getElementById('layers-uncheck-all')?.addEventListener('click', async () => {
+      await setAllLayersVisibility(false);
+    });
+
+    async function loadPdfJs() {
+      const cdns = [
+        'https://cdn.jsdelivr.net/npm/pdfjs-dist@4.6.82/build/pdf.min.mjs',
+        'https://unpkg.com/pdfjs-dist@4.6.82/build/pdf.min.mjs',
+      ];
+      for (const url of cdns) {
+        try {
+          const mod = await import(url);
+          mod.GlobalWorkerOptions.workerSrc = url.replace('/pdf.min.mjs', '/pdf.worker.min.mjs');
+          return mod;
+        } catch (_) {}
+      }
+      throw new Error('無法載入 PDF.js 函式庫，請檢查網路連線。');
+    }
+
+    async function initPdf() {
+      try {
+        const pdfjsLib = await loadPdfJs();
+        const loadingTask = pdfjsLib.getDocument(PDF_URL);
+        pdfDoc = await loadingTask.promise;
+
+        try {
+          optionalContentConfig = await pdfDoc.getOptionalContentConfig();
+        } catch (_) {
+          optionalContentConfig = null;
+        }
+
+        await renderLayersUI();
+        await renderPage();
+      } catch (err) {
+        if (layersListEl) {
+          layersListEl.textContent = `載入失敗：${err?.message || '請確認 chart.pdf 是否在同一層'}`;
+        }
+        console.error(err);
+      }
+    }
+
+    initPdf();
+  </script>
+</body>
+</html>

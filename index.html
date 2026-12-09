@@ -599,6 +599,7 @@
       earth: { key: 'earth', label: '土', shape: 'ring', fill: 'none', stroke: '#f5b800', textColor: '#f5b800' },
       metal: { key: 'metal', label: '金', shape: 'ring', fill: 'none', stroke: '#b3b3b3', textColor: '#b3b3b3' },
       water: { key: 'water', label: '水', shape: 'ring', fill: 'none', stroke: '#000000', textColor: '#000000' },
+
       wind: { key: 'wind', label: '風', shape: 'circle', fill: '#00f0ff', textColor: '#ffffff' },
       fire_waiyin_a: { key: 'fire_waiyin_a', label: '火', shape: 'circle', fill: '#ff0000', textColor: '#ffffff' },
       summer: { key: 'summer', label: '暑', shape: 'circle', fill: '#ff00ff', textColor: '#ffffff' },
@@ -606,7 +607,20 @@
       dry: { key: 'dry', label: '燥', shape: 'circle', fill: '#a6a6a6', textColor: '#ffffff' },
       fire_waiyin_b: { key: 'fire_waiyin_b', label: '火', shape: 'circle', fill: '#ff0000', textColor: '#ffffff' },
       bacteria: { key: 'bacteria', label: '細菌', shape: 'oval', fill: 'none', stroke: '#000000', textColor: '#000000' },
-      virus: { key: 'virus', label: '病毒', shape: 'oval', fill: 'none', stroke: '#000000', textColor: '#000000' }
+      virus: { key: 'virus', label: '病毒', shape: 'oval', fill: 'none', stroke: '#000000', textColor: '#000000' },
+
+      qingzhi_nu: { key: 'qingzhi_nu', label: '怒', shape: 'circle', fill: '#e11d48', textColor: '#ffffff' },
+      qingzhi_xi: { key: 'qingzhi_xi', label: '喜', shape: 'circle', fill: '#f59e0b', textColor: '#ffffff' },
+      qingzhi_si: { key: 'qingzhi_si', label: '思', shape: 'circle', fill: '#10b981', textColor: '#ffffff' },
+      qingzhi_bei: { key: 'qingzhi_bei', label: '悲', shape: 'circle', fill: '#3b82f6', textColor: '#ffffff' },
+      qingzhi_kong: { key: 'qingzhi_kong', label: '恐', shape: 'circle', fill: '#1e293b', textColor: '#ffffff' },
+      qingzhi_jing: { key: 'qingzhi_jing', label: '驚', shape: 'circle', fill: '#8b5cf6', textColor: '#ffffff' },
+      qingzhi_jiaolv: { key: 'qingzhi_jiaolv', label: '焦慮', shape: 'oval', fill: '#fff7ed', stroke: '#ea580c', textColor: '#c2410c' },
+      qingzhi_youyu: { key: 'qingzhi_youyu', label: '憂鬱', shape: 'oval', fill: '#eff6ff', stroke: '#2563eb', textColor: '#1d4ed8' },
+      qingzhi_haipa: { key: 'qingzhi_haipa', label: '害怕', shape: 'oval', fill: '#f1f5f9', stroke: '#475569', textColor: '#1e293b' },
+      qingzhi_jinzhang: { key: 'qingzhi_jinzhang', label: '緊張', shape: 'oval', fill: '#fef2f2', stroke: '#dc2626', textColor: '#b91c1c' },
+      qingzhi_kangfen: { key: 'qingzhi_kangfen', label: '亢奮', shape: 'oval', fill: '#fdf4ff', stroke: '#c026d3', textColor: '#a21caf' },
+      qingzhi_zaofan: { key: 'qingzhi_zaofan', label: '躁煩', shape: 'oval', fill: '#fffbeb', stroke: '#d97706', textColor: '#b45309' }
     };
 
     const STICKER_GROUP_LIST = [
@@ -617,6 +631,13 @@
       {
         name: '外因',
         keys: ['wind', 'fire_waiyin_a', 'summer', 'damp', 'dry', 'fire_waiyin_b', 'bacteria', 'virus']
+      },
+      {
+        name: '情志',
+        keys: [
+          'qingzhi_nu', 'qingzhi_xi', 'qingzhi_si', 'qingzhi_bei', 'qingzhi_kong', 'qingzhi_jing',
+          'qingzhi_jiaolv', 'qingzhi_youyu', 'qingzhi_haipa', 'qingzhi_jinzhang', 'qingzhi_kangfen', 'qingzhi_zaofan'
+        ]
       }
     ];
 

@@ -544,6 +544,7 @@
         <div class="word-shapes-popover" id="word-shapes-popover"></div>
       </div>
 
+      <button id="tool-circle" title="圓形工具：拖曳畫出正圓">圓形</button>
       <button id="tool-text">文字</button>
 
       <span class="inline-group">
@@ -665,20 +666,20 @@
       '#00b050', '#00b0f0', '#0070c0', '#002060', '#7030a0'
     ];
 
-    /* 簡化後的圖案庫（完全對應附件定義） */
+    /* 簡化後的圖案庫（含正圓與 10 弧雲朵） */
     const WORD_SHAPE_CATEGORIES = [
       {
         title: '線條',
         items: [
           { id: 'line', label: '直線條', svg: '<line x1="3" y1="21" x2="21" y2="3" stroke="#1e3a8a" stroke-width="2"/>' },
-          { id: 'arrow', label: '直線箭頭', svg: '<line x1="3" y1="21" x2="19" y2="5" stroke="#1e3a8a" stroke-width="2"/><polygon points="21,3 14,5 19,10" fill="#1e3a8a"/>' },
-          { id: 'dbl_arrow', label: '直線雙箭頭', svg: '<line x1="4" y1="20" x2="20" y2="4" stroke="#1e3a8a" stroke-width="1.8"/><polygon points="21,3 15,5 19,9" fill="#1e3a8a"/><polygon points="3,21 9,19 5,15" fill="#1e3a8a"/>' },
+          { id: 'arrow', label: '直線箭頭', svg: '<line x1="3" y1="21" x2="17" y2="7" stroke="#1e3a8a" stroke-width="2"/><polygon points="21,3 13,5.5 18.5,11" fill="#1e3a8a"/>' },
+          { id: 'dbl_arrow', label: '直線雙箭頭', svg: '<line x1="6" y1="18" x2="18" y2="6" stroke="#1e3a8a" stroke-width="1.8"/><polygon points="21,3 14,5 19,10" fill="#1e3a8a"/><polygon points="3,21 10,19 5,14" fill="#1e3a8a"/>' },
           { id: 'elbow', label: '肘形接點', svg: '<polyline points="3,6 12,6 12,18 21,18" fill="none" stroke="#1e3a8a" stroke-width="2"/>' },
-          { id: 'elbow_arrow', label: '肘形接點箭頭', svg: '<polyline points="3,6 12,6 12,18 18,18" fill="none" stroke="#1e3a8a" stroke-width="2"/><polygon points="22,18 17,15 17,21" fill="#1e3a8a"/>' },
-          { id: 'elbow_dbl', label: '肘形接點雙箭頭', svg: '<polyline points="6,6 12,6 12,18 18,18" fill="none" stroke="#1e3a8a" stroke-width="1.8"/><polygon points="3,6 7,3.5 7,8.5" fill="#1e3a8a"/><polygon points="21,18 17,15.5 17,20.5" fill="#1e3a8a"/>' },
+          { id: 'elbow_arrow', label: '肘形接點箭頭', svg: '<polyline points="3,6 12,6 12,18 17,18" fill="none" stroke="#1e3a8a" stroke-width="2"/><polygon points="22,18 16,14.5 16,21.5" fill="#1e3a8a"/>' },
+          { id: 'elbow_dbl', label: '肘形接點雙箭頭', svg: '<polyline points="7,6 12,6 12,18 17,18" fill="none" stroke="#1e3a8a" stroke-width="1.8"/><polygon points="2,6 8,2.8 8,9.2" fill="#1e3a8a"/><polygon points="22,18 16,14.8 16,21.2" fill="#1e3a8a"/>' },
           { id: 'arc_curve', label: '弧形接點', svg: '<path d="M4,20 A15,15 0 0,1 20,4" fill="none" stroke="#1e3a8a" stroke-width="2"/>' },
-          { id: 'arc_arrow', label: '弧形接點單箭頭', svg: '<path d="M4,20 A15,15 0 0,1 18,6" fill="none" stroke="#1e3a8a" stroke-width="2"/><polygon points="21,4 15,5 19,9" fill="#1e3a8a"/>' },
-          { id: 'arc_dbl', label: '弧形接點雙箭頭', svg: '<path d="M6,18 A13,13 0 0,1 18,6" fill="none" stroke="#1e3a8a" stroke-width="1.8"/><polygon points="4,20 9,18 6,14" fill="#1e3a8a"/><polygon points="20,4 15,6 18,10" fill="#1e3a8a"/>' },
+          { id: 'arc_arrow', label: '弧形接點單箭頭', svg: '<path d="M4,20 A15,15 0 0,1 17,7" fill="none" stroke="#1e3a8a" stroke-width="2"/><polygon points="21,4 14,5 19,10" fill="#1e3a8a"/>' },
+          { id: 'arc_dbl', label: '弧形接點雙箭頭', svg: '<path d="M6.5,17.5 A13,13 0 0,1 17.5,6.5" fill="none" stroke="#1e3a8a" stroke-width="1.8"/><polygon points="3.5,20.5 9.5,18.5 5.5,14.5" fill="#1e3a8a"/><polygon points="20.5,3.5 14.5,5.5 18.5,9.5" fill="#1e3a8a"/>' },
           { id: 'curve', label: '曲線', svg: '<path d="M2,17 Q7,6 12,12 T22,7" fill="none" stroke="#1e3a8a" stroke-width="2"/>' },
           { id: 'poly_free', label: '手繪多邊形', svg: '<polygon points="4,19 9,5 19,8 15,20" fill="#dbeafe" stroke="#1e3a8a" stroke-width="1.6"/>' },
           { id: 'pen', label: '徒手畫', svg: '<path d="M3,18 C7,10 10,20 14,11 C17,5 20,12 22,6" fill="none" stroke="#1e3a8a" stroke-width="2"/>' }
@@ -694,9 +695,10 @@
           { id: 'square', label: '正方形', svg: '<rect x="5" y="5" width="14" height="14" fill="#dbeafe" stroke="#1e3a8a" stroke-width="1.8"/>' },
           { id: 'triangle', label: '等腰三角形', svg: '<polygon points="12,4 21,20 3,20" fill="#dbeafe" stroke="#1e3a8a" stroke-width="1.8"/>' },
           { id: 'right_triangle', label: '直角三角形', svg: '<polygon points="4,4 20,20 4,20" fill="#dbeafe" stroke="#1e3a8a" stroke-width="1.8"/>' },
+          { id: 'circle_exact', label: '圓形', svg: '<circle cx="12" cy="12" r="8.5" fill="#dbeafe" stroke="#1e3a8a" stroke-width="1.8"/>' },
           { id: 'circle', label: '橢圓形', svg: '<ellipse cx="12" cy="12" rx="9" ry="6.5" fill="#dbeafe" stroke="#1e3a8a" stroke-width="1.8"/>' },
           { id: 'hexagon', label: '六角形', svg: '<polygon points="7,4 17,4 22,12 17,20 7,20 2,12" fill="#dbeafe" stroke="#1e3a8a" stroke-width="1.8"/>' },
-          { id: 'cloud', label: '雲朵形', svg: '<path d="M7,18 H18 A4,4 0 0,0 18.5,10 A5,5 0 0,0 9.5,8.5 A4.5,4.5 0 0,0 7,18 Z" fill="#dbeafe" stroke="#1e3a8a" stroke-width="1.6"/>' }
+          { id: 'cloud', label: '雲朵形（10 弧）', svg: '<path d="M5,16.5 A2.5,2.5 0 0,1 4.2,11.8 A3.2,3.2 0 0,1 7.6,8.2 A2.8,2.8 0 0,1 12.2,6.4 A3.5,3.5 0 0,1 17.4,8.6 A2.6,2.6 0 0,1 20.5,12.2 A2.8,2.8 0 0,1 19.6,16.6 A3,3 0 0,1 15.2,18.4 A2.6,2.6 0 0,1 11.4,19 A2.8,2.8 0 0,1 7.4,18.2 A2.4,2.4 0 0,1 5,16.5 Z" fill="#dbeafe" stroke="#1e3a8a" stroke-width="1.5"/>' }
         ]
       }
     ];
@@ -753,9 +755,7 @@
     let textItems = [];
     let selectedTextId = null;
     let draggingTextId = null;
-    let resizingTextId = null;
     let textDragOffsetX = 0, textDragOffsetY = 0;
-    let textResizeStartX = 0, textResizeStartY = 0, textResizeStartW = 0, textResizeStartH = 0;
 
     let stickerItems = [];
     let selectedStickerId = null;
@@ -880,7 +880,8 @@
       updateWordShapeSelectionUI();
     }
 
-    function computeCircularArcGeometry(x1, y1, x2, y2, bulge = DEFAULT_ARC_BULGE) {
+    /* 計算圓弧路徑（支援將起終點稍微內縮，避免粗線端蓋住銳利箭頭尖端） */
+    function computeCircularArcGeometry(x1, y1, x2, y2, bulge = DEFAULT_ARC_BULGE, trimStartPx = 0, trimEndPx = 0) {
       const dx = x2 - x1, dy = y2 - y1;
       const chord = Math.hypot(dx, dy);
       if (chord < 1) return { valid: false, d: `M ${x1} ${y1} L ${x2} ${y2}`, startAngle: 0, endAngle: 0 };
@@ -898,9 +899,45 @@
       while (sweep <= 0) sweep += Math.PI * 2;
       while (sweep > Math.PI * 2) sweep -= Math.PI * 2;
       if (sweep > Math.PI * 1.45) sweep = Math.PI * 1.45;
-      const largeArcFlag = sweep > Math.PI ? 1 : 0;
-      const d = `M ${x1.toFixed(1)} ${y1.toFixed(1)} A ${radius.toFixed(1)} ${radius.toFixed(1)} 0 ${largeArcFlag} 1 ${x2.toFixed(1)} ${y2.toFixed(1)}`;
+
+      const dStart = Math.min(sweep * 0.35, trimStartPx / Math.max(1, radius));
+      const dEnd = Math.min(sweep * 0.35, trimEndPx / Math.max(1, radius));
+      const sAngTrim = startAng + dStart;
+      const eAngTrim = startAng + sweep - dEnd;
+      const sx = cx + radius * Math.cos(sAngTrim);
+      const sy = cy + radius * Math.sin(sAngTrim);
+      const ex = cx + radius * Math.cos(eAngTrim);
+      const ey = cy + radius * Math.sin(eAngTrim);
+      const trimSweep = Math.max(0.01, eAngTrim - sAngTrim);
+      const largeArcFlag = trimSweep > Math.PI ? 1 : 0;
+      const d = `M ${sx.toFixed(1)} ${sy.toFixed(1)} A ${radius.toFixed(1)} ${radius.toFixed(1)} 0 ${largeArcFlag} 1 ${ex.toFixed(1)} ${ey.toFixed(1)}`;
       return { valid: true, d, startAngle: startAng - Math.PI / 2, endAngle: endAng + Math.PI / 2 };
+    }
+
+    /* 產生由 10 個大小不一的圓弧曲線圍成的雲朵 SVG Path */
+    function build10LobeCloudPath(minX, minY, bw, bh) {
+      const pts = [
+        [0.14, 0.72, 0.13, 0.18],
+        [0.11, 0.44, 0.16, 0.22],
+        [0.24, 0.25, 0.14, 0.20],
+        [0.45, 0.15, 0.19, 0.25],
+        [0.69, 0.22, 0.15, 0.21],
+        [0.86, 0.40, 0.14, 0.20],
+        [0.89, 0.68, 0.16, 0.22],
+        [0.71, 0.84, 0.15, 0.20],
+        [0.48, 0.88, 0.13, 0.18],
+        [0.27, 0.83, 0.14, 0.19],
+      ];
+      let d = `M ${(minX + bw * pts[0][0]).toFixed(1)} ${(minY + bh * pts[0][1]).toFixed(1)}`;
+      for (let i = 1; i <= pts.length; i++) {
+        const p = pts[i % pts.length];
+        const rx = Math.max(1, bw * p[2]);
+        const ry = Math.max(1, bh * p[3]);
+        const px = minX + bw * p[0];
+        const py = minY + bh * p[1];
+        d += ` A ${rx.toFixed(1)} ${ry.toFixed(1)} 0 0 1 ${px.toFixed(1)} ${py.toFixed(1)}`;
+      }
+      return d + ' Z';
     }
 
     function getShapePivotPx(shape) {
@@ -998,14 +1035,19 @@
       if (dash) el.setAttribute('stroke-dasharray', dash);
     }
 
-    function buildArrowHeadPolygon(x2, y2, angle, headLen, color) {
-      const p1x = x2 - headLen * Math.cos(angle - Math.PI / 6);
-      const p1y = y2 - headLen * Math.sin(angle - Math.PI / 6);
-      const p2x = x2 - headLen * Math.cos(angle + Math.PI / 6);
-      const p2y = y2 - headLen * Math.sin(angle + Math.PI / 6);
+    /* 銳利箭頭三角形（尖端朝 angle 方向） */
+    function buildArrowHeadPolygon(xTip, yTip, angle, headLen, color) {
+      const halfAngle = Math.PI / 7.5; // 約 24 度，尖端更銳利
+      const p1x = xTip - headLen * Math.cos(angle - halfAngle);
+      const p1y = yTip - headLen * Math.sin(angle - halfAngle);
+      const p2x = xTip - headLen * Math.cos(angle + halfAngle);
+      const p2y = yTip - headLen * Math.sin(angle + halfAngle);
       const head = document.createElementNS(SVG_NS, 'polygon');
-      head.setAttribute('points', `${x2.toFixed(1)},${y2.toFixed(1)} ${p1x.toFixed(1)},${p1y.toFixed(1)} ${p2x.toFixed(1)},${p2y.toFixed(1)}`);
+      head.setAttribute('points', `${xTip.toFixed(1)},${yTip.toFixed(1)} ${p1x.toFixed(1)},${p1y.toFixed(1)} ${p2x.toFixed(1)},${p2y.toFixed(1)}`);
       head.setAttribute('fill', color);
+      head.setAttribute('stroke', color);
+      head.setAttribute('stroke-width', '0.5');
+      head.setAttribute('stroke-linejoin', 'miter');
       return head;
     }
 
@@ -1052,7 +1094,7 @@
 
       const x1 = (shape.nx1 ?? 0) * w, y1 = (shape.ny1 ?? 0) * h;
       let x2 = (shape.nx2 ?? 0) * w, y2 = (shape.ny2 ?? 0) * h;
-      if (kind === 'square') {
+      if (kind === 'square' || kind === 'circle_exact') {
         const side = Math.max(Math.abs(x2 - x1), Math.abs(y2 - y1));
         x2 = x1 + (x2 >= x1 ? side : -side);
         y2 = y1 + (y2 >= y1 ? side : -side);
@@ -1066,7 +1108,8 @@
       hitBox.setAttribute('fill', 'transparent'); hitBox.setAttribute('stroke', 'transparent'); hitBox.setAttribute('stroke-width', Math.max(18, strokeWidth + 14));
       g.appendChild(hitBox);
 
-      const headLen = Math.max(8, strokeWidth * 3.1);
+      const headLen = Math.max(12, strokeWidth * 3.8);
+      const trimPx = headLen * 0.65;
 
       if (kind === 'line') {
         const line = document.createElementNS(SVG_NS, 'line');
@@ -1075,33 +1118,50 @@
         g.appendChild(line);
       } else if (kind === 'arrow') {
         const ang = Math.atan2(y2 - y1, x2 - x1);
+        const len = Math.hypot(x2 - x1, y2 - y1);
+        const shrink = len > trimPx ? trimPx : 0;
+        const ex = x2 - Math.cos(ang) * shrink;
+        const ey = y2 - Math.sin(ang) * shrink;
         const line = document.createElementNS(SVG_NS, 'line');
-        line.setAttribute('x1', x1); line.setAttribute('y1', y1); line.setAttribute('x2', x2); line.setAttribute('y2', y2);
-        applyStrokeStyle(line, color, strokeWidth, lineStyle); line.setAttribute('stroke-linecap', 'round');
-        g.appendChild(line); g.appendChild(buildArrowHeadPolygon(x2, y2, ang, headLen, color));
+        line.setAttribute('x1', x1); line.setAttribute('y1', y1); line.setAttribute('x2', ex); line.setAttribute('y2', ey);
+        applyStrokeStyle(line, color, strokeWidth, lineStyle); line.setAttribute('stroke-linecap', 'butt');
+        g.appendChild(line);
+        g.appendChild(buildArrowHeadPolygon(x2, y2, ang, headLen, color));
       } else if (kind === 'dbl_arrow') {
         const ang = Math.atan2(y2 - y1, x2 - x1);
+        const len = Math.hypot(x2 - x1, y2 - y1);
+        const shrink = len > trimPx * 2.2 ? trimPx : 0;
+        const sx = x1 + Math.cos(ang) * shrink;
+        const sy = y1 + Math.sin(ang) * shrink;
+        const ex = x2 - Math.cos(ang) * shrink;
+        const ey = y2 - Math.sin(ang) * shrink;
         const line = document.createElementNS(SVG_NS, 'line');
-        line.setAttribute('x1', x1); line.setAttribute('y1', y1); line.setAttribute('x2', x2); line.setAttribute('y2', y2);
-        applyStrokeStyle(line, color, strokeWidth, lineStyle);
+        line.setAttribute('x1', sx); line.setAttribute('y1', sy); line.setAttribute('x2', ex); line.setAttribute('y2', ey);
+        applyStrokeStyle(line, color, strokeWidth, lineStyle); line.setAttribute('stroke-linecap', 'butt');
         g.appendChild(line);
         g.appendChild(buildArrowHeadPolygon(x2, y2, ang, headLen, color));
         g.appendChild(buildArrowHeadPolygon(x1, y1, ang + Math.PI, headLen, color));
       } else if (kind === 'elbow' || kind === 'elbow_arrow' || kind === 'elbow_dbl') {
         const midX = (x1 + x2) / 2;
-        const pts = [[x1, y1], [midX, y1], [midX, y2], [x2, y2]];
+        const dirR = x2 >= midX ? 1 : -1;
+        const dirL = x1 <= midX ? -1 : 1;
+        const sOff = kind === 'elbow_dbl' ? -dirL * Math.min(Math.abs(midX - x1) * 0.4, trimPx) : 0;
+        const eOff = (kind === 'elbow_arrow' || kind === 'elbow_dbl') ? -dirR * Math.min(Math.abs(x2 - midX) * 0.4, trimPx) : 0;
+        const pts = [[x1 + sOff, y1], [midX, y1], [midX, y2], [x2 + eOff, y2]];
         appendPolygonPoints(g, pts, color, strokeWidth, lineStyle, false);
         if (kind === 'elbow_arrow' || kind === 'elbow_dbl') {
-          g.appendChild(buildArrowHeadPolygon(x2, y2, Math.atan2(0, x2 - midX), headLen, color));
+          g.appendChild(buildArrowHeadPolygon(x2, y2, dirR > 0 ? 0 : Math.PI, headLen, color));
         }
         if (kind === 'elbow_dbl') {
-          g.appendChild(buildArrowHeadPolygon(x1, y1, Math.atan2(0, x1 - midX), headLen, color));
+          g.appendChild(buildArrowHeadPolygon(x1, y1, dirL < 0 ? Math.PI : 0, headLen, color));
         }
       } else if (kind === 'arc_curve' || kind === 'arc_arrow' || kind === 'arc_dbl') {
-        const geom = computeCircularArcGeometry(x1, y1, x2, y2, shape.arcBulge ?? DEFAULT_ARC_BULGE);
+        const ts = kind === 'arc_dbl' ? trimPx : 0;
+        const te = (kind === 'arc_arrow' || kind === 'arc_dbl') ? trimPx : 0;
+        const geom = computeCircularArcGeometry(x1, y1, x2, y2, shape.arcBulge ?? DEFAULT_ARC_BULGE, ts, te);
         const path = document.createElementNS(SVG_NS, 'path');
         path.setAttribute('d', geom.d); path.setAttribute('fill', 'none');
-        applyStrokeStyle(path, color, strokeWidth, lineStyle); path.setAttribute('stroke-linecap', 'round');
+        applyStrokeStyle(path, color, strokeWidth, lineStyle); path.setAttribute('stroke-linecap', 'butt');
         g.appendChild(path);
         if (kind === 'arc_arrow' || kind === 'arc_dbl') g.appendChild(buildArrowHeadPolygon(x2, y2, geom.endAngle, headLen, color));
         if (kind === 'arc_dbl') g.appendChild(buildArrowHeadPolygon(x1, y1, geom.startAngle, headLen, color));
@@ -1129,6 +1189,15 @@
         appendPolygonPoints(g, [[minX + bw / 2, minY], [minX + bw, minY + bh], [minX, minY + bh]], color, strokeWidth, lineStyle);
       } else if (kind === 'right_triangle') {
         appendPolygonPoints(g, [[minX, minY], [minX + bw, minY + bh], [minX, minY + bh]], color, strokeWidth, lineStyle);
+      } else if (kind === 'circle_exact') {
+        const r = Math.max(1, Math.min(bw, bh) / 2);
+        const circle = document.createElementNS(SVG_NS, 'circle');
+        circle.setAttribute('cx', minX + bw / 2);
+        circle.setAttribute('cy', minY + bh / 2);
+        circle.setAttribute('r', r);
+        circle.setAttribute('fill', 'none');
+        applyStrokeStyle(circle, color, strokeWidth, lineStyle);
+        g.appendChild(circle);
       } else if (kind === 'circle') {
         const ellipse = document.createElementNS(SVG_NS, 'ellipse');
         ellipse.setAttribute('cx', minX + bw / 2); ellipse.setAttribute('cy', minY + bh / 2);
@@ -1143,10 +1212,11 @@
         });
         appendPolygonPoints(g, pts, color, strokeWidth, lineStyle);
       } else if (kind === 'cloud') {
-        const d = `M ${(minX + bw * 0.25).toFixed(1)} ${(minY + bh * 0.85).toFixed(1)} H ${(minX + bw * 0.8).toFixed(1)} A ${(bw * 0.18).toFixed(1)} ${(bh * 0.22).toFixed(1)} 0 0 0 ${(minX + bw * 0.82).toFixed(1)} ${(minY + bh * 0.45).toFixed(1)} A ${(bw * 0.26).toFixed(1)} ${(bh * 0.3).toFixed(1)} 0 0 0 ${(minX + bw * 0.38).toFixed(1)} ${(minY + bh * 0.36).toFixed(1)} A ${(bw * 0.22).toFixed(1)} ${(bh * 0.26).toFixed(1)} 0 0 0 ${(minX + bw * 0.25).toFixed(1)} ${(minY + bh * 0.85).toFixed(1)} Z`;
         const path = document.createElementNS(SVG_NS, 'path');
-        path.setAttribute('d', d); path.setAttribute('fill', 'none');
+        path.setAttribute('d', build10LobeCloudPath(minX, minY, bw, bh));
+        path.setAttribute('fill', 'none');
         applyStrokeStyle(path, color, strokeWidth, lineStyle);
+        path.setAttribute('stroke-linejoin', 'round');
         g.appendChild(path);
       }
       return g;
@@ -1384,6 +1454,7 @@
     });
 
     const noneBtn = document.getElementById('tool-none');
+    const circleBtn = document.getElementById('tool-circle');
     const textBtn = document.getElementById('tool-text');
     const eraserBtn = document.getElementById('tool-eraser');
     const handTopBtn = document.getElementById('tool-hand-top');
@@ -1392,19 +1463,29 @@
       activeTool = toolName;
       noneBtn?.classList.toggle('active', toolName === 'none');
       wordShapesTrigger?.classList.toggle('active', toolName === 'shape');
+      circleBtn?.classList.toggle('active', toolName === 'circle');
       textBtn?.classList.toggle('active', toolName === 'text');
       eraserBtn?.classList.toggle('active', toolName === 'eraser');
       handTopBtn?.classList.toggle('active', toolName === 'hand');
       updateWordShapeSelectionUI();
-      vectorDrawLayerEl.classList.toggle('drawing-active', toolName === 'shape');
+      const isVectorShapeTool = toolName === 'shape' || toolName === 'circle';
+      vectorDrawLayerEl.classList.toggle('drawing-active', isVectorShapeTool);
       overlayLayerEl.classList.toggle('text-placing', toolName === 'text');
       drawCanvas.style.pointerEvents = toolName === 'eraser' ? 'auto' : 'none';
       viewerContainerEl?.classList.toggle('hand-mode', toolName === 'hand');
       eraserCursorEl.style.display = 'none';
-      vectorDrawLayerEl.style.cursor = toolName === 'shape' ? 'crosshair' : 'default';
+      vectorDrawLayerEl.style.cursor = isVectorShapeTool ? 'crosshair' : 'default';
     }
 
     noneBtn?.addEventListener('click', () => setTool('none'));
+    circleBtn?.addEventListener('click', () => {
+      polyPoints = [];
+      draftVectorShape = null;
+      activeShapeKind = 'circle_exact';
+      renderWordActiveIcon();
+      updateWordShapeSelectionUI();
+      setTool('circle');
+    });
     textBtn?.addEventListener('click', () => setTool('text'));
     eraserBtn?.addEventListener('click', () => setTool('eraser'));
     handTopBtn?.addEventListener('click', () => setTool(activeTool === 'hand' ? 'none' : 'hand'));
@@ -1429,14 +1510,15 @@
     }
 
     vectorDrawLayerEl.addEventListener('pointerdown', (e) => {
-      if (activeTool !== 'shape') return;
+      if (activeTool !== 'shape' && activeTool !== 'circle') return;
+      const kindToUse = activeTool === 'circle' ? 'circle_exact' : activeShapeKind;
       const { x, y } = getStackCoords(e, vectorDrawLayerEl);
       const rel = pxToRel(x, y);
       const lineWidth = Number(lineWidthSelect?.value || 5);
       const lineStyle = lineStyleSelect?.value || 'solid';
       const color = colorInput?.value || '#ff0000';
 
-      if (activeShapeKind === 'poly_free') {
+      if (kindToUse === 'poly_free') {
         if (polyPoints.length === 0) pushUndoState();
         polyPoints.push({ nx: rel.nx, ny: rel.ny });
         draftVectorShape = { id: 'draft', shapeKind: 'poly_free', points: polyPoints, lineWidth, lineStyle, color, shapeScale: defaultShapeScale, rotationDeg: defaultShapeRotation };
@@ -1447,21 +1529,21 @@
       pushUndoState(); isDrawing = true; hasStrokeMoved = false; selectedShapeId = null;
       vectorDrawLayerEl.setPointerCapture(e.pointerId);
 
-      if (activeShapeKind === 'pen') {
+      if (kindToUse === 'pen') {
         penRelPoints = [{ nx: rel.nx, ny: rel.ny }];
         draftVectorShape = { id: 'draft', shapeKind: 'pen', points: penRelPoints, lineWidth, lineStyle, color, shapeScale: defaultShapeScale, rotationDeg: defaultShapeRotation };
       } else {
-        draftVectorShape = { id: 'draft', shapeKind: activeShapeKind, nx1: rel.nx, ny1: rel.ny, nx2: rel.nx, ny2: rel.ny, lineWidth, lineStyle, color, shapeScale: defaultShapeScale, rotationDeg: defaultShapeRotation, arcBulge: defaultArcBulge };
+        draftVectorShape = { id: 'draft', shapeKind: kindToUse, nx1: rel.nx, ny1: rel.ny, nx2: rel.nx, ny2: rel.ny, lineWidth, lineStyle, color, shapeScale: defaultShapeScale, rotationDeg: defaultShapeRotation, arcBulge: defaultArcBulge };
       }
       renderVectorShapes();
     });
 
     vectorDrawLayerEl.addEventListener('pointermove', (e) => {
-      if (!isDrawing || !draftVectorShape || activeTool !== 'shape') return;
+      if (!isDrawing || !draftVectorShape || (activeTool !== 'shape' && activeTool !== 'circle')) return;
       const { x, y } = getStackCoords(e, vectorDrawLayerEl);
       const rel = pxToRel(x, y);
       hasStrokeMoved = true;
-      if (activeShapeKind === 'pen') { penRelPoints.push({ nx: rel.nx, ny: rel.ny }); draftVectorShape.points = penRelPoints; }
+      if (draftVectorShape.shapeKind === 'pen') { penRelPoints.push({ nx: rel.nx, ny: rel.ny }); draftVectorShape.points = penRelPoints; }
       else { draftVectorShape.nx2 = rel.nx; draftVectorShape.ny2 = rel.ny; }
       renderVectorShapes();
     });
@@ -1476,7 +1558,7 @@
     });
 
     function finishVectorDrawing(e) {
-      if (!isDrawing || activeShapeKind === 'poly_free') return;
+      if (!isDrawing || (draftVectorShape && draftVectorShape.shapeKind === 'poly_free')) return;
       isDrawing = false;
       if (hasStrokeMoved && draftVectorShape) {
         const finalized = cloneVectorShape(draftVectorShape);

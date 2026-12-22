@@ -461,33 +461,50 @@
       z-index: 12;
     }
     .vector-sticker-item.selected .sticker-del-badge { display: inline-block; }
+
+    /* 外框容器 + 內部獨立 textarea（支援框內直接游標打字） */
     .floating-text-box {
       position: absolute;
       padding: 0.15cm;
-      border: 1px dashed rgba(29, 78, 216, 0.65);
-      background: rgba(255, 255, 255, 0.92);
+      border: 1.5px dashed rgba(29, 78, 216, 0.7);
+      background: rgba(255, 255, 255, 0.94);
       border-radius: 4px;
       cursor: move;
       user-select: none;
       touch-action: none;
       pointer-events: auto;
+      z-index: 7;
+      display: flex;
+      flex-direction: column;
+    }
+    .floating-text-box.selected {
+      border: 1.5px solid #1d4ed8;
+      box-shadow: 0 2px 8px rgba(29, 78, 216, 0.25);
+    }
+    .floating-text-box.editing {
+      border: 2px solid #1d4ed8;
+      background: #ffffff;
+      z-index: 11;
+      cursor: default;
+    }
+    .floating-text-editor {
+      width: 100%;
+      height: 100%;
+      min-width: 100%;
+      min-height: 100%;
+      flex: 1;
+      border: none;
+      outline: none;
+      background: transparent;
+      resize: none;
+      padding: 0;
+      margin: 0;
       line-height: 1.3;
       font-family: "Microsoft JhengHei", "Noto Sans TC", sans-serif;
       font-weight: bold;
-      z-index: 7;
-      white-space: pre-wrap;
-      word-break: break-word;
-      overflow: visible;
-    }
-    .floating-text-box.editing {
+      overflow: auto;
       cursor: text;
-      user-select: text;
-      outline: 2px solid #1d4ed8;
-      border-style: solid;
-      background: #ffffff;
-      z-index: 9;
     }
-    .floating-text-box.selected { border: 1.5px solid #1d4ed8; box-shadow: 0 2px 8px rgba(29, 78, 216, 0.25); }
     .text-resize-handle {
       display: none;
       position: absolute;
@@ -499,15 +516,14 @@
       border: 1.5px solid #ffffff;
       border-radius: 2px;
       cursor: nwse-resize;
-      z-index: 12;
+      z-index: 13;
     }
     .floating-text-box.selected .text-resize-handle { display: block; }
     .floating-text-actions {
       display: none;
       position: absolute;
-      top: 100%;
+      top: calc(100% + 4px);
       left: 0;
-      margin-top: 4px;
       gap: 4px;
       background: #ffffff;
       border: 1px solid #cbd5e1;
@@ -517,7 +533,7 @@
       font-weight: normal;
       box-shadow: 0 2px 6px rgba(0, 0, 0, 0.12);
       white-space: nowrap;
-      z-index: 10;
+      z-index: 14;
     }
     .floating-text-box.selected .floating-text-actions { display: inline-flex; }
     .floating-text-actions span { cursor: pointer; padding: 1px 5px; color: #1e293b; }
@@ -1021,7 +1037,7 @@
         textItems = (record.texts || []).map((t) => ({ ...t }));
         stickerItems = (record.stickers || []).map((s) => ({ ...s }));
         selectedShapeId = null; selectedTextId = null; editingTextId = null; selectedStickerId = null; draftVectorShape = null; polyPoints = [];
-        renderVectorShapes(); renderOverlays();
+        renderVectorShapes(); renderOverlays(true);
         const img = new Image();
         img.onload = () => {
           drawCtx.clearRect(0, 0, drawCanvas.width, drawCanvas.height);
@@ -1042,7 +1058,7 @@
       drawCtx.clearRect(0, 0, drawCanvas.width, drawCanvas.height);
       vectorShapes = []; textItems = []; stickerItems = [];
       selectedShapeId = null; selectedTextId = null; editingTextId = null; selectedStickerId = null; draftVectorShape = null; polyPoints = [];
-      renderVectorShapes(); renderOverlays();
+      renderVectorShapes(); renderOverlays(true);
     });
 
     function applyStrokeStyle(el, color, strokeWidth, lineStyle) {
@@ -1089,8 +1105,7 @@
       const x1 = (shape.nx1 ?? 0) * w, y1 = (shape.ny1 ?? 0) * h;
       let x2 = (shape.nx2 ?? 0) * w, y2 = (shape.ny2 ?? 0) * h;
       if (kind === 'square' || kind === 'circle_exact') { const side = Math.max(Math.abs(x2 - x1), Math.abs(y2 - y1)); x2 = x1 + (x2 >= x1 ? side : -side); y2 = y1 + (y2 >= y1 ? side : -side); }
-      const minX = Math.min(x1, x2), minY = Math.min(y1, y2), maxX = Math.max(x1, x2), maxY = Math.max(y1, y2);
-      const bw = Math.max(1, Math.abs(x2 - x1)), bh = Math.max(1, Math.abs(y2 - y1));
+      const minX = Math.min(x1, x2), minY = Math.min(y1, y2), bw = Math.max(1, Math.abs(x2 - x1)), bh = Math.max(1, Math.abs(y2 - y1));
       const hitBox = document.createElementNS(SVG_NS, 'rect'); hitBox.setAttribute('x', minX); hitBox.setAttribute('y', minY); hitBox.setAttribute('width', bw); hitBox.setAttribute('height', bh); hitBox.setAttribute('fill', 'transparent'); hitBox.setAttribute('stroke', 'transparent'); hitBox.setAttribute('stroke-width', Math.max(18, strokeWidth + 14)); g.appendChild(hitBox);
       const headLen = Math.max(12, strokeWidth * 3.8), trimPx = headLen * 0.65;
       if (kind === 'line') {
@@ -1116,7 +1131,7 @@
         if (kind === 'arc_dbl') g.appendChild(buildArrowHeadPolygon(x1, y1, geom.startAngle, headLen, color));
       } else if (kind === 'curve') {
         const b = (shape.arcBulge ?? DEFAULT_ARC_BULGE) * 0.45 * bh;
-        const d = `M ${x1.toFixed(1)} ${y1.toFixed(1)} C ${(minX + bw * 0.25).toFixed(1)} ${(minY - b).toFixed(1)} ${(minX + bw * 0.75).toFixed(1)} ${(maxY + b).toFixed(1)} ${x2.toFixed(1)} ${y2.toFixed(1)}`;
+        const d = `M ${x1.toFixed(1)} ${y1.toFixed(1)} C ${(minX + bw * 0.25).toFixed(1)} ${(minY - b).toFixed(1)} ${(minX + bw * 0.75).toFixed(1)} ${(minY + bh + b).toFixed(1)} ${x2.toFixed(1)} ${y2.toFixed(1)}`;
         const path = document.createElementNS(SVG_NS, 'path'); path.setAttribute('d', d); path.setAttribute('fill', 'none'); applyStrokeStyle(path, color, strokeWidth, lineStyle); g.appendChild(path);
       } else if (kind === 'rect' || kind === 'square') {
         const rect = document.createElementNS(SVG_NS, 'rect'); rect.setAttribute('x', minX); rect.setAttribute('y', minY); rect.setAttribute('width', bw); rect.setAttribute('height', bh); rect.setAttribute('fill', 'none'); applyStrokeStyle(rect, color, strokeWidth, lineStyle); g.appendChild(rect);
@@ -1150,7 +1165,7 @@
         const node = buildVectorShapeNode(shape);
         node.addEventListener('pointerdown', (e) => {
           if (activeTool === 'eraser') { e.stopPropagation(); pushUndoState(); vectorShapes = vectorShapes.filter((s) => s.id !== shape.id); if (selectedShapeId === shape.id) selectedShapeId = null; renderVectorShapes(); return; }
-          if (activeTool === 'none') { e.stopPropagation(); selectedShapeId = selectedShapeId === shape.id ? null : shape.id; selectedTextId = null; editingTextId = null; selectedStickerId = null; if (selectedShapeId && lineStyleSelect) lineStyleSelect.value = shape.lineStyle || 'solid'; renderVectorShapes(); renderOverlays(); }
+          if (activeTool === 'none') { e.stopPropagation(); selectedShapeId = selectedShapeId === shape.id ? null : shape.id; selectedTextId = null; editingTextId = null; selectedStickerId = null; if (selectedShapeId && lineStyleSelect) lineStyleSelect.value = shape.lineStyle || 'solid'; renderVectorShapes(); renderOverlays(true); }
         });
         vectorDrawLayerEl.appendChild(node);
       }
@@ -1194,7 +1209,7 @@
       const tShape = vectorShapes.find((s) => s.id === selectedShapeId);
       if (tShape && tShape.color !== hex) { pushUndoState(); tShape.color = hex; renderVectorShapes(); }
       const tText = textItems.find((t) => t.id === selectedTextId);
-      if (tText && tText.color !== hex) { pushUndoState(); tText.color = hex; renderOverlays(); }
+      if (tText && tText.color !== hex) { pushUndoState(); tText.color = hex; renderOverlays(true); }
     }
 
     function initColorPalette() {
@@ -1232,29 +1247,23 @@
         group.keys.forEach((key) => {
           const def = STICKER_DEFS[key]; if (!def) return;
           const btn = document.createElement('button'); btn.type = 'button'; btn.className = 'sticker-btn'; btn.appendChild(createStickerSvgElement(def, 0.32, 1));
-          btn.addEventListener('click', () => { pushUndoState(); const rel = pxToRel((viewerContainerEl?.scrollLeft || 0) + 28, (viewerContainerEl?.scrollTop || 0) + 28); const item = { id: `st_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`, key, nx: rel.nx, ny: rel.ny, stickerScale: 1.0 }; stickerItems.push(item); selectedStickerId = item.id; selectedTextId = null; editingTextId = null; selectedShapeId = null; renderOverlays(); renderVectorShapes(); });
+          btn.addEventListener('click', () => { pushUndoState(); const rel = pxToRel((viewerContainerEl?.scrollLeft || 0) + 28, (viewerContainerEl?.scrollTop || 0) + 28); const item = { id: `st_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`, key, nx: rel.nx, ny: rel.ny, stickerScale: 1.0 }; stickerItems.push(item); selectedStickerId = item.id; selectedTextId = null; editingTextId = null; selectedShapeId = null; renderOverlays(true); renderVectorShapes(); });
           box.appendChild(btn);
         });
         card.appendChild(toggle); card.appendChild(box); stickerGroupsEl.appendChild(card);
       });
     }
 
-    function commitInlineTextEdit(boxEl, item) {
-      if (!boxEl) return;
-      const raw = (boxEl.innerText || '').replace(/\u00a0/g, ' ');
-      item.text = raw;
+    function commitTextareaValue(boxEl, textareaEl, item) {
+      if (!textareaEl) return;
+      item.text = textareaEl.value;
       const { w, h } = getLayerDimensions();
-      if (boxEl.offsetWidth > 10) item.nw = Math.max(0.04, Math.min(0.95, boxEl.offsetWidth / w));
-      if (boxEl.offsetHeight > 10) item.nh = Math.max(0.04, Math.min(0.95, boxEl.offsetHeight / h));
-      if (!item.text.trim()) {
-        textItems = textItems.filter((t) => t.id !== item.id);
-        if (selectedTextId === item.id) selectedTextId = null;
-      }
-      editingTextId = null;
-      renderOverlays();
+      if (boxEl && boxEl.offsetWidth > 10) item.nw = Math.max(0.05, Math.min(0.95, boxEl.offsetWidth / w));
+      if (boxEl && boxEl.offsetHeight > 10) item.nh = Math.max(0.05, Math.min(0.95, boxEl.offsetHeight / h));
     }
 
-    function renderOverlays() {
+    function renderOverlays(force = false) {
+      if (!force && editingTextId) return;
       const marquee = textDraftMarqueeEl;
       overlayLayerEl.innerHTML = '';
       if (marquee) overlayLayerEl.appendChild(marquee);
@@ -1269,13 +1278,13 @@
         wrap.style.left = `${pos.x}px`; wrap.style.top = `${pos.y}px`; wrap.appendChild(createStickerSvgElement(def, sItem.stickerScale || 1, zoomRatio));
         const rh = document.createElement('div'); rh.className = 'sticker-resize-handle'; wrap.appendChild(rh);
         const del = document.createElement('span'); del.className = 'sticker-del-badge'; del.textContent = '刪除';
-        del.addEventListener('click', (e) => { e.stopPropagation(); pushUndoState(); stickerItems = stickerItems.filter((x) => x.id !== sItem.id); renderOverlays(); });
+        del.addEventListener('click', (e) => { e.stopPropagation(); pushUndoState(); stickerItems = stickerItems.filter((x) => x.id !== sItem.id); renderOverlays(true); });
         wrap.appendChild(del);
         rh.addEventListener('pointerdown', (e) => { e.stopPropagation(); pushUndoState(); resizingStickerId = sItem.id; stickerResizeStartX = e.clientX; stickerResizeStartY = e.clientY; stickerResizeStartScale = sItem.stickerScale || 1; rh.setPointerCapture(e.pointerId); });
-        rh.addEventListener('pointermove', (e) => { if (resizingStickerId !== sItem.id) return; sItem.stickerScale = Math.min(MAX_STICKER_SCALE, Math.max(MIN_STICKER_SCALE, +(stickerResizeStartScale + Math.max(e.clientX - stickerResizeStartX, e.clientY - stickerResizeStartY) / 90).toFixed(2))); renderOverlays(); });
+        rh.addEventListener('pointermove', (e) => { if (resizingStickerId !== sItem.id) return; sItem.stickerScale = Math.min(MAX_STICKER_SCALE, Math.max(MIN_STICKER_SCALE, +(stickerResizeStartScale + Math.max(e.clientX - stickerResizeStartX, e.clientY - stickerResizeStartY) / 90).toFixed(2))); renderOverlays(true); });
         rh.addEventListener('pointerup', () => { resizingStickerId = null; });
         wrap.addEventListener('pointerdown', (e) => {
-          if (activeTool === 'hand' || resizingStickerId === sItem.id) return; e.stopPropagation(); selectedStickerId = sItem.id; selectedTextId = null; editingTextId = null; selectedShapeId = null; renderOverlays(); renderVectorShapes();
+          if (activeTool === 'hand' || resizingStickerId === sItem.id) return; e.stopPropagation(); selectedStickerId = sItem.id; selectedTextId = null; editingTextId = null; selectedShapeId = null; renderOverlays(true); renderVectorShapes();
           pushUndoState(); draggingStickerId = sItem.id; const r = overlayLayerEl.getBoundingClientRect(); const cur = relToPx(sItem.nx, sItem.ny);
           stickerDragOffsetX = e.clientX - r.left - cur.x; stickerDragOffsetY = e.clientY - r.top - cur.y; wrap.setPointerCapture(e.pointerId);
         });
@@ -1286,24 +1295,67 @@
 
       for (const item of textItems) {
         const pos = relToPx(item.nx, item.ny);
+        const boxW = Math.max(100, Math.round((item.nw || 0.18) * w));
+        const boxH = Math.max(46, Math.round((item.nh || 0.08) * h));
         const isEditing = editingTextId === item.id;
+
         const box = document.createElement('div');
         box.className = 'floating-text-box' + (item.id === selectedTextId ? ' selected' : '') + (isEditing ? ' editing' : '');
         box.style.left = `${pos.x}px`;
         box.style.top = `${pos.y}px`;
-        box.style.minWidth = `${Math.max(80, Math.round((item.nw || 0.16) * w))}px`;
-        box.style.minHeight = `${Math.max(36, Math.round((item.nh || 0.06) * h))}px`;
+        box.style.width = `${boxW}px`;
+        box.style.height = `${boxH}px`;
         box.style.padding = `${padPx.toFixed(2)}px`;
-        box.style.color = item.color;
-        box.style.fontSize = `${Math.max(6, Math.round(item.fontSize * zoomRatio))}px`;
-        box.contentEditable = isEditing ? 'true' : 'false';
-        box.textContent = item.text;
+
+        const ta = document.createElement('textarea');
+        ta.className = 'floating-text-editor';
+        ta.placeholder = '直接在此輸入文字...';
+        ta.value = item.text || '';
+        ta.style.color = item.color;
+        ta.style.fontSize = `${Math.max(8, Math.round(item.fontSize * zoomRatio))}px`;
+        ta.addEventListener('input', () => { item.text = ta.value; });
+        ta.addEventListener('pointerdown', (e) => {
+          if (activeTool === 'hand') return;
+          e.stopPropagation();
+          selectedTextId = item.id;
+          editingTextId = item.id;
+          selectedStickerId = null;
+          selectedShapeId = null;
+          box.classList.add('selected', 'editing');
+        });
+        ta.addEventListener('keydown', (e) => {
+          if (e.key === 'Escape') {
+            e.preventDefault();
+            commitTextareaValue(box, ta, item);
+            editingTextId = null;
+            setTool('none');
+            renderOverlays(true);
+          }
+        });
+        ta.addEventListener('blur', () => {
+          commitTextareaValue(box, ta, item);
+          if (editingTextId === item.id) editingTextId = null;
+          box.classList.remove('editing');
+        });
+        box.appendChild(ta);
 
         const rh = document.createElement('div'); rh.className = 'text-resize-handle'; box.appendChild(rh);
         const actions = document.createElement('div'); actions.className = 'floating-text-actions';
+        const editBtn = document.createElement('span'); editBtn.textContent = '游標輸入';
+        editBtn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          selectedTextId = item.id; editingTextId = item.id;
+          renderOverlays(true);
+        });
         const del = document.createElement('span'); del.className = 'del-btn'; del.textContent = '刪除';
-        del.addEventListener('click', (e) => { e.stopPropagation(); pushUndoState(); textItems = textItems.filter((t) => t.id !== item.id); if (editingTextId === item.id) editingTextId = null; renderOverlays(); });
-        actions.appendChild(del); box.appendChild(actions);
+        del.addEventListener('click', (e) => {
+          e.stopPropagation(); pushUndoState();
+          textItems = textItems.filter((t) => t.id !== item.id);
+          if (editingTextId === item.id) editingTextId = null;
+          if (selectedTextId === item.id) selectedTextId = null;
+          renderOverlays(true);
+        });
+        actions.appendChild(editBtn); actions.appendChild(del); box.appendChild(actions);
 
         rh.addEventListener('pointerdown', (e) => {
           e.stopPropagation(); pushUndoState(); resizingTextId = item.id;
@@ -1313,57 +1365,44 @@
         });
         rh.addEventListener('pointermove', (e) => {
           if (resizingTextId !== item.id) return;
-          const nextW = Math.max(80, textResizeStartW + (e.clientX - textResizeStartX));
-          const nextH = Math.max(36, textResizeStartH + (e.clientY - textResizeStartY));
+          const nextW = Math.max(100, textResizeStartW + (e.clientX - textResizeStartX));
+          const nextH = Math.max(46, textResizeStartH + (e.clientY - textResizeStartY));
           item.nw = nextW / w; item.nh = nextH / h;
-          box.style.minWidth = `${nextW}px`; box.style.minHeight = `${nextH}px`;
+          box.style.width = `${nextW}px`; box.style.height = `${nextH}px`;
         });
         rh.addEventListener('pointerup', () => { resizingTextId = null; });
 
         box.addEventListener('dblclick', (e) => {
           e.stopPropagation();
-          pushUndoState();
           selectedTextId = item.id; editingTextId = item.id;
-          renderOverlays();
-        });
-
-        box.addEventListener('keydown', (e) => {
-          if (editingTextId !== item.id) return;
-          if (e.key === 'Escape') {
-            e.preventDefault();
-            commitInlineTextEdit(box, item);
-            setTool('none');
-          }
-        });
-
-        box.addEventListener('blur', () => {
-          if (editingTextId === item.id) commitInlineTextEdit(box, item);
+          renderOverlays(true);
         });
 
         box.addEventListener('pointerdown', (e) => {
           if (activeTool === 'hand' || resizingTextId === item.id) return;
-          if (editingTextId === item.id) { e.stopPropagation(); return; }
-          e.stopPropagation(); selectedTextId = item.id; selectedStickerId = null; selectedShapeId = null; renderOverlays(); renderVectorShapes();
-          pushUndoState(); draggingTextId = item.id; const r = overlayLayerEl.getBoundingClientRect(); const cur = relToPx(item.nx, item.ny);
-          textDragOffsetX = e.clientX - r.left - cur.x; textDragOffsetY = e.clientY - r.top - cur.y; box.setPointerCapture(e.pointerId);
+          e.stopPropagation();
+          selectedTextId = item.id; selectedStickerId = null; selectedShapeId = null;
+          renderVectorShapes();
+          pushUndoState(); draggingTextId = item.id;
+          const r = overlayLayerEl.getBoundingClientRect(); const cur = relToPx(item.nx, item.ny);
+          textDragOffsetX = e.clientX - r.left - cur.x; textDragOffsetY = e.clientY - r.top - cur.y;
+          box.setPointerCapture(e.pointerId);
         });
         box.addEventListener('pointermove', (e) => {
           if (draggingTextId !== item.id) return;
-          const r = overlayLayerEl.getBoundingClientRect(); const px = Math.max(0, e.clientX - r.left - textDragOffsetX); const py = Math.max(0, e.clientY - r.top - textDragOffsetY);
-          const rel = pxToRel(px, py); item.nx = rel.nx; item.ny = rel.ny; box.style.left = `${px}px`; box.style.top = `${py}px`;
+          const r = overlayLayerEl.getBoundingClientRect();
+          const px = Math.max(0, e.clientX - r.left - textDragOffsetX);
+          const py = Math.max(0, e.clientY - r.top - textDragOffsetY);
+          const rel = pxToRel(px, py); item.nx = rel.nx; item.ny = rel.ny;
+          box.style.left = `${px}px`; box.style.top = `${py}px`;
         });
         box.addEventListener('pointerup', () => { draggingTextId = null; });
         overlayLayerEl.appendChild(box);
 
         if (isEditing) {
           requestAnimationFrame(() => {
-            box.focus();
-            const range = document.createRange();
-            range.selectNodeContents(box);
-            range.collapse(false);
-            const sel = window.getSelection();
-            sel?.removeAllRanges();
-            sel?.addRange(range);
+            ta.focus();
+            ta.setSelectionRange(ta.value.length, ta.value.length);
           });
         }
       }
@@ -1378,25 +1417,18 @@
       const width = Math.max(4, Math.abs(textCreateCurX - textCreateStartX));
       const height = Math.max(4, Math.abs(textCreateCurY - textCreateStartY));
       textDraftMarqueeEl.style.display = 'block';
-      textDraftMarqueeEl.style.left = `${left}px`;
-      textDraftMarqueeEl.style.top = `${top}px`;
-      textDraftMarqueeEl.style.width = `${width}px`;
-      textDraftMarqueeEl.style.height = `${height}px`;
+      textDraftMarqueeEl.style.left = `${left}px`; textDraftMarqueeEl.style.top = `${top}px`;
+      textDraftMarqueeEl.style.width = `${width}px`; textDraftMarqueeEl.style.height = `${height}px`;
     }
 
     overlayLayerEl.addEventListener('pointerdown', (e) => {
       if (activeTool !== 'text') return;
-      if (editingTextId) {
-        const activeBox = overlayLayerEl.querySelector('.floating-text-box.editing');
-        const activeItem = textItems.find((t) => t.id === editingTextId);
-        if (activeBox && activeItem) commitInlineTextEdit(activeBox, activeItem);
-      }
       if (e.target !== overlayLayerEl && e.target !== textDraftMarqueeEl) return;
+      editingTextId = null;
       const r = overlayLayerEl.getBoundingClientRect();
       textCreateStartX = Math.max(0, e.clientX - r.left);
       textCreateStartY = Math.max(0, e.clientY - r.top);
-      textCreateCurX = textCreateStartX;
-      textCreateCurY = textCreateStartY;
+      textCreateCurX = textCreateStartX; textCreateCurY = textCreateStartY;
       isCreatingTextBox = true;
       overlayLayerEl.setPointerCapture(e.pointerId);
       updateTextDraftMarquee();
@@ -1421,18 +1453,16 @@
       const top = Math.min(textCreateStartY, textCreateCurY);
       const dragW = Math.abs(textCreateCurX - textCreateStartX);
       const dragH = Math.abs(textCreateCurY - textCreateStartY);
-      const finalW = dragW >= 24 ? dragW : 160;
-      const finalH = dragH >= 20 ? dragH : 44;
+      const finalW = dragW >= 36 ? dragW : 180;
+      const finalH = dragH >= 28 ? dragH : 54;
 
       pushUndoState();
       const rel = pxToRel(left, top);
       const item = {
         id: `txt_${Date.now()}_${Math.random().toString(36).slice(2, 5)}`,
         text: '',
-        nx: rel.nx,
-        ny: rel.ny,
-        nw: finalW / w,
-        nh: finalH / h,
+        nx: rel.nx, ny: rel.ny,
+        nw: finalW / w, nh: finalH / h,
         fontSize: parseInt(fontSizeInput?.value || 20, 10) || 20,
         color: colorInput?.value || '#ff0000'
       };
@@ -1441,7 +1471,8 @@
       editingTextId = item.id;
       selectedShapeId = null;
       selectedStickerId = null;
-      renderOverlays();
+      setTool('none');
+      renderOverlays(true);
       renderVectorShapes();
     });
 
@@ -1450,11 +1481,6 @@
     const handTopBtn = document.getElementById('tool-hand-top');
 
     function setTool(toolName) {
-      if (editingTextId && toolName !== 'text') {
-        const activeBox = overlayLayerEl.querySelector('.floating-text-box.editing');
-        const activeItem = textItems.find((t) => t.id === editingTextId);
-        if (activeBox && activeItem) commitInlineTextEdit(activeBox, activeItem);
-      }
       activeTool = toolName;
       noneBtn?.classList.toggle('active', toolName === 'none');
       wordShapesTrigger?.classList.toggle('active', toolName === 'shape' || toolName === 'text');

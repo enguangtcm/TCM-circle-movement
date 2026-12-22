@@ -1278,6 +1278,7 @@
         wrap.style.left = `${pos.x}px`; wrap.style.top = `${pos.y}px`; wrap.appendChild(createStickerSvgElement(def, sItem.stickerScale || 1, zoomRatio));
         const rh = document.createElement('div'); rh.className = 'sticker-resize-handle'; wrap.appendChild(rh);
         const del = document.createElement('span'); del.className = 'sticker-del-badge'; del.textContent = '刪除';
+        del.addEventListener('pointerdown', (e) => e.stopPropagation());
         del.addEventListener('click', (e) => { e.stopPropagation(); pushUndoState(); stickerItems = stickerItems.filter((x) => x.id !== sItem.id); renderOverlays(true); });
         wrap.appendChild(del);
         rh.addEventListener('pointerdown', (e) => { e.stopPropagation(); pushUndoState(); resizingStickerId = sItem.id; stickerResizeStartX = e.clientX; stickerResizeStartY = e.clientY; stickerResizeStartScale = sItem.stickerScale || 1; rh.setPointerCapture(e.pointerId); });
@@ -1341,21 +1342,18 @@
 
         const rh = document.createElement('div'); rh.className = 'text-resize-handle'; box.appendChild(rh);
         const actions = document.createElement('div'); actions.className = 'floating-text-actions';
-        const editBtn = document.createElement('span'); editBtn.textContent = '游標輸入';
-        editBtn.addEventListener('click', (e) => {
-          e.stopPropagation();
-          selectedTextId = item.id; editingTextId = item.id;
-          renderOverlays(true);
-        });
+        actions.addEventListener('pointerdown', (e) => e.stopPropagation());
         const del = document.createElement('span'); del.className = 'del-btn'; del.textContent = '刪除';
+        del.addEventListener('pointerdown', (e) => e.stopPropagation());
         del.addEventListener('click', (e) => {
-          e.stopPropagation(); pushUndoState();
+          e.stopPropagation();
+          pushUndoState();
           textItems = textItems.filter((t) => t.id !== item.id);
           if (editingTextId === item.id) editingTextId = null;
           if (selectedTextId === item.id) selectedTextId = null;
           renderOverlays(true);
         });
-        actions.appendChild(editBtn); actions.appendChild(del); box.appendChild(actions);
+        actions.appendChild(del); box.appendChild(actions);
 
         rh.addEventListener('pointerdown', (e) => {
           e.stopPropagation(); pushUndoState(); resizingTextId = item.id;
@@ -1408,6 +1406,17 @@
       }
     }
     window.__APP_STATE__.renderOverlays = renderOverlays;
+
+    window.addEventListener('keydown', (e) => {
+      if (e.key !== 'Delete' || !selectedTextId) return;
+      const activeTag = document.activeElement?.tagName;
+      if (activeTag === 'TEXTAREA' || activeTag === 'INPUT') return;
+      pushUndoState();
+      textItems = textItems.filter((t) => t.id !== selectedTextId);
+      if (editingTextId === selectedTextId) editingTextId = null;
+      selectedTextId = null;
+      renderOverlays(true);
+    });
 
     function updateTextDraftMarquee() {
       if (!textDraftMarqueeEl) return;

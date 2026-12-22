@@ -1229,11 +1229,58 @@
     }
 
     function createStickerSvgElement(def, itemScale = 1, zoomRatio = getZoomRatio()) {
-      const svg = document.createElementNS(SVG_NS, 'svg'); const eff = itemScale * zoomRatio; const size = Math.max(12, Math.round(68 * eff));
-      svg.setAttribute('viewBox', '0 0 100 100'); svg.setAttribute('width', size); svg.setAttribute('height', size);
-      const c = document.createElementNS(SVG_NS, 'circle'); c.setAttribute('cx', '50'); c.setAttribute('cy', '50'); c.setAttribute('r', '44'); c.setAttribute('fill', def.fill || 'none');
-      if (def.stroke) { c.setAttribute('stroke', def.stroke); c.setAttribute('stroke-width', '6.5'); } svg.appendChild(c);
-      const t = document.createElementNS(SVG_NS, 'text'); t.setAttribute('x', '50'); t.setAttribute('y', '53'); t.setAttribute('text-anchor', 'middle'); t.setAttribute('dominant-baseline', 'central'); t.setAttribute('fill', def.textColor); t.setAttribute('font-size', '50'); t.setAttribute('font-weight', 'bold'); t.setAttribute('font-family', FONT_FAMILY); t.textContent = def.label; svg.appendChild(t);
+      const svg = document.createElementNS(SVG_NS, 'svg');
+      const eff = itemScale * zoomRatio;
+      const baseH = Math.max(12, Math.round(68 * eff));
+
+      if (def.shape === 'oval') {
+        const width = Math.max(20, Math.round(baseH * 1.56));
+        svg.setAttribute('viewBox', '0 0 150 96');
+        svg.setAttribute('width', width);
+        svg.setAttribute('height', baseH);
+
+        const ellipse = document.createElementNS(SVG_NS, 'ellipse');
+        ellipse.setAttribute('cx', '75');
+        ellipse.setAttribute('cy', '48');
+        ellipse.setAttribute('rx', '69');
+        ellipse.setAttribute('ry', '41');
+        ellipse.setAttribute('fill', def.fill || 'none');
+        if (def.stroke) {
+          ellipse.setAttribute('stroke', def.stroke);
+          ellipse.setAttribute('stroke-width', '6.5');
+        }
+        svg.appendChild(ellipse);
+
+        const t = document.createElementNS(SVG_NS, 'text');
+        t.setAttribute('x', '75');
+        t.setAttribute('y', '50');
+        t.setAttribute('text-anchor', 'middle');
+        t.setAttribute('dominant-baseline', 'central');
+        t.setAttribute('fill', def.textColor);
+        t.setAttribute('font-size', '46');
+        t.setAttribute('font-weight', 'bold');
+        t.setAttribute('font-family', FONT_FAMILY);
+        t.textContent = def.label;
+        svg.appendChild(t);
+        return svg;
+      }
+
+      svg.setAttribute('viewBox', '0 0 100 100');
+      svg.setAttribute('width', baseH);
+      svg.setAttribute('height', baseH);
+      const c = document.createElementNS(SVG_NS, 'circle');
+      c.setAttribute('cx', '50'); c.setAttribute('cy', '50'); c.setAttribute('r', '44');
+      c.setAttribute('fill', def.fill || 'none');
+      if (def.stroke) { c.setAttribute('stroke', def.stroke); c.setAttribute('stroke-width', '6.5'); }
+      svg.appendChild(c);
+
+      const t = document.createElementNS(SVG_NS, 'text');
+      t.setAttribute('x', '50'); t.setAttribute('y', '53');
+      t.setAttribute('text-anchor', 'middle'); t.setAttribute('dominant-baseline', 'central');
+      t.setAttribute('fill', def.textColor); t.setAttribute('font-size', '50');
+      t.setAttribute('font-weight', 'bold'); t.setAttribute('font-family', FONT_FAMILY);
+      t.textContent = def.label;
+      svg.appendChild(t);
       return svg;
     }
 

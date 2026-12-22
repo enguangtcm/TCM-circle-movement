@@ -411,7 +411,15 @@
       overflow: hidden;
       z-index: 5;
     }
-    #overlay-layer.text-placing { pointer-events: auto; cursor: text; }
+    #overlay-layer.text-placing { pointer-events: auto; cursor: crosshair; }
+    #text-draft-marquee {
+      display: none;
+      position: absolute;
+      border: 1.5px dashed #1d4ed8;
+      background: rgba(29, 78, 216, 0.12);
+      pointer-events: none;
+      z-index: 8;
+    }
     .vector-sticker-item {
       position: absolute;
       cursor: move;
@@ -457,7 +465,7 @@
       position: absolute;
       padding: 0.15cm;
       border: 1px dashed rgba(29, 78, 216, 0.65);
-      background: rgba(255, 255, 255, 0.88);
+      background: rgba(255, 255, 255, 0.92);
       border-radius: 4px;
       cursor: move;
       user-select: none;
@@ -469,8 +477,31 @@
       z-index: 7;
       white-space: pre-wrap;
       word-break: break-word;
+      overflow: visible;
+    }
+    .floating-text-box.editing {
+      cursor: text;
+      user-select: text;
+      outline: 2px solid #1d4ed8;
+      border-style: solid;
+      background: #ffffff;
+      z-index: 9;
     }
     .floating-text-box.selected { border: 1.5px solid #1d4ed8; box-shadow: 0 2px 8px rgba(29, 78, 216, 0.25); }
+    .text-resize-handle {
+      display: none;
+      position: absolute;
+      right: -6px;
+      bottom: -6px;
+      width: 12px;
+      height: 12px;
+      background: #1d4ed8;
+      border: 1.5px solid #ffffff;
+      border-radius: 2px;
+      cursor: nwse-resize;
+      z-index: 12;
+    }
+    .floating-text-box.selected .text-resize-handle { display: block; }
     .floating-text-actions {
       display: none;
       position: absolute;
@@ -613,7 +644,9 @@
         <canvas id="draw-canvas" width="600" height="360"></canvas>
         <svg id="vector-draw-layer" width="600" height="360" viewBox="0 0 600 360" xmlns="http://www.w3.org/2000/svg"></svg>
         <div id="eraser-cursor"></div>
-        <div id="overlay-layer" style="width:600px;height:360px;"></div>
+        <div id="overlay-layer" style="width:600px;height:360px;">
+          <div id="text-draft-marquee"></div>
+        </div>
       </div>
     </div>
   </section>
@@ -649,7 +682,6 @@
       '#00b050', '#00b0f0', '#0070c0', '#002060', '#7030a0'
     ];
 
-    /* 圖案庫：線條、基本圖案、圖文框 */
     const WORD_SHAPE_CATEGORIES = [
       {
         title: '線條',
@@ -689,7 +721,7 @@
         items: [
           {
             id: 'text_box',
-            label: '圖文框',
+            label: '圖文框（拖曳拉框後原地輸入）',
             svg: '<rect x="2.5" y="3.5" width="19" height="17" rx="1.5" fill="#eef4fb" stroke="#2c5282" stroke-width="1.6"/><circle cx="7.5" cy="8.2" r="2.1" fill="#2c5282"/><path d="M4.5,13.5 C4.5,11.3 10.5,11.3 10.5,13.5 Z" fill="#2c5282"/><line x1="13" y1="7.5" x2="19.5" y2="7.5" stroke="#2c5282" stroke-width="1.6" stroke-linecap="round"/><line x1="13" y1="10.8" x2="19.5" y2="10.8" stroke="#2c5282" stroke-width="1.6" stroke-linecap="round"/><line x1="13" y1="14.1" x2="19.5" y2="14.1" stroke="#2c5282" stroke-width="1.6" stroke-linecap="round"/><line x1="4.8" y1="17.2" x2="19.5" y2="17.2" stroke="#4a6fa5" stroke-width="1.4" stroke-linecap="round"/>'
           }
         ]
@@ -747,8 +779,14 @@
 
     let textItems = [];
     let selectedTextId = null;
+    let editingTextId = null;
     let draggingTextId = null;
+    let resizingTextId = null;
     let textDragOffsetX = 0, textDragOffsetY = 0;
+    let textResizeStartX = 0, textResizeStartY = 0, textResizeStartW = 0, textResizeStartH = 0;
+
+    let isCreatingTextBox = false;
+    let textCreateStartX = 0, textCreateStartY = 0, textCreateCurX = 0, textCreateCurY = 0;
 
     let stickerItems = [];
     let selectedStickerId = null;
@@ -775,6 +813,7 @@
     const shapeDeleteBtn = document.getElementById('shape-delete-btn');
     const eraserCursorEl = document.getElementById('eraser-cursor');
     const overlayLayerEl = document.getElementById('overlay-layer');
+    const textDraftMarqueeEl = document.getElementById('text-draft-marquee');
     const stickerGroupsEl = document.getElementById('sticker-groups');
     const viewerContainerEl = document.getElementById('viewer-container');
     const colorInput = document.getElementById('draw-color');
@@ -851,11 +890,7 @@
             activeShapeKind = item.id;
             renderWordActiveIcon();
             wordShapesPopover.classList.remove('open');
-            if (item.id === 'text_box') {
-              setTool('text');
-            } else {
-              setTool('shape');
-            }
+            setTool(item.id === 'text_box' ? 'text' : 'shape');
             updateWordShapeSelectionUI();
           });
           gridEl.appendChild(btn);
@@ -900,15 +935,12 @@
       while (sweep <= 0) sweep += Math.PI * 2;
       while (sweep > Math.PI * 2) sweep -= Math.PI * 2;
       if (sweep > Math.PI * 1.45) sweep = Math.PI * 1.45;
-
       const dStart = Math.min(sweep * 0.35, trimStartPx / Math.max(1, radius));
       const dEnd = Math.min(sweep * 0.35, trimEndPx / Math.max(1, radius));
       const sAngTrim = startAng + dStart;
       const eAngTrim = startAng + sweep - dEnd;
-      const sx = cx + radius * Math.cos(sAngTrim);
-      const sy = cy + radius * Math.sin(sAngTrim);
-      const ex = cx + radius * Math.cos(eAngTrim);
-      const ey = cy + radius * Math.sin(eAngTrim);
+      const sx = cx + radius * Math.cos(sAngTrim), sy = cy + radius * Math.sin(sAngTrim);
+      const ex = cx + radius * Math.cos(eAngTrim), ey = cy + radius * Math.sin(eAngTrim);
       const trimSweep = Math.max(0.01, eAngTrim - sAngTrim);
       const largeArcFlag = trimSweep > Math.PI ? 1 : 0;
       const d = `M ${sx.toFixed(1)} ${sy.toFixed(1)} A ${radius.toFixed(1)} ${radius.toFixed(1)} 0 ${largeArcFlag} 1 ${ex.toFixed(1)} ${ey.toFixed(1)}`;
@@ -917,25 +949,15 @@
 
     function build10LobeCloudPath(minX, minY, bw, bh) {
       const pts = [
-        [0.14, 0.72, 0.13, 0.18],
-        [0.11, 0.44, 0.16, 0.22],
-        [0.24, 0.25, 0.14, 0.20],
-        [0.45, 0.15, 0.19, 0.25],
-        [0.69, 0.22, 0.15, 0.21],
-        [0.86, 0.40, 0.14, 0.20],
-        [0.89, 0.68, 0.16, 0.22],
-        [0.71, 0.84, 0.15, 0.20],
-        [0.48, 0.88, 0.13, 0.18],
+        [0.14, 0.72, 0.13, 0.18], [0.11, 0.44, 0.16, 0.22], [0.24, 0.25, 0.14, 0.20],
+        [0.45, 0.15, 0.19, 0.25], [0.69, 0.22, 0.15, 0.21], [0.86, 0.40, 0.14, 0.20],
+        [0.89, 0.68, 0.16, 0.22], [0.71, 0.84, 0.15, 0.20], [0.48, 0.88, 0.13, 0.18],
         [0.27, 0.83, 0.14, 0.19],
       ];
       let d = `M ${(minX + bw * pts[0][0]).toFixed(1)} ${(minY + bh * pts[0][1]).toFixed(1)}`;
       for (let i = 1; i <= pts.length; i++) {
         const p = pts[i % pts.length];
-        const rx = Math.max(1, bw * p[2]);
-        const ry = Math.max(1, bh * p[3]);
-        const px = minX + bw * p[0];
-        const py = minY + bh * p[1];
-        d += ` A ${rx.toFixed(1)} ${ry.toFixed(1)} 0 0 1 ${px.toFixed(1)} ${py.toFixed(1)}`;
+        d += ` A ${Math.max(1, bw * p[2]).toFixed(1)} ${Math.max(1, bh * p[3]).toFixed(1)} 0 0 1 ${(minX + bw * p[0]).toFixed(1)} ${(minY + bh * p[1]).toFixed(1)}`;
       }
       return d + ' Z';
     }
@@ -947,10 +969,7 @@
         for (const pt of shape.points) { sx += pt.nx * w; sy += pt.ny * h; }
         return { x: sx / shape.points.length, y: sy / shape.points.length };
       }
-      return {
-        x: (((shape.nx1 ?? 0) + (shape.nx2 ?? 0)) * w) / 2,
-        y: (((shape.ny1 ?? 0) + (shape.ny2 ?? 0)) * h) / 2,
-      };
+      return { x: (((shape.nx1 ?? 0) + (shape.nx2 ?? 0)) * w) / 2, y: (((shape.ny1 ?? 0) + (shape.ny2 ?? 0)) * h) / 2 };
     }
 
     function syncShapeInspector() {
@@ -1001,7 +1020,7 @@
         vectorShapes = (record.shapes || []).map(cloneVectorShape);
         textItems = (record.texts || []).map((t) => ({ ...t }));
         stickerItems = (record.stickers || []).map((s) => ({ ...s }));
-        selectedShapeId = null; selectedTextId = null; selectedStickerId = null; draftVectorShape = null; polyPoints = [];
+        selectedShapeId = null; selectedTextId = null; editingTextId = null; selectedStickerId = null; draftVectorShape = null; polyPoints = [];
         renderVectorShapes(); renderOverlays();
         const img = new Image();
         img.onload = () => {
@@ -1015,47 +1034,37 @@
 
     undoBtn?.addEventListener('click', async () => {
       if (undoStack.length === 0) return;
-      const prev = undoStack.pop();
-      updateUndoButton();
-      await restoreRecord(prev);
+      const prev = undoStack.pop(); updateUndoButton(); await restoreRecord(prev);
     });
 
     clearBtn?.addEventListener('click', () => {
       pushUndoState();
       drawCtx.clearRect(0, 0, drawCanvas.width, drawCanvas.height);
       vectorShapes = []; textItems = []; stickerItems = [];
-      selectedShapeId = null; selectedTextId = null; selectedStickerId = null; draftVectorShape = null; polyPoints = [];
+      selectedShapeId = null; selectedTextId = null; editingTextId = null; selectedStickerId = null; draftVectorShape = null; polyPoints = [];
       renderVectorShapes(); renderOverlays();
     });
 
     function applyStrokeStyle(el, color, strokeWidth, lineStyle) {
-      el.setAttribute('stroke', color);
-      el.setAttribute('stroke-width', strokeWidth);
+      el.setAttribute('stroke', color); el.setAttribute('stroke-width', strokeWidth);
       const dash = getDashPattern(lineStyle, strokeWidth);
       if (dash) el.setAttribute('stroke-dasharray', dash);
     }
 
     function buildArrowHeadPolygon(xTip, yTip, angle, headLen, color) {
       const halfAngle = Math.PI / 7.5;
-      const p1x = xTip - headLen * Math.cos(angle - halfAngle);
-      const p1y = yTip - headLen * Math.sin(angle - halfAngle);
-      const p2x = xTip - headLen * Math.cos(angle + halfAngle);
-      const p2y = yTip - headLen * Math.sin(angle + halfAngle);
+      const p1x = xTip - headLen * Math.cos(angle - halfAngle), p1y = yTip - headLen * Math.sin(angle - halfAngle);
+      const p2x = xTip - headLen * Math.cos(angle + halfAngle), p2y = yTip - headLen * Math.sin(angle + halfAngle);
       const head = document.createElementNS(SVG_NS, 'polygon');
       head.setAttribute('points', `${xTip.toFixed(1)},${yTip.toFixed(1)} ${p1x.toFixed(1)},${p1y.toFixed(1)} ${p2x.toFixed(1)},${p2y.toFixed(1)}`);
-      head.setAttribute('fill', color);
-      head.setAttribute('stroke', color);
-      head.setAttribute('stroke-width', '0.5');
-      head.setAttribute('stroke-linejoin', 'miter');
+      head.setAttribute('fill', color); head.setAttribute('stroke', color); head.setAttribute('stroke-width', '0.5'); head.setAttribute('stroke-linejoin', 'miter');
       return head;
     }
 
     function appendPolygonPoints(g, pts, color, strokeWidth, lineStyle, closed = true) {
       const el = document.createElementNS(SVG_NS, closed ? 'polygon' : 'polyline');
       el.setAttribute('points', pts.map(([x, y]) => `${x.toFixed(1)},${y.toFixed(1)}`).join(' '));
-      el.setAttribute('fill', 'none');
-      applyStrokeStyle(el, color, strokeWidth, lineStyle);
-      el.setAttribute('stroke-linejoin', 'round');
+      el.setAttribute('fill', 'none'); applyStrokeStyle(el, color, strokeWidth, lineStyle); el.setAttribute('stroke-linejoin', 'round');
       g.appendChild(el);
     }
 
@@ -1064,125 +1073,57 @@
       const g = document.createElementNS(SVG_NS, 'g');
       g.classList.add('vector-shape-group');
       if (shape.id === selectedShapeId) g.classList.add('selected');
-
-      const shapeScale = Number(shape.shapeScale ?? 1.0);
-      const rotationDeg = Number(shape.rotationDeg ?? 0);
+      const shapeScale = Number(shape.shapeScale ?? 1.0), rotationDeg = Number(shape.rotationDeg ?? 0);
       const pivot = getShapePivotPx(shape);
       if (Math.abs(shapeScale - 1.0) > 1e-4 || Math.abs(rotationDeg) > 1e-4) {
         g.setAttribute('transform', `translate(${pivot.x.toFixed(1)}, ${pivot.y.toFixed(1)}) rotate(${rotationDeg}) scale(${shapeScale.toFixed(3)}) translate(${(-pivot.x).toFixed(1)}, ${(-pivot.y).toFixed(1)})`);
       }
-
-      const strokeWidth = Math.max(1, shape.lineWidth * zoomRatio);
-      const color = shape.color;
-      const lineStyle = shape.lineStyle || 'solid';
-      const kind = shape.shapeKind || 'arc_arrow';
-
+      const strokeWidth = Math.max(1, shape.lineWidth * zoomRatio), color = shape.color, lineStyle = shape.lineStyle || 'solid', kind = shape.shapeKind || 'arc_arrow';
       if ((kind === 'pen' || kind === 'poly_free') && Array.isArray(shape.points) && shape.points.length > 0) {
         const pts = shape.points.map((pt) => [pt.nx * w, pt.ny * h]);
         const d = pts.map(([px, py], i) => `${i === 0 ? 'M' : 'L'} ${px.toFixed(1)} ${py.toFixed(1)}`).join(' ') + (kind === 'poly_free' && pts.length >= 3 ? ' Z' : '');
-        const hit = document.createElementNS(SVG_NS, 'path');
-        hit.setAttribute('d', d); hit.setAttribute('fill', 'none'); hit.setAttribute('stroke', 'transparent'); hit.setAttribute('stroke-width', Math.max(18, strokeWidth + 14));
-        g.appendChild(hit);
-        const path = document.createElementNS(SVG_NS, 'path');
-        path.setAttribute('d', d); path.setAttribute('fill', 'none');
-        applyStrokeStyle(path, color, strokeWidth, lineStyle);
-        path.setAttribute('stroke-linecap', 'round'); path.setAttribute('stroke-linejoin', 'round');
-        g.appendChild(path);
+        const hit = document.createElementNS(SVG_NS, 'path'); hit.setAttribute('d', d); hit.setAttribute('fill', 'none'); hit.setAttribute('stroke', 'transparent'); hit.setAttribute('stroke-width', Math.max(18, strokeWidth + 14)); g.appendChild(hit);
+        const path = document.createElementNS(SVG_NS, 'path'); path.setAttribute('d', d); path.setAttribute('fill', 'none'); applyStrokeStyle(path, color, strokeWidth, lineStyle); path.setAttribute('stroke-linecap', 'round'); path.setAttribute('stroke-linejoin', 'round'); g.appendChild(path);
         return g;
       }
-
       const x1 = (shape.nx1 ?? 0) * w, y1 = (shape.ny1 ?? 0) * h;
       let x2 = (shape.nx2 ?? 0) * w, y2 = (shape.ny2 ?? 0) * h;
-      if (kind === 'square' || kind === 'circle_exact') {
-        const side = Math.max(Math.abs(x2 - x1), Math.abs(y2 - y1));
-        x2 = x1 + (x2 >= x1 ? side : -side);
-        y2 = y1 + (y2 >= y1 ? side : -side);
-      }
-
-      const minX = Math.min(x1, x2), minY = Math.min(y1, y2);
-      const maxX = Math.max(x1, x2), maxY = Math.max(y1, y2);
+      if (kind === 'square' || kind === 'circle_exact') { const side = Math.max(Math.abs(x2 - x1), Math.abs(y2 - y1)); x2 = x1 + (x2 >= x1 ? side : -side); y2 = y1 + (y2 >= y1 ? side : -side); }
+      const minX = Math.min(x1, x2), minY = Math.min(y1, y2), maxX = Math.max(x1, x2), maxY = Math.max(y1, y2);
       const bw = Math.max(1, Math.abs(x2 - x1)), bh = Math.max(1, Math.abs(y2 - y1));
-
-      const hitBox = document.createElementNS(SVG_NS, 'rect');
-      hitBox.setAttribute('x', minX); hitBox.setAttribute('y', minY); hitBox.setAttribute('width', bw); hitBox.setAttribute('height', bh);
-      hitBox.setAttribute('fill', 'transparent'); hitBox.setAttribute('stroke', 'transparent'); hitBox.setAttribute('stroke-width', Math.max(18, strokeWidth + 14));
-      g.appendChild(hitBox);
-
-      const headLen = Math.max(12, strokeWidth * 3.8);
-      const trimPx = headLen * 0.65;
-
+      const hitBox = document.createElementNS(SVG_NS, 'rect'); hitBox.setAttribute('x', minX); hitBox.setAttribute('y', minY); hitBox.setAttribute('width', bw); hitBox.setAttribute('height', bh); hitBox.setAttribute('fill', 'transparent'); hitBox.setAttribute('stroke', 'transparent'); hitBox.setAttribute('stroke-width', Math.max(18, strokeWidth + 14)); g.appendChild(hitBox);
+      const headLen = Math.max(12, strokeWidth * 3.8), trimPx = headLen * 0.65;
       if (kind === 'line') {
-        const line = document.createElementNS(SVG_NS, 'line');
-        line.setAttribute('x1', x1); line.setAttribute('y1', y1); line.setAttribute('x2', x2); line.setAttribute('y2', y2);
-        applyStrokeStyle(line, color, strokeWidth, lineStyle); line.setAttribute('stroke-linecap', 'round');
-        g.appendChild(line);
+        const line = document.createElementNS(SVG_NS, 'line'); line.setAttribute('x1', x1); line.setAttribute('y1', y1); line.setAttribute('x2', x2); line.setAttribute('y2', y2); applyStrokeStyle(line, color, strokeWidth, lineStyle); line.setAttribute('stroke-linecap', 'round'); g.appendChild(line);
       } else if (kind === 'arrow') {
-        const ang = Math.atan2(y2 - y1, x2 - x1);
-        const len = Math.hypot(x2 - x1, y2 - y1);
-        const shrink = len > trimPx ? trimPx : 0;
-        const ex = x2 - Math.cos(ang) * shrink;
-        const ey = y2 - Math.sin(ang) * shrink;
-        const line = document.createElementNS(SVG_NS, 'line');
-        line.setAttribute('x1', x1); line.setAttribute('y1', y1); line.setAttribute('x2', ex); line.setAttribute('y2', ey);
-        applyStrokeStyle(line, color, strokeWidth, lineStyle); line.setAttribute('stroke-linecap', 'butt');
-        g.appendChild(line);
-        g.appendChild(buildArrowHeadPolygon(x2, y2, ang, headLen, color));
+        const ang = Math.atan2(y2 - y1, x2 - x1), len = Math.hypot(x2 - x1, y2 - y1), shrink = len > trimPx ? trimPx : 0;
+        const line = document.createElementNS(SVG_NS, 'line'); line.setAttribute('x1', x1); line.setAttribute('y1', y1); line.setAttribute('x2', x2 - Math.cos(ang) * shrink); line.setAttribute('y2', y2 - Math.sin(ang) * shrink); applyStrokeStyle(line, color, strokeWidth, lineStyle); line.setAttribute('stroke-linecap', 'butt'); g.appendChild(line); g.appendChild(buildArrowHeadPolygon(x2, y2, ang, headLen, color));
       } else if (kind === 'dbl_arrow') {
-        const ang = Math.atan2(y2 - y1, x2 - x1);
-        const len = Math.hypot(x2 - x1, y2 - y1);
-        const shrink = len > trimPx * 2.2 ? trimPx : 0;
-        const sx = x1 + Math.cos(ang) * shrink;
-        const sy = y1 + Math.sin(ang) * shrink;
-        const ex = x2 - Math.cos(ang) * shrink;
-        const ey = y2 - Math.sin(ang) * shrink;
-        const line = document.createElementNS(SVG_NS, 'line');
-        line.setAttribute('x1', sx); line.setAttribute('y1', sy); line.setAttribute('x2', ex); line.setAttribute('y2', ey);
-        applyStrokeStyle(line, color, strokeWidth, lineStyle); line.setAttribute('stroke-linecap', 'butt');
-        g.appendChild(line);
-        g.appendChild(buildArrowHeadPolygon(x2, y2, ang, headLen, color));
-        g.appendChild(buildArrowHeadPolygon(x1, y1, ang + Math.PI, headLen, color));
+        const ang = Math.atan2(y2 - y1, x2 - x1), len = Math.hypot(x2 - x1, y2 - y1), shrink = len > trimPx * 2.2 ? trimPx : 0;
+        const line = document.createElementNS(SVG_NS, 'line'); line.setAttribute('x1', x1 + Math.cos(ang) * shrink); line.setAttribute('y1', y1 + Math.sin(ang) * shrink); line.setAttribute('x2', x2 - Math.cos(ang) * shrink); line.setAttribute('y2', y2 - Math.sin(ang) * shrink); applyStrokeStyle(line, color, strokeWidth, lineStyle); line.setAttribute('stroke-linecap', 'butt'); g.appendChild(line); g.appendChild(buildArrowHeadPolygon(x2, y2, ang, headLen, color)); g.appendChild(buildArrowHeadPolygon(x1, y1, ang + Math.PI, headLen, color));
       } else if (kind === 'elbow' || kind === 'elbow_arrow' || kind === 'elbow_dbl') {
-        const midX = (x1 + x2) / 2;
-        const dirR = x2 >= midX ? 1 : -1;
-        const dirL = x1 <= midX ? -1 : 1;
+        const midX = (x1 + x2) / 2, dirR = x2 >= midX ? 1 : -1, dirL = x1 <= midX ? -1 : 1;
         const sOff = kind === 'elbow_dbl' ? -dirL * Math.min(Math.abs(midX - x1) * 0.4, trimPx) : 0;
         const eOff = (kind === 'elbow_arrow' || kind === 'elbow_dbl') ? -dirR * Math.min(Math.abs(x2 - midX) * 0.4, trimPx) : 0;
-        const pts = [[x1 + sOff, y1], [midX, y1], [midX, y2], [x2 + eOff, y2]];
-        appendPolygonPoints(g, pts, color, strokeWidth, lineStyle, false);
-        if (kind === 'elbow_arrow' || kind === 'elbow_dbl') {
-          g.appendChild(buildArrowHeadPolygon(x2, y2, dirR > 0 ? 0 : Math.PI, headLen, color));
-        }
-        if (kind === 'elbow_dbl') {
-          g.appendChild(buildArrowHeadPolygon(x1, y1, dirL < 0 ? Math.PI : 0, headLen, color));
-        }
+        appendPolygonPoints(g, [[x1 + sOff, y1], [midX, y1], [midX, y2], [x2 + eOff, y2]], color, strokeWidth, lineStyle, false);
+        if (kind === 'elbow_arrow' || kind === 'elbow_dbl') g.appendChild(buildArrowHeadPolygon(x2, y2, dirR > 0 ? 0 : Math.PI, headLen, color));
+        if (kind === 'elbow_dbl') g.appendChild(buildArrowHeadPolygon(x1, y1, dirL < 0 ? Math.PI : 0, headLen, color));
       } else if (kind === 'arc_curve' || kind === 'arc_arrow' || kind === 'arc_dbl') {
-        const ts = kind === 'arc_dbl' ? trimPx : 0;
-        const te = (kind === 'arc_arrow' || kind === 'arc_dbl') ? trimPx : 0;
+        const ts = kind === 'arc_dbl' ? trimPx : 0, te = (kind === 'arc_arrow' || kind === 'arc_dbl') ? trimPx : 0;
         const geom = computeCircularArcGeometry(x1, y1, x2, y2, shape.arcBulge ?? DEFAULT_ARC_BULGE, ts, te);
-        const path = document.createElementNS(SVG_NS, 'path');
-        path.setAttribute('d', geom.d); path.setAttribute('fill', 'none');
-        applyStrokeStyle(path, color, strokeWidth, lineStyle); path.setAttribute('stroke-linecap', 'butt');
-        g.appendChild(path);
+        const path = document.createElementNS(SVG_NS, 'path'); path.setAttribute('d', geom.d); path.setAttribute('fill', 'none'); applyStrokeStyle(path, color, strokeWidth, lineStyle); path.setAttribute('stroke-linecap', 'butt'); g.appendChild(path);
         if (kind === 'arc_arrow' || kind === 'arc_dbl') g.appendChild(buildArrowHeadPolygon(x2, y2, geom.endAngle, headLen, color));
         if (kind === 'arc_dbl') g.appendChild(buildArrowHeadPolygon(x1, y1, geom.startAngle, headLen, color));
       } else if (kind === 'curve') {
         const b = (shape.arcBulge ?? DEFAULT_ARC_BULGE) * 0.45 * bh;
         const d = `M ${x1.toFixed(1)} ${y1.toFixed(1)} C ${(minX + bw * 0.25).toFixed(1)} ${(minY - b).toFixed(1)} ${(minX + bw * 0.75).toFixed(1)} ${(maxY + b).toFixed(1)} ${x2.toFixed(1)} ${y2.toFixed(1)}`;
-        const path = document.createElementNS(SVG_NS, 'path');
-        path.setAttribute('d', d); path.setAttribute('fill', 'none');
-        applyStrokeStyle(path, color, strokeWidth, lineStyle);
-        g.appendChild(path);
+        const path = document.createElementNS(SVG_NS, 'path'); path.setAttribute('d', d); path.setAttribute('fill', 'none'); applyStrokeStyle(path, color, strokeWidth, lineStyle); g.appendChild(path);
       } else if (kind === 'rect' || kind === 'square') {
-        const rect = document.createElementNS(SVG_NS, 'rect');
-        rect.setAttribute('x', minX); rect.setAttribute('y', minY); rect.setAttribute('width', bw); rect.setAttribute('height', bh);
-        rect.setAttribute('fill', 'none'); applyStrokeStyle(rect, color, strokeWidth, lineStyle);
-        g.appendChild(rect);
+        const rect = document.createElementNS(SVG_NS, 'rect'); rect.setAttribute('x', minX); rect.setAttribute('y', minY); rect.setAttribute('width', bw); rect.setAttribute('height', bh); rect.setAttribute('fill', 'none'); applyStrokeStyle(rect, color, strokeWidth, lineStyle); g.appendChild(rect);
       } else if (kind === 'parallelogram') {
-        const sk = bw * 0.22;
-        appendPolygonPoints(g, [[minX + sk, minY], [minX + bw, minY], [minX + bw - sk, minY + bh], [minX, minY + bh]], color, strokeWidth, lineStyle);
+        const sk = bw * 0.22; appendPolygonPoints(g, [[minX + sk, minY], [minX + bw, minY], [minX + bw - sk, minY + bh], [minX, minY + bh]], color, strokeWidth, lineStyle);
       } else if (kind === 'trapezoid') {
-        const sk = bw * 0.18;
-        appendPolygonPoints(g, [[minX + sk, minY], [minX + bw - sk, minY], [minX + bw, minY + bh], [minX, minY + bh]], color, strokeWidth, lineStyle);
+        const sk = bw * 0.18; appendPolygonPoints(g, [[minX + sk, minY], [minX + bw - sk, minY], [minX + bw, minY + bh], [minX, minY + bh]], color, strokeWidth, lineStyle);
       } else if (kind === 'diamond') {
         appendPolygonPoints(g, [[minX + bw / 2, minY], [minX + bw, minY + bh / 2], [minX + bw / 2, minY + bh], [minX, minY + bh / 2]], color, strokeWidth, lineStyle);
       } else if (kind === 'triangle') {
@@ -1190,34 +1131,15 @@
       } else if (kind === 'right_triangle') {
         appendPolygonPoints(g, [[minX, minY], [minX + bw, minY + bh], [minX, minY + bh]], color, strokeWidth, lineStyle);
       } else if (kind === 'circle_exact') {
-        const r = Math.max(1, Math.min(bw, bh) / 2);
-        const circle = document.createElementNS(SVG_NS, 'circle');
-        circle.setAttribute('cx', minX + bw / 2);
-        circle.setAttribute('cy', minY + bh / 2);
-        circle.setAttribute('r', r);
-        circle.setAttribute('fill', 'none');
-        applyStrokeStyle(circle, color, strokeWidth, lineStyle);
-        g.appendChild(circle);
+        const r = Math.max(1, Math.min(bw, bh) / 2); const circle = document.createElementNS(SVG_NS, 'circle'); circle.setAttribute('cx', minX + bw / 2); circle.setAttribute('cy', minY + bh / 2); circle.setAttribute('r', r); circle.setAttribute('fill', 'none'); applyStrokeStyle(circle, color, strokeWidth, lineStyle); g.appendChild(circle);
       } else if (kind === 'circle') {
-        const ellipse = document.createElementNS(SVG_NS, 'ellipse');
-        ellipse.setAttribute('cx', minX + bw / 2); ellipse.setAttribute('cy', minY + bh / 2);
-        ellipse.setAttribute('rx', bw / 2); ellipse.setAttribute('ry', bh / 2);
-        ellipse.setAttribute('fill', 'none'); applyStrokeStyle(ellipse, color, strokeWidth, lineStyle);
-        g.appendChild(ellipse);
+        const ellipse = document.createElementNS(SVG_NS, 'ellipse'); ellipse.setAttribute('cx', minX + bw / 2); ellipse.setAttribute('cy', minY + bh / 2); ellipse.setAttribute('rx', bw / 2); ellipse.setAttribute('ry', bh / 2); ellipse.setAttribute('fill', 'none'); applyStrokeStyle(ellipse, color, strokeWidth, lineStyle); g.appendChild(ellipse);
       } else if (kind === 'hexagon') {
         const cx = minX + bw / 2, cy = minY + bh / 2, rx = bw / 2, ry = bh / 2;
-        const pts = Array.from({ length: 6 }, (_, i) => {
-          const ang = (i * Math.PI * 2) / 6;
-          return [cx + rx * Math.cos(ang), cy + ry * Math.sin(ang)];
-        });
+        const pts = Array.from({ length: 6 }, (_, i) => { const ang = (i * Math.PI * 2) / 6; return [cx + rx * Math.cos(ang), cy + ry * Math.sin(ang)]; });
         appendPolygonPoints(g, pts, color, strokeWidth, lineStyle);
       } else if (kind === 'cloud') {
-        const path = document.createElementNS(SVG_NS, 'path');
-        path.setAttribute('d', build10LobeCloudPath(minX, minY, bw, bh));
-        path.setAttribute('fill', 'none');
-        applyStrokeStyle(path, color, strokeWidth, lineStyle);
-        path.setAttribute('stroke-linejoin', 'round');
-        g.appendChild(path);
+        const path = document.createElementNS(SVG_NS, 'path'); path.setAttribute('d', build10LobeCloudPath(minX, minY, bw, bh)); path.setAttribute('fill', 'none'); applyStrokeStyle(path, color, strokeWidth, lineStyle); path.setAttribute('stroke-linejoin', 'round'); g.appendChild(path);
       }
       return g;
     }
@@ -1227,21 +1149,8 @@
       for (const shape of vectorShapes) {
         const node = buildVectorShapeNode(shape);
         node.addEventListener('pointerdown', (e) => {
-          if (activeTool === 'eraser') {
-            e.stopPropagation();
-            pushUndoState();
-            vectorShapes = vectorShapes.filter((s) => s.id !== shape.id);
-            if (selectedShapeId === shape.id) selectedShapeId = null;
-            renderVectorShapes();
-            return;
-          }
-          if (activeTool === 'none') {
-            e.stopPropagation();
-            selectedShapeId = selectedShapeId === shape.id ? null : shape.id;
-            selectedTextId = null; selectedStickerId = null;
-            if (selectedShapeId && lineStyleSelect) lineStyleSelect.value = shape.lineStyle || 'solid';
-            renderVectorShapes(); renderOverlays();
-          }
+          if (activeTool === 'eraser') { e.stopPropagation(); pushUndoState(); vectorShapes = vectorShapes.filter((s) => s.id !== shape.id); if (selectedShapeId === shape.id) selectedShapeId = null; renderVectorShapes(); return; }
+          if (activeTool === 'none') { e.stopPropagation(); selectedShapeId = selectedShapeId === shape.id ? null : shape.id; selectedTextId = null; editingTextId = null; selectedStickerId = null; if (selectedShapeId && lineStyleSelect) lineStyleSelect.value = shape.lineStyle || 'solid'; renderVectorShapes(); renderOverlays(); }
         });
         vectorDrawLayerEl.appendChild(node);
       }
@@ -1259,40 +1168,29 @@
 
     shapeScaleRange?.addEventListener('input', () => {
       const next = Math.min(MAX_SHAPE_SCALE, Math.max(MIN_SHAPE_SCALE, parseFloat(shapeScaleRange.value) || 1.0));
-      defaultShapeScale = next;
-      if (shapeScaleVal) shapeScaleVal.textContent = next.toFixed(2);
+      defaultShapeScale = next; if (shapeScaleVal) shapeScaleVal.textContent = next.toFixed(2);
       const t = vectorShapes.find((s) => s.id === selectedShapeId);
       if (t) { if (!inspectorSnapshotPushed) { pushUndoState(); inspectorSnapshotPushed = true; } t.shapeScale = next; renderVectorShapes(); }
     });
     shapeAngleRange?.addEventListener('input', () => {
       const next = Math.round(((parseFloat(shapeAngleRange.value) || 0) % 360 + 360) % 360);
-      defaultShapeRotation = next;
-      if (shapeAngleVal) shapeAngleVal.textContent = `${next}°`;
+      defaultShapeRotation = next; if (shapeAngleVal) shapeAngleVal.textContent = `${next}°`;
       const t = vectorShapes.find((s) => s.id === selectedShapeId);
       if (t) { if (!inspectorSnapshotPushed) { pushUndoState(); inspectorSnapshotPushed = true; } t.rotationDeg = next; renderVectorShapes(); }
     });
     shapeBulgeRange?.addEventListener('input', () => {
       const next = Math.max(0.1, Math.min(1.35, parseFloat(shapeBulgeRange.value) || DEFAULT_ARC_BULGE));
-      defaultArcBulge = next;
-      if (shapeBulgeVal) shapeBulgeVal.textContent = next.toFixed(2);
+      defaultArcBulge = next; if (shapeBulgeVal) shapeBulgeVal.textContent = next.toFixed(2);
       const t = vectorShapes.find((s) => s.id === selectedShapeId);
       if (t) { if (!inspectorSnapshotPushed) { pushUndoState(); inspectorSnapshotPushed = true; } t.arcBulge = next; renderVectorShapes(); }
     });
     shapeDeleteBtn?.addEventListener('click', (e) => {
-      e.stopPropagation();
-      if (!selectedShapeId) return;
-      pushUndoState();
-      vectorShapes = vectorShapes.filter((s) => s.id !== selectedShapeId);
-      selectedShapeId = null;
-      renderVectorShapes();
+      e.stopPropagation(); if (!selectedShapeId) return; pushUndoState(); vectorShapes = vectorShapes.filter((s) => s.id !== selectedShapeId); selectedShapeId = null; renderVectorShapes();
     });
 
     function setSelectedColor(hex) {
-      colorInput.value = hex;
-      if (palettePreview) palettePreview.style.background = hex;
-      document.querySelectorAll('.palette-cell').forEach((cell) => {
-        cell.classList.toggle('active-color', cell.dataset.color?.toLowerCase() === hex.toLowerCase());
-      });
+      colorInput.value = hex; if (palettePreview) palettePreview.style.background = hex;
+      document.querySelectorAll('.palette-cell').forEach((cell) => { cell.classList.toggle('active-color', cell.dataset.color?.toLowerCase() === hex.toLowerCase()); });
       const tShape = vectorShapes.find((s) => s.id === selectedShapeId);
       if (tShape && tShape.color !== hex) { pushUndoState(); tShape.color = hex; renderVectorShapes(); }
       const tText = textItems.find((t) => t.id === selectedTextId);
@@ -1300,23 +1198,12 @@
     }
 
     function initColorPalette() {
-      const themeTopEl = document.getElementById('palette-theme-top');
-      const themeShadesEl = document.getElementById('palette-theme-shades');
-      const standardEl = document.getElementById('palette-standard');
+      const themeTopEl = document.getElementById('palette-theme-top'), themeShadesEl = document.getElementById('palette-theme-shades'), standardEl = document.getElementById('palette-standard');
       if (!themeTopEl || !themeShadesEl || !standardEl) return;
       themeTopEl.innerHTML = ''; themeShadesEl.innerHTML = ''; standardEl.innerHTML = '';
-      const mk = (hex) => {
-        const b = document.createElement('button');
-        b.type = 'button'; b.className = 'palette-cell'; b.style.background = hex; b.dataset.color = hex;
-        b.addEventListener('click', (e) => { e.stopPropagation(); setSelectedColor(hex); palettePopover?.classList.remove('open'); });
-        return b;
-      };
+      const mk = (hex) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'palette-cell'; b.style.background = hex; b.dataset.color = hex; b.addEventListener('click', (e) => { e.stopPropagation(); setSelectedColor(hex); palettePopover?.classList.remove('open'); }); return b; };
       THEME_BASE_COLORS.forEach((hex) => themeTopEl.appendChild(mk(hex)));
-      THEME_SHADE_COLUMNS.forEach((col) => {
-        const d = document.createElement('div'); d.className = 'palette-shade-col';
-        col.forEach((hex) => d.appendChild(mk(hex)));
-        themeShadesEl.appendChild(d);
-      });
+      THEME_SHADE_COLUMNS.forEach((col) => { const d = document.createElement('div'); d.className = 'palette-shade-col'; col.forEach((hex) => d.appendChild(mk(hex))); themeShadesEl.appendChild(d); });
       STANDARD_COLORS.forEach((hex) => standardEl.appendChild(mk(hex)));
       paletteTrigger?.addEventListener('click', (e) => { e.stopPropagation(); wordShapesPopover?.classList.remove('open'); palettePopover?.classList.toggle('open'); });
       document.getElementById('palette-auto-btn')?.addEventListener('click', (e) => { e.stopPropagation(); setSelectedColor('#ff0000'); palettePopover?.classList.remove('open'); });
@@ -1327,64 +1214,59 @@
     }
 
     function createStickerSvgElement(def, itemScale = 1, zoomRatio = getZoomRatio()) {
-      const svg = document.createElementNS(SVG_NS, 'svg');
-      const eff = itemScale * zoomRatio;
-      const size = Math.max(12, Math.round(68 * eff));
+      const svg = document.createElementNS(SVG_NS, 'svg'); const eff = itemScale * zoomRatio; const size = Math.max(12, Math.round(68 * eff));
       svg.setAttribute('viewBox', '0 0 100 100'); svg.setAttribute('width', size); svg.setAttribute('height', size);
-      const c = document.createElementNS(SVG_NS, 'circle');
-      c.setAttribute('cx', '50'); c.setAttribute('cy', '50'); c.setAttribute('r', '44');
-      c.setAttribute('fill', def.fill || 'none');
-      if (def.stroke) { c.setAttribute('stroke', def.stroke); c.setAttribute('stroke-width', '6.5'); }
-      svg.appendChild(c);
-      const t = document.createElementNS(SVG_NS, 'text');
-      t.setAttribute('x', '50'); t.setAttribute('y', '53'); t.setAttribute('text-anchor', 'middle'); t.setAttribute('dominant-baseline', 'central');
-      t.setAttribute('fill', def.textColor); t.setAttribute('font-size', '50'); t.setAttribute('font-weight', 'bold'); t.setAttribute('font-family', FONT_FAMILY);
-      t.textContent = def.label; svg.appendChild(t);
+      const c = document.createElementNS(SVG_NS, 'circle'); c.setAttribute('cx', '50'); c.setAttribute('cy', '50'); c.setAttribute('r', '44'); c.setAttribute('fill', def.fill || 'none');
+      if (def.stroke) { c.setAttribute('stroke', def.stroke); c.setAttribute('stroke-width', '6.5'); } svg.appendChild(c);
+      const t = document.createElementNS(SVG_NS, 'text'); t.setAttribute('x', '50'); t.setAttribute('y', '53'); t.setAttribute('text-anchor', 'middle'); t.setAttribute('dominant-baseline', 'central'); t.setAttribute('fill', def.textColor); t.setAttribute('font-size', '50'); t.setAttribute('font-weight', 'bold'); t.setAttribute('font-family', FONT_FAMILY); t.textContent = def.label; svg.appendChild(t);
       return svg;
     }
 
     function initStickerGroups() {
-      if (!stickerGroupsEl) return;
-      stickerGroupsEl.innerHTML = '';
+      if (!stickerGroupsEl) return; stickerGroupsEl.innerHTML = '';
       STICKER_GROUP_LIST.forEach((group) => {
-        const card = document.createElement('div');
-        card.className = 'sticker-group-card' + (group.defaultCollapsed ? ' collapsed' : '');
-        const toggle = document.createElement('button');
-        toggle.type = 'button'; toggle.className = 'sticker-group-toggle';
-        toggle.textContent = `${group.defaultCollapsed ? '▸' : '▾'} ${group.name}`;
-        toggle.addEventListener('click', () => {
-          const col = card.classList.toggle('collapsed');
-          toggle.textContent = `${col ? '▸' : '▾'} ${group.name}`;
-        });
+        const card = document.createElement('div'); card.className = 'sticker-group-card' + (group.defaultCollapsed ? ' collapsed' : '');
+        const toggle = document.createElement('button'); toggle.type = 'button'; toggle.className = 'sticker-group-toggle'; toggle.textContent = `${group.defaultCollapsed ? '▸' : '▾'} ${group.name}`;
+        toggle.addEventListener('click', () => { const col = card.classList.toggle('collapsed'); toggle.textContent = `${col ? '▸' : '▾'} ${group.name}`; });
         const box = document.createElement('div'); box.className = 'sticker-group-items';
         group.keys.forEach((key) => {
           const def = STICKER_DEFS[key]; if (!def) return;
-          const btn = document.createElement('button'); btn.type = 'button'; btn.className = 'sticker-btn';
-          btn.appendChild(createStickerSvgElement(def, 0.32, 1));
-          btn.addEventListener('click', () => {
-            pushUndoState();
-            const rel = pxToRel((viewerContainerEl?.scrollLeft || 0) + 28, (viewerContainerEl?.scrollTop || 0) + 28);
-            const item = { id: `st_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`, key, nx: rel.nx, ny: rel.ny, stickerScale: 1.0 };
-            stickerItems.push(item); selectedStickerId = item.id; selectedTextId = null; selectedShapeId = null;
-            renderOverlays(); renderVectorShapes();
-          });
+          const btn = document.createElement('button'); btn.type = 'button'; btn.className = 'sticker-btn'; btn.appendChild(createStickerSvgElement(def, 0.32, 1));
+          btn.addEventListener('click', () => { pushUndoState(); const rel = pxToRel((viewerContainerEl?.scrollLeft || 0) + 28, (viewerContainerEl?.scrollTop || 0) + 28); const item = { id: `st_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`, key, nx: rel.nx, ny: rel.ny, stickerScale: 1.0 }; stickerItems.push(item); selectedStickerId = item.id; selectedTextId = null; editingTextId = null; selectedShapeId = null; renderOverlays(); renderVectorShapes(); });
           box.appendChild(btn);
         });
         card.appendChild(toggle); card.appendChild(box); stickerGroupsEl.appendChild(card);
       });
     }
 
+    function commitInlineTextEdit(boxEl, item) {
+      if (!boxEl) return;
+      const raw = (boxEl.innerText || '').replace(/\u00a0/g, ' ');
+      item.text = raw;
+      const { w, h } = getLayerDimensions();
+      if (boxEl.offsetWidth > 10) item.nw = Math.max(0.04, Math.min(0.95, boxEl.offsetWidth / w));
+      if (boxEl.offsetHeight > 10) item.nh = Math.max(0.04, Math.min(0.95, boxEl.offsetHeight / h));
+      if (!item.text.trim()) {
+        textItems = textItems.filter((t) => t.id !== item.id);
+        if (selectedTextId === item.id) selectedTextId = null;
+      }
+      editingTextId = null;
+      renderOverlays();
+    }
+
     function renderOverlays() {
+      const marquee = textDraftMarqueeEl;
       overlayLayerEl.innerHTML = '';
+      if (marquee) overlayLayerEl.appendChild(marquee);
+      const { w, h } = getLayerDimensions();
       const zoomRatio = getZoomRatio();
       const padPx = getPad015CmPx(zoomRatio);
+
       for (const sItem of stickerItems) {
         const def = STICKER_DEFS[sItem.key]; if (!def) continue;
         const pos = relToPx(sItem.nx, sItem.ny);
-        const wrap = document.createElement('div');
-        wrap.className = 'vector-sticker-item' + (sItem.id === selectedStickerId ? ' selected' : '');
-        wrap.style.left = `${pos.x}px`; wrap.style.top = `${pos.y}px`;
-        wrap.appendChild(createStickerSvgElement(def, sItem.stickerScale || 1, zoomRatio));
+        const wrap = document.createElement('div'); wrap.className = 'vector-sticker-item' + (sItem.id === selectedStickerId ? ' selected' : '');
+        wrap.style.left = `${pos.x}px`; wrap.style.top = `${pos.y}px`; wrap.appendChild(createStickerSvgElement(def, sItem.stickerScale || 1, zoomRatio));
         const rh = document.createElement('div'); rh.className = 'sticker-resize-handle'; wrap.appendChild(rh);
         const del = document.createElement('span'); del.className = 'sticker-del-badge'; del.textContent = '刪除';
         del.addEventListener('click', (e) => { e.stopPropagation(); pushUndoState(); stickerItems = stickerItems.filter((x) => x.id !== sItem.id); renderOverlays(); });
@@ -1393,64 +1275,174 @@
         rh.addEventListener('pointermove', (e) => { if (resizingStickerId !== sItem.id) return; sItem.stickerScale = Math.min(MAX_STICKER_SCALE, Math.max(MIN_STICKER_SCALE, +(stickerResizeStartScale + Math.max(e.clientX - stickerResizeStartX, e.clientY - stickerResizeStartY) / 90).toFixed(2))); renderOverlays(); });
         rh.addEventListener('pointerup', () => { resizingStickerId = null; });
         wrap.addEventListener('pointerdown', (e) => {
-          if (activeTool === 'hand' || resizingStickerId === sItem.id) return;
-          e.stopPropagation(); selectedStickerId = sItem.id; selectedTextId = null; selectedShapeId = null; renderOverlays(); renderVectorShapes();
-          pushUndoState(); draggingStickerId = sItem.id;
-          const r = overlayLayerEl.getBoundingClientRect(); const cur = relToPx(sItem.nx, sItem.ny);
-          stickerDragOffsetX = e.clientX - r.left - cur.x; stickerDragOffsetY = e.clientY - r.top - cur.y;
-          wrap.setPointerCapture(e.pointerId);
+          if (activeTool === 'hand' || resizingStickerId === sItem.id) return; e.stopPropagation(); selectedStickerId = sItem.id; selectedTextId = null; editingTextId = null; selectedShapeId = null; renderOverlays(); renderVectorShapes();
+          pushUndoState(); draggingStickerId = sItem.id; const r = overlayLayerEl.getBoundingClientRect(); const cur = relToPx(sItem.nx, sItem.ny);
+          stickerDragOffsetX = e.clientX - r.left - cur.x; stickerDragOffsetY = e.clientY - r.top - cur.y; wrap.setPointerCapture(e.pointerId);
         });
-        wrap.addEventListener('pointermove', (e) => {
-          if (draggingStickerId !== sItem.id) return;
-          const r = overlayLayerEl.getBoundingClientRect();
-          const px = Math.max(0, e.clientX - r.left - stickerDragOffsetX); const py = Math.max(0, e.clientY - r.top - stickerDragOffsetY);
-          const rel = pxToRel(px, py); sItem.nx = rel.nx; sItem.ny = rel.ny; wrap.style.left = `${px}px`; wrap.style.top = `${py}px`;
-        });
+        wrap.addEventListener('pointermove', (e) => { if (draggingStickerId !== sItem.id) return; const r = overlayLayerEl.getBoundingClientRect(); const px = Math.max(0, e.clientX - r.left - stickerDragOffsetX); const py = Math.max(0, e.clientY - r.top - stickerDragOffsetY); const rel = pxToRel(px, py); sItem.nx = rel.nx; sItem.ny = rel.ny; wrap.style.left = `${px}px`; wrap.style.top = `${py}px`; });
         wrap.addEventListener('pointerup', () => { draggingStickerId = null; });
         overlayLayerEl.appendChild(wrap);
       }
+
       for (const item of textItems) {
         const pos = relToPx(item.nx, item.ny);
+        const isEditing = editingTextId === item.id;
         const box = document.createElement('div');
-        box.className = 'floating-text-box' + (item.id === selectedTextId ? ' selected' : '');
-        box.style.left = `${pos.x}px`; box.style.top = `${pos.y}px`; box.style.padding = `${padPx.toFixed(2)}px`;
-        box.style.color = item.color; box.style.fontSize = `${Math.max(6, Math.round(item.fontSize * zoomRatio))}px`;
+        box.className = 'floating-text-box' + (item.id === selectedTextId ? ' selected' : '') + (isEditing ? ' editing' : '');
+        box.style.left = `${pos.x}px`;
+        box.style.top = `${pos.y}px`;
+        box.style.minWidth = `${Math.max(80, Math.round((item.nw || 0.16) * w))}px`;
+        box.style.minHeight = `${Math.max(36, Math.round((item.nh || 0.06) * h))}px`;
+        box.style.padding = `${padPx.toFixed(2)}px`;
+        box.style.color = item.color;
+        box.style.fontSize = `${Math.max(6, Math.round(item.fontSize * zoomRatio))}px`;
+        box.contentEditable = isEditing ? 'true' : 'false';
         box.textContent = item.text;
+
+        const rh = document.createElement('div'); rh.className = 'text-resize-handle'; box.appendChild(rh);
         const actions = document.createElement('div'); actions.className = 'floating-text-actions';
         const del = document.createElement('span'); del.className = 'del-btn'; del.textContent = '刪除';
-        del.addEventListener('click', (e) => { e.stopPropagation(); pushUndoState(); textItems = textItems.filter((t) => t.id !== item.id); renderOverlays(); });
+        del.addEventListener('click', (e) => { e.stopPropagation(); pushUndoState(); textItems = textItems.filter((t) => t.id !== item.id); if (editingTextId === item.id) editingTextId = null; renderOverlays(); });
         actions.appendChild(del); box.appendChild(actions);
+
+        rh.addEventListener('pointerdown', (e) => {
+          e.stopPropagation(); pushUndoState(); resizingTextId = item.id;
+          textResizeStartX = e.clientX; textResizeStartY = e.clientY;
+          textResizeStartW = box.offsetWidth; textResizeStartH = box.offsetHeight;
+          rh.setPointerCapture(e.pointerId);
+        });
+        rh.addEventListener('pointermove', (e) => {
+          if (resizingTextId !== item.id) return;
+          const nextW = Math.max(80, textResizeStartW + (e.clientX - textResizeStartX));
+          const nextH = Math.max(36, textResizeStartH + (e.clientY - textResizeStartY));
+          item.nw = nextW / w; item.nh = nextH / h;
+          box.style.minWidth = `${nextW}px`; box.style.minHeight = `${nextH}px`;
+        });
+        rh.addEventListener('pointerup', () => { resizingTextId = null; });
+
+        box.addEventListener('dblclick', (e) => {
+          e.stopPropagation();
+          pushUndoState();
+          selectedTextId = item.id; editingTextId = item.id;
+          renderOverlays();
+        });
+
+        box.addEventListener('keydown', (e) => {
+          if (editingTextId !== item.id) return;
+          if (e.key === 'Escape') {
+            e.preventDefault();
+            commitInlineTextEdit(box, item);
+            setTool('none');
+          }
+        });
+
+        box.addEventListener('blur', () => {
+          if (editingTextId === item.id) commitInlineTextEdit(box, item);
+        });
+
         box.addEventListener('pointerdown', (e) => {
-          if (activeTool === 'hand') return;
+          if (activeTool === 'hand' || resizingTextId === item.id) return;
+          if (editingTextId === item.id) { e.stopPropagation(); return; }
           e.stopPropagation(); selectedTextId = item.id; selectedStickerId = null; selectedShapeId = null; renderOverlays(); renderVectorShapes();
-          pushUndoState(); draggingTextId = item.id;
-          const r = overlayLayerEl.getBoundingClientRect(); const cur = relToPx(item.nx, item.ny);
-          textDragOffsetX = e.clientX - r.left - cur.x; textDragOffsetY = e.clientY - r.top - cur.y;
-          box.setPointerCapture(e.pointerId);
+          pushUndoState(); draggingTextId = item.id; const r = overlayLayerEl.getBoundingClientRect(); const cur = relToPx(item.nx, item.ny);
+          textDragOffsetX = e.clientX - r.left - cur.x; textDragOffsetY = e.clientY - r.top - cur.y; box.setPointerCapture(e.pointerId);
         });
         box.addEventListener('pointermove', (e) => {
           if (draggingTextId !== item.id) return;
-          const r = overlayLayerEl.getBoundingClientRect();
-          const px = Math.max(0, e.clientX - r.left - textDragOffsetX); const py = Math.max(0, e.clientY - r.top - textDragOffsetY);
+          const r = overlayLayerEl.getBoundingClientRect(); const px = Math.max(0, e.clientX - r.left - textDragOffsetX); const py = Math.max(0, e.clientY - r.top - textDragOffsetY);
           const rel = pxToRel(px, py); item.nx = rel.nx; item.ny = rel.ny; box.style.left = `${px}px`; box.style.top = `${py}px`;
         });
         box.addEventListener('pointerup', () => { draggingTextId = null; });
         overlayLayerEl.appendChild(box);
+
+        if (isEditing) {
+          requestAnimationFrame(() => {
+            box.focus();
+            const range = document.createRange();
+            range.selectNodeContents(box);
+            range.collapse(false);
+            const sel = window.getSelection();
+            sel?.removeAllRanges();
+            sel?.addRange(range);
+          });
+        }
       }
     }
     window.__APP_STATE__.renderOverlays = renderOverlays;
 
+    function updateTextDraftMarquee() {
+      if (!textDraftMarqueeEl) return;
+      if (!isCreatingTextBox) { textDraftMarqueeEl.style.display = 'none'; return; }
+      const left = Math.min(textCreateStartX, textCreateCurX);
+      const top = Math.min(textCreateStartY, textCreateCurY);
+      const width = Math.max(4, Math.abs(textCreateCurX - textCreateStartX));
+      const height = Math.max(4, Math.abs(textCreateCurY - textCreateStartY));
+      textDraftMarqueeEl.style.display = 'block';
+      textDraftMarqueeEl.style.left = `${left}px`;
+      textDraftMarqueeEl.style.top = `${top}px`;
+      textDraftMarqueeEl.style.width = `${width}px`;
+      textDraftMarqueeEl.style.height = `${height}px`;
+    }
+
     overlayLayerEl.addEventListener('pointerdown', (e) => {
-      if (activeTool === 'text' && e.target === overlayLayerEl) {
-        const r = overlayLayerEl.getBoundingClientRect();
-        const rel = pxToRel(e.clientX - r.left, e.clientY - r.top);
-        const content = prompt('請輸入圖文框文字：', '');
-        if (content && content.trim()) {
-          pushUndoState();
-          const item = { id: `txt_${Date.now()}`, text: content, nx: rel.nx, ny: rel.ny, fontSize: parseInt(fontSizeInput?.value || 20, 10) || 20, color: colorInput?.value || '#ff0000' };
-          textItems.push(item); selectedTextId = item.id; renderOverlays(); setTool('none');
-        }
+      if (activeTool !== 'text') return;
+      if (editingTextId) {
+        const activeBox = overlayLayerEl.querySelector('.floating-text-box.editing');
+        const activeItem = textItems.find((t) => t.id === editingTextId);
+        if (activeBox && activeItem) commitInlineTextEdit(activeBox, activeItem);
       }
+      if (e.target !== overlayLayerEl && e.target !== textDraftMarqueeEl) return;
+      const r = overlayLayerEl.getBoundingClientRect();
+      textCreateStartX = Math.max(0, e.clientX - r.left);
+      textCreateStartY = Math.max(0, e.clientY - r.top);
+      textCreateCurX = textCreateStartX;
+      textCreateCurY = textCreateStartY;
+      isCreatingTextBox = true;
+      overlayLayerEl.setPointerCapture(e.pointerId);
+      updateTextDraftMarquee();
+    });
+
+    overlayLayerEl.addEventListener('pointermove', (e) => {
+      if (!isCreatingTextBox || activeTool !== 'text') return;
+      const r = overlayLayerEl.getBoundingClientRect();
+      textCreateCurX = Math.max(0, e.clientX - r.left);
+      textCreateCurY = Math.max(0, e.clientY - r.top);
+      updateTextDraftMarquee();
+    });
+
+    overlayLayerEl.addEventListener('pointerup', (e) => {
+      if (!isCreatingTextBox || activeTool !== 'text') return;
+      isCreatingTextBox = false;
+      updateTextDraftMarquee();
+      if (overlayLayerEl.hasPointerCapture(e.pointerId)) overlayLayerEl.releasePointerCapture(e.pointerId);
+
+      const { w, h } = getLayerDimensions();
+      const left = Math.min(textCreateStartX, textCreateCurX);
+      const top = Math.min(textCreateStartY, textCreateCurY);
+      const dragW = Math.abs(textCreateCurX - textCreateStartX);
+      const dragH = Math.abs(textCreateCurY - textCreateStartY);
+      const finalW = dragW >= 24 ? dragW : 160;
+      const finalH = dragH >= 20 ? dragH : 44;
+
+      pushUndoState();
+      const rel = pxToRel(left, top);
+      const item = {
+        id: `txt_${Date.now()}_${Math.random().toString(36).slice(2, 5)}`,
+        text: '',
+        nx: rel.nx,
+        ny: rel.ny,
+        nw: finalW / w,
+        nh: finalH / h,
+        fontSize: parseInt(fontSizeInput?.value || 20, 10) || 20,
+        color: colorInput?.value || '#ff0000'
+      };
+      textItems.push(item);
+      selectedTextId = item.id;
+      editingTextId = item.id;
+      selectedShapeId = null;
+      selectedStickerId = null;
+      renderOverlays();
+      renderVectorShapes();
     });
 
     const noneBtn = document.getElementById('tool-none');
@@ -1458,6 +1450,11 @@
     const handTopBtn = document.getElementById('tool-hand-top');
 
     function setTool(toolName) {
+      if (editingTextId && toolName !== 'text') {
+        const activeBox = overlayLayerEl.querySelector('.floating-text-box.editing');
+        const activeItem = textItems.find((t) => t.id === editingTextId);
+        if (activeBox && activeItem) commitInlineTextEdit(activeBox, activeItem);
+      }
       activeTool = toolName;
       noneBtn?.classList.toggle('active', toolName === 'none');
       wordShapesTrigger?.classList.toggle('active', toolName === 'shape' || toolName === 'text');
@@ -1479,55 +1476,32 @@
     let isHandPanning = false, handStartX = 0, handStartY = 0, handSL = 0, handST = 0;
     viewerContainerEl?.addEventListener('pointerdown', (e) => {
       if (activeTool !== 'hand') return;
-      isHandPanning = true; handStartX = e.clientX; handStartY = e.clientY;
-      handSL = viewerContainerEl.scrollLeft; handST = viewerContainerEl.scrollTop;
-      viewerContainerEl.classList.add('hand-grabbing'); viewerContainerEl.setPointerCapture(e.pointerId);
+      isHandPanning = true; handStartX = e.clientX; handStartY = e.clientY; handSL = viewerContainerEl.scrollLeft; handST = viewerContainerEl.scrollTop; viewerContainerEl.classList.add('hand-grabbing'); viewerContainerEl.setPointerCapture(e.pointerId);
     });
-    viewerContainerEl?.addEventListener('pointermove', (e) => {
-      if (!isHandPanning || activeTool !== 'hand') return;
-      viewerContainerEl.scrollLeft = handSL - (e.clientX - handStartX);
-      viewerContainerEl.scrollTop = handST - (e.clientY - handStartY);
-    });
+    viewerContainerEl?.addEventListener('pointermove', (e) => { if (!isHandPanning || activeTool !== 'hand') return; viewerContainerEl.scrollLeft = handSL - (e.clientX - handStartX); viewerContainerEl.scrollTop = handST - (e.clientY - handStartY); });
     viewerContainerEl?.addEventListener('pointerup', () => { isHandPanning = false; viewerContainerEl.classList.remove('hand-grabbing'); });
 
-    function getStackCoords(e, el) {
-      const r = el.getBoundingClientRect();
-      return { x: e.clientX - r.left, y: e.clientY - r.top };
-    }
+    function getStackCoords(e, el) { const r = el.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top }; }
 
     vectorDrawLayerEl.addEventListener('pointerdown', (e) => {
       if (activeTool !== 'shape') return;
-      const { x, y } = getStackCoords(e, vectorDrawLayerEl);
-      const rel = pxToRel(x, y);
-      const lineWidth = Number(lineWidthSelect?.value || 5);
-      const lineStyle = lineStyleSelect?.value || 'solid';
-      const color = colorInput?.value || '#ff0000';
-
+      const { x, y } = getStackCoords(e, vectorDrawLayerEl); const rel = pxToRel(x, y);
+      const lineWidth = Number(lineWidthSelect?.value || 5), lineStyle = lineStyleSelect?.value || 'solid', color = colorInput?.value || '#ff0000';
       if (activeShapeKind === 'poly_free') {
         if (polyPoints.length === 0) pushUndoState();
         polyPoints.push({ nx: rel.nx, ny: rel.ny });
         draftVectorShape = { id: 'draft', shapeKind: 'poly_free', points: polyPoints, lineWidth, lineStyle, color, shapeScale: defaultShapeScale, rotationDeg: defaultShapeRotation };
-        renderVectorShapes();
-        return;
+        renderVectorShapes(); return;
       }
-
-      pushUndoState(); isDrawing = true; hasStrokeMoved = false; selectedShapeId = null;
-      vectorDrawLayerEl.setPointerCapture(e.pointerId);
-
-      if (activeShapeKind === 'pen') {
-        penRelPoints = [{ nx: rel.nx, ny: rel.ny }];
-        draftVectorShape = { id: 'draft', shapeKind: 'pen', points: penRelPoints, lineWidth, lineStyle, color, shapeScale: defaultShapeScale, rotationDeg: defaultShapeRotation };
-      } else {
-        draftVectorShape = { id: 'draft', shapeKind: activeShapeKind, nx1: rel.nx, ny1: rel.ny, nx2: rel.nx, ny2: rel.ny, lineWidth, lineStyle, color, shapeScale: defaultShapeScale, rotationDeg: defaultShapeRotation, arcBulge: defaultArcBulge };
-      }
+      pushUndoState(); isDrawing = true; hasStrokeMoved = false; selectedShapeId = null; vectorDrawLayerEl.setPointerCapture(e.pointerId);
+      if (activeShapeKind === 'pen') { penRelPoints = [{ nx: rel.nx, ny: rel.ny }]; draftVectorShape = { id: 'draft', shapeKind: 'pen', points: penRelPoints, lineWidth, lineStyle, color, shapeScale: defaultShapeScale, rotationDeg: defaultShapeRotation }; }
+      else { draftVectorShape = { id: 'draft', shapeKind: activeShapeKind, nx1: rel.nx, ny1: rel.ny, nx2: rel.nx, ny2: rel.ny, lineWidth, lineStyle, color, shapeScale: defaultShapeScale, rotationDeg: defaultShapeRotation, arcBulge: defaultArcBulge }; }
       renderVectorShapes();
     });
 
     vectorDrawLayerEl.addEventListener('pointermove', (e) => {
       if (!isDrawing || !draftVectorShape || activeTool !== 'shape') return;
-      const { x, y } = getStackCoords(e, vectorDrawLayerEl);
-      const rel = pxToRel(x, y);
-      hasStrokeMoved = true;
+      const { x, y } = getStackCoords(e, vectorDrawLayerEl); const rel = pxToRel(x, y); hasStrokeMoved = true;
       if (activeShapeKind === 'pen') { penRelPoints.push({ nx: rel.nx, ny: rel.ny }); draftVectorShape.points = penRelPoints; }
       else { draftVectorShape.nx2 = rel.nx; draftVectorShape.ny2 = rel.ny; }
       renderVectorShapes();
@@ -1535,21 +1509,15 @@
 
     vectorDrawLayerEl.addEventListener('dblclick', () => {
       if (activeShapeKind === 'poly_free' && polyPoints.length >= 3) {
-        const finalized = cloneVectorShape(draftVectorShape);
-        finalized.id = `vec_${Date.now()}`;
-        vectorShapes.push(finalized); selectedShapeId = finalized.id;
-        polyPoints = []; draftVectorShape = null; renderVectorShapes();
+        const finalized = cloneVectorShape(draftVectorShape); finalized.id = `vec_${Date.now()}`; vectorShapes.push(finalized); selectedShapeId = finalized.id; polyPoints = []; draftVectorShape = null; renderVectorShapes();
       }
     });
 
     function finishVectorDrawing(e) {
       if (!isDrawing || activeShapeKind === 'poly_free') return;
       isDrawing = false;
-      if (hasStrokeMoved && draftVectorShape) {
-        const finalized = cloneVectorShape(draftVectorShape);
-        finalized.id = `vec_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`;
-        vectorShapes.push(finalized); selectedShapeId = finalized.id;
-      } else if (undoStack.length > 0) { undoStack.pop(); updateUndoButton(); }
+      if (hasStrokeMoved && draftVectorShape) { const finalized = cloneVectorShape(draftVectorShape); finalized.id = `vec_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`; vectorShapes.push(finalized); selectedShapeId = finalized.id; }
+      else if (undoStack.length > 0) { undoStack.pop(); updateUndoButton(); }
       draftVectorShape = null; penRelPoints = []; hasStrokeMoved = false; renderVectorShapes();
       if (e && vectorDrawLayerEl.hasPointerCapture(e.pointerId)) vectorDrawLayerEl.releasePointerCapture(e.pointerId);
     }
@@ -1557,20 +1525,12 @@
     vectorDrawLayerEl.addEventListener('pointercancel', finishVectorDrawing);
 
     let isErasing = false;
-    drawCanvas.addEventListener('pointerdown', (e) => {
-      if (activeTool !== 'eraser') return;
-      const { x, y } = getStackCoords(e, drawCanvas);
-      pushUndoState(); isErasing = true; drawCanvas.setPointerCapture(e.pointerId);
-      drawCtx.beginPath(); drawCtx.moveTo(x, y);
-    });
+    drawCanvas.addEventListener('pointerdown', (e) => { if (activeTool !== 'eraser') return; const { x, y } = getStackCoords(e, drawCanvas); pushUndoState(); isErasing = true; drawCanvas.setPointerCapture(e.pointerId); drawCtx.beginPath(); drawCtx.moveTo(x, y); });
     drawCanvas.addEventListener('pointermove', (e) => {
-      const { x, y } = getStackCoords(e, drawCanvas);
-      const sz = Number(eraserSizeInput?.value || 20);
-      eraserCursorEl.style.width = `${sz}px`; eraserCursorEl.style.height = `${sz}px`;
-      eraserCursorEl.style.left = `${x}px`; eraserCursorEl.style.top = `${y}px`; eraserCursorEl.style.display = 'block';
+      const { x, y } = getStackCoords(e, drawCanvas); const sz = Number(eraserSizeInput?.value || 20);
+      eraserCursorEl.style.width = `${sz}px`; eraserCursorEl.style.height = `${sz}px`; eraserCursorEl.style.left = `${x}px`; eraserCursorEl.style.top = `${y}px`; eraserCursorEl.style.display = 'block';
       if (!isErasing || activeTool !== 'eraser') return;
-      drawCtx.save(); drawCtx.globalCompositeOperation = 'destination-out'; drawCtx.lineWidth = sz; drawCtx.lineCap = 'round';
-      drawCtx.lineTo(x, y); drawCtx.stroke(); drawCtx.restore();
+      drawCtx.save(); drawCtx.globalCompositeOperation = 'destination-out'; drawCtx.lineWidth = sz; drawCtx.lineCap = 'round'; drawCtx.lineTo(x, y); drawCtx.stroke(); drawCtx.restore();
     });
     drawCanvas.addEventListener('pointerleave', () => { eraserCursorEl.style.display = 'none'; });
     drawCanvas.addEventListener('pointerup', () => { isErasing = false; });
@@ -1584,66 +1544,42 @@
       const link = document.createElement('a'); link.download = 'chart_annotated.png'; link.href = exp.toDataURL('image/png'); link.click();
     });
 
-    initWordShapesPalette();
-    initStickerGroups();
-    initColorPalette();
-    setTool('none');
+    initWordShapesPalette(); initStickerGroups(); initColorPalette(); setTool('none');
   </script>
 
   <script type="module">
     const PDF_URL = '../chart.pdf';
     const HIDDEN_NUMBERS = [90, 16, 54];
-    const layersListEl = document.getElementById('layers-list');
-    const zoomLabelEl = document.getElementById('zoom-label');
-    const canvas = document.getElementById('pdf-canvas');
-    const ctx = canvas.getContext('2d');
-    const drawCanvas = document.getElementById('draw-canvas');
-    const drawCtx = drawCanvas.getContext('2d');
-    const vectorDrawLayerEl = document.getElementById('vector-draw-layer');
-    const overlayLayerEl = document.getElementById('overlay-layer');
-
+    const layersListEl = document.getElementById('layers-list'), zoomLabelEl = document.getElementById('zoom-label');
+    const canvas = document.getElementById('pdf-canvas'), ctx = canvas.getContext('2d');
+    const drawCanvas = document.getElementById('draw-canvas'), vectorDrawLayerEl = document.getElementById('vector-draw-layer'), overlayLayerEl = document.getElementById('overlay-layer');
     let pdfDoc = null, optionalContentConfig = null, renderTask = null, visibleGroupIds = [];
 
-    function extractLeadingNumber(name) {
-      const m = String(name || '').replace(/[０-９]/g, (c) => String.fromCharCode(c.charCodeAt(0) - 0xfee0)).trim().match(/^(\d+)/);
-      return m ? parseInt(m[1], 10) : Number.MAX_SAFE_INTEGER;
-    }
+    function extractLeadingNumber(name) { const m = String(name || '').replace(/[０-９]/g, (c) => String.fromCharCode(c.charCodeAt(0) - 0xfee0)).trim().match(/^(\d+)/); return m ? parseInt(m[1], 10) : Number.MAX_SAFE_INTEGER; }
     function isHiddenLayer(name) { return HIDDEN_NUMBERS.includes(extractLeadingNumber(name)); }
 
     async function renderLayersUI() {
-      if (!layersListEl) return;
-      layersListEl.innerHTML = ''; visibleGroupIds = [];
+      if (!layersListEl) return; layersListEl.innerHTML = ''; visibleGroupIds = [];
       if (!optionalContentConfig) { layersListEl.textContent = '此 PDF 未包含圖層資訊'; return; }
-      const groups = optionalContentConfig.getGroups();
-      if (!groups) return;
-      for (const [gid, g] of Object.entries(groups)) {
-        if (isHiddenLayer(g.name || gid)) optionalContentConfig.setVisibility(gid, false);
-      }
+      const groups = optionalContentConfig.getGroups(); if (!groups) return;
+      for (const [gid, g] of Object.entries(groups)) { if (isHiddenLayer(g.name || gid)) optionalContentConfig.setVisibility(gid, false); }
       const entries = Object.entries(groups).filter(([gid, g]) => !isHiddenLayer(g.name || gid));
       for (const [gid, g] of entries) {
-        visibleGroupIds.push(gid);
-        const label = document.createElement('label'); label.className = 'layer-item';
+        visibleGroupIds.push(gid); const label = document.createElement('label'); label.className = 'layer-item';
         const cb = document.createElement('input'); cb.type = 'checkbox'; cb.checked = optionalContentConfig.isVisible(gid);
         cb.addEventListener('change', async () => { optionalContentConfig.setVisibility(gid, cb.checked); await renderPage(); });
-        const sp = document.createElement('span'); sp.textContent = g.name || gid;
-        label.appendChild(cb); label.appendChild(sp); layersListEl.appendChild(label);
+        const sp = document.createElement('span'); sp.textContent = g.name || gid; label.appendChild(cb); label.appendChild(sp); layersListEl.appendChild(label);
       }
     }
 
     async function renderPage() {
-      const scale = window.__APP_STATE__.scale;
-      if (zoomLabelEl) zoomLabelEl.textContent = `${Math.round(scale * 100)}%`;
-      if (!pdfDoc) return;
-      if (renderTask) renderTask.cancel();
-      const page = await pdfDoc.getPage(1);
-      const viewport = page.getViewport({ scale });
-      canvas.width = viewport.width; canvas.height = viewport.height;
-      drawCanvas.width = viewport.width; drawCanvas.height = viewport.height;
-      vectorDrawLayerEl.setAttribute('width', viewport.width); vectorDrawLayerEl.setAttribute('height', viewport.height);
-      vectorDrawLayerEl.setAttribute('viewBox', `0 0 ${viewport.width} ${viewport.height}`);
+      const scale = window.__APP_STATE__.scale; if (zoomLabelEl) zoomLabelEl.textContent = `${Math.round(scale * 100)}%`;
+      if (!pdfDoc) return; if (renderTask) renderTask.cancel();
+      const page = await pdfDoc.getPage(1); const viewport = page.getViewport({ scale });
+      canvas.width = viewport.width; canvas.height = viewport.height; drawCanvas.width = viewport.width; drawCanvas.height = viewport.height;
+      vectorDrawLayerEl.setAttribute('width', viewport.width); vectorDrawLayerEl.setAttribute('height', viewport.height); vectorDrawLayerEl.setAttribute('viewBox', `0 0 ${viewport.width} ${viewport.height}`);
       overlayLayerEl.style.width = `${viewport.width}px`; overlayLayerEl.style.height = `${viewport.height}px`;
-      window.__APP_STATE__.renderVectorShapes?.();
-      window.__APP_STATE__.renderOverlays?.();
+      window.__APP_STATE__.renderVectorShapes?.(); window.__APP_STATE__.renderOverlays?.();
       renderTask = page.render({ canvasContext: ctx, viewport, optionalContentConfigPromise: Promise.resolve(optionalContentConfig) });
       try { await renderTask.promise; } catch (_) {}
     }
@@ -1652,29 +1588,17 @@
     document.getElementById('zoom-out')?.addEventListener('click', async () => { window.__APP_STATE__.scale = Math.max(0.25, +(window.__APP_STATE__.scale - 0.5).toFixed(2)); await renderPage(); });
     document.getElementById('zoom-150')?.addEventListener('click', async () => { window.__APP_STATE__.scale = 1.5; await renderPage(); });
     document.getElementById('zoom-reset')?.addEventListener('click', async () => { window.__APP_STATE__.scale = 1.0; await renderPage(); });
-    document.getElementById('layers-check-all')?.addEventListener('click', async () => {
-      for (const gid of visibleGroupIds) optionalContentConfig?.setVisibility(gid, true);
-      layersListEl?.querySelectorAll('input[type="checkbox"]').forEach((c) => (c.checked = true));
-      await renderPage();
-    });
-    document.getElementById('layers-uncheck-all')?.addEventListener('click', async () => {
-      for (const gid of visibleGroupIds) optionalContentConfig?.setVisibility(gid, false);
-      layersListEl?.querySelectorAll('input[type="checkbox"]').forEach((c) => (c.checked = false));
-      await renderPage();
-    });
+    document.getElementById('layers-check-all')?.addEventListener('click', async () => { for (const gid of visibleGroupIds) optionalContentConfig?.setVisibility(gid, true); layersListEl?.querySelectorAll('input[type="checkbox"]').forEach((c) => (c.checked = true)); await renderPage(); });
+    document.getElementById('layers-uncheck-all')?.addEventListener('click', async () => { for (const gid of visibleGroupIds) optionalContentConfig?.setVisibility(gid, false); layersListEl?.querySelectorAll('input[type="checkbox"]').forEach((c) => (c.checked = false)); await renderPage(); });
 
     async function initPdf() {
       try {
         const url = 'https://cdn.jsdelivr.net/npm/pdfjs-dist@4.6.82/build/pdf.min.mjs';
-        const mod = await import(url);
-        mod.GlobalWorkerOptions.workerSrc = url.replace('/pdf.min.mjs', '/pdf.worker.min.mjs');
+        const mod = await import(url); mod.GlobalWorkerOptions.workerSrc = url.replace('/pdf.min.mjs', '/pdf.worker.min.mjs');
         pdfDoc = await mod.getDocument(PDF_URL).promise;
         try { optionalContentConfig = await pdfDoc.getOptionalContentConfig(); } catch (_) { optionalContentConfig = null; }
-        await renderLayersUI();
-        await renderPage();
-      } catch (err) {
-        if (layersListEl) layersListEl.textContent = `載入失敗：${err?.message || '請確認 chart.pdf 路徑'}`;
-      }
+        await renderLayersUI(); await renderPage();
+      } catch (err) { if (layersListEl) layersListEl.textContent = `載入失敗：${err?.message || '請確認 chart.pdf 路徑'}`; }
     }
     initPdf();
   </script>

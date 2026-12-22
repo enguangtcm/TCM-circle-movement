@@ -471,20 +471,6 @@
       word-break: break-word;
     }
     .floating-text-box.selected { border: 1.5px solid #1d4ed8; box-shadow: 0 2px 8px rgba(29, 78, 216, 0.25); }
-    .text-resize-handle {
-      display: none;
-      position: absolute;
-      right: -5px;
-      bottom: -5px;
-      width: 11px;
-      height: 11px;
-      background: #1d4ed8;
-      border: 1.5px solid #ffffff;
-      border-radius: 2px;
-      cursor: nwse-resize;
-      z-index: 11;
-    }
-    .floating-text-box.selected .text-resize-handle { display: block; }
     .floating-text-actions {
       display: none;
       position: absolute;
@@ -536,16 +522,13 @@
       <button id="tool-none" class="active" title="瀏覽與選取">瀏覽</button>
 
       <div class="word-shapes-wrapper" id="word-shapes-wrapper">
-        <button type="button" class="word-shapes-trigger" id="word-shapes-trigger" title="展開簡化圖案庫（線條、基本圖案）">
+        <button type="button" class="word-shapes-trigger" id="word-shapes-trigger" title="展開圖案庫（線條、基本圖案、圖文框）">
           <span id="word-active-icon"></span>
           <span>圖案</span>
           <span style="font-size:9px;">▼</span>
         </button>
         <div class="word-shapes-popover" id="word-shapes-popover"></div>
       </div>
-
-      <button id="tool-circle" title="圓形工具：拖曳畫出正圓">圓形</button>
-      <button id="tool-text">文字</button>
 
       <span class="inline-group">
         <button id="tool-eraser">橡皮擦</button>
@@ -666,7 +649,7 @@
       '#00b050', '#00b0f0', '#0070c0', '#002060', '#7030a0'
     ];
 
-    /* 簡化後的圖案庫（含正圓與 10 弧雲朵） */
+    /* 圖案庫：線條、基本圖案、圖文框 */
     const WORD_SHAPE_CATEGORIES = [
       {
         title: '線條',
@@ -699,6 +682,16 @@
           { id: 'circle', label: '橢圓形', svg: '<ellipse cx="12" cy="12" rx="9" ry="6.5" fill="#dbeafe" stroke="#1e3a8a" stroke-width="1.8"/>' },
           { id: 'hexagon', label: '六角形', svg: '<polygon points="7,4 17,4 22,12 17,20 7,20 2,12" fill="#dbeafe" stroke="#1e3a8a" stroke-width="1.8"/>' },
           { id: 'cloud', label: '雲朵形（10 弧）', svg: '<path d="M5,16.5 A2.5,2.5 0 0,1 4.2,11.8 A3.2,3.2 0 0,1 7.6,8.2 A2.8,2.8 0 0,1 12.2,6.4 A3.5,3.5 0 0,1 17.4,8.6 A2.6,2.6 0 0,1 20.5,12.2 A2.8,2.8 0 0,1 19.6,16.6 A3,3 0 0,1 15.2,18.4 A2.6,2.6 0 0,1 11.4,19 A2.8,2.8 0 0,1 7.4,18.2 A2.4,2.4 0 0,1 5,16.5 Z" fill="#dbeafe" stroke="#1e3a8a" stroke-width="1.5"/>' }
+        ]
+      },
+      {
+        title: '圖文框',
+        items: [
+          {
+            id: 'text_box',
+            label: '圖文框',
+            svg: '<rect x="2.5" y="3.5" width="19" height="17" rx="1.5" fill="#eef4fb" stroke="#2c5282" stroke-width="1.6"/><circle cx="7.5" cy="8.2" r="2.1" fill="#2c5282"/><path d="M4.5,13.5 C4.5,11.3 10.5,11.3 10.5,13.5 Z" fill="#2c5282"/><line x1="13" y1="7.5" x2="19.5" y2="7.5" stroke="#2c5282" stroke-width="1.6" stroke-linecap="round"/><line x1="13" y1="10.8" x2="19.5" y2="10.8" stroke="#2c5282" stroke-width="1.6" stroke-linecap="round"/><line x1="13" y1="14.1" x2="19.5" y2="14.1" stroke="#2c5282" stroke-width="1.6" stroke-linecap="round"/><line x1="4.8" y1="17.2" x2="19.5" y2="17.2" stroke="#4a6fa5" stroke-width="1.4" stroke-linecap="round"/>'
+          }
         ]
       }
     ];
@@ -826,7 +819,10 @@
 
     function updateWordShapeSelectionUI() {
       wordShapesPopover?.querySelectorAll('.word-shape-btn').forEach((btn) => {
-        btn.classList.toggle('selected-tool', activeTool === 'shape' && btn.dataset.shapeKind === activeShapeKind);
+        const k = btn.dataset.shapeKind;
+        const isSel = (activeTool === 'shape' && k !== 'text_box' && k === activeShapeKind)
+          || (activeTool === 'text' && k === 'text_box');
+        btn.classList.toggle('selected-tool', isSel);
       });
     }
 
@@ -854,9 +850,13 @@
             draftVectorShape = null;
             activeShapeKind = item.id;
             renderWordActiveIcon();
-            updateWordShapeSelectionUI();
-            setTool('shape');
             wordShapesPopover.classList.remove('open');
+            if (item.id === 'text_box') {
+              setTool('text');
+            } else {
+              setTool('shape');
+            }
+            updateWordShapeSelectionUI();
           });
           gridEl.appendChild(btn);
         });
@@ -868,7 +868,9 @@
         palettePopover?.classList.remove('open');
         const willOpen = !wordShapesPopover.classList.contains('open');
         wordShapesPopover.classList.toggle('open', willOpen);
-        if (willOpen && activeTool !== 'shape') setTool('shape');
+        if (willOpen && activeTool !== 'shape' && activeTool !== 'text') {
+          setTool(activeShapeKind === 'text_box' ? 'text' : 'shape');
+        }
       });
 
       document.addEventListener('click', (e) => {
@@ -880,7 +882,6 @@
       updateWordShapeSelectionUI();
     }
 
-    /* 計算圓弧路徑（支援將起終點稍微內縮，避免粗線端蓋住銳利箭頭尖端） */
     function computeCircularArcGeometry(x1, y1, x2, y2, bulge = DEFAULT_ARC_BULGE, trimStartPx = 0, trimEndPx = 0) {
       const dx = x2 - x1, dy = y2 - y1;
       const chord = Math.hypot(dx, dy);
@@ -914,7 +915,6 @@
       return { valid: true, d, startAngle: startAng - Math.PI / 2, endAngle: endAng + Math.PI / 2 };
     }
 
-    /* 產生由 10 個大小不一的圓弧曲線圍成的雲朵 SVG Path */
     function build10LobeCloudPath(minX, minY, bw, bh) {
       const pts = [
         [0.14, 0.72, 0.13, 0.18],
@@ -1035,9 +1035,8 @@
       if (dash) el.setAttribute('stroke-dasharray', dash);
     }
 
-    /* 銳利箭頭三角形（尖端朝 angle 方向） */
     function buildArrowHeadPolygon(xTip, yTip, angle, headLen, color) {
-      const halfAngle = Math.PI / 7.5; // 約 24 度，尖端更銳利
+      const halfAngle = Math.PI / 7.5;
       const p1x = xTip - headLen * Math.cos(angle - halfAngle);
       const p1y = yTip - headLen * Math.sin(angle - halfAngle);
       const p2x = xTip - headLen * Math.cos(angle + halfAngle);
@@ -1101,6 +1100,7 @@
       }
 
       const minX = Math.min(x1, x2), minY = Math.min(y1, y2);
+      const maxX = Math.max(x1, x2), maxY = Math.max(y1, y2);
       const bw = Math.max(1, Math.abs(x2 - x1)), bh = Math.max(1, Math.abs(y2 - y1));
 
       const hitBox = document.createElementNS(SVG_NS, 'rect');
@@ -1444,7 +1444,7 @@
       if (activeTool === 'text' && e.target === overlayLayerEl) {
         const r = overlayLayerEl.getBoundingClientRect();
         const rel = pxToRel(e.clientX - r.left, e.clientY - r.top);
-        const content = prompt('請輸入文字：', '');
+        const content = prompt('請輸入圖文框文字：', '');
         if (content && content.trim()) {
           pushUndoState();
           const item = { id: `txt_${Date.now()}`, text: content, nx: rel.nx, ny: rel.ny, fontSize: parseInt(fontSizeInput?.value || 20, 10) || 20, color: colorInput?.value || '#ff0000' };
@@ -1454,39 +1454,25 @@
     });
 
     const noneBtn = document.getElementById('tool-none');
-    const circleBtn = document.getElementById('tool-circle');
-    const textBtn = document.getElementById('tool-text');
     const eraserBtn = document.getElementById('tool-eraser');
     const handTopBtn = document.getElementById('tool-hand-top');
 
     function setTool(toolName) {
       activeTool = toolName;
       noneBtn?.classList.toggle('active', toolName === 'none');
-      wordShapesTrigger?.classList.toggle('active', toolName === 'shape');
-      circleBtn?.classList.toggle('active', toolName === 'circle');
-      textBtn?.classList.toggle('active', toolName === 'text');
+      wordShapesTrigger?.classList.toggle('active', toolName === 'shape' || toolName === 'text');
       eraserBtn?.classList.toggle('active', toolName === 'eraser');
       handTopBtn?.classList.toggle('active', toolName === 'hand');
       updateWordShapeSelectionUI();
-      const isVectorShapeTool = toolName === 'shape' || toolName === 'circle';
-      vectorDrawLayerEl.classList.toggle('drawing-active', isVectorShapeTool);
+      vectorDrawLayerEl.classList.toggle('drawing-active', toolName === 'shape');
       overlayLayerEl.classList.toggle('text-placing', toolName === 'text');
       drawCanvas.style.pointerEvents = toolName === 'eraser' ? 'auto' : 'none';
       viewerContainerEl?.classList.toggle('hand-mode', toolName === 'hand');
       eraserCursorEl.style.display = 'none';
-      vectorDrawLayerEl.style.cursor = isVectorShapeTool ? 'crosshair' : 'default';
+      vectorDrawLayerEl.style.cursor = toolName === 'shape' ? 'crosshair' : 'default';
     }
 
     noneBtn?.addEventListener('click', () => setTool('none'));
-    circleBtn?.addEventListener('click', () => {
-      polyPoints = [];
-      draftVectorShape = null;
-      activeShapeKind = 'circle_exact';
-      renderWordActiveIcon();
-      updateWordShapeSelectionUI();
-      setTool('circle');
-    });
-    textBtn?.addEventListener('click', () => setTool('text'));
     eraserBtn?.addEventListener('click', () => setTool('eraser'));
     handTopBtn?.addEventListener('click', () => setTool(activeTool === 'hand' ? 'none' : 'hand'));
 
@@ -1510,15 +1496,14 @@
     }
 
     vectorDrawLayerEl.addEventListener('pointerdown', (e) => {
-      if (activeTool !== 'shape' && activeTool !== 'circle') return;
-      const kindToUse = activeTool === 'circle' ? 'circle_exact' : activeShapeKind;
+      if (activeTool !== 'shape') return;
       const { x, y } = getStackCoords(e, vectorDrawLayerEl);
       const rel = pxToRel(x, y);
       const lineWidth = Number(lineWidthSelect?.value || 5);
       const lineStyle = lineStyleSelect?.value || 'solid';
       const color = colorInput?.value || '#ff0000';
 
-      if (kindToUse === 'poly_free') {
+      if (activeShapeKind === 'poly_free') {
         if (polyPoints.length === 0) pushUndoState();
         polyPoints.push({ nx: rel.nx, ny: rel.ny });
         draftVectorShape = { id: 'draft', shapeKind: 'poly_free', points: polyPoints, lineWidth, lineStyle, color, shapeScale: defaultShapeScale, rotationDeg: defaultShapeRotation };
@@ -1529,21 +1514,21 @@
       pushUndoState(); isDrawing = true; hasStrokeMoved = false; selectedShapeId = null;
       vectorDrawLayerEl.setPointerCapture(e.pointerId);
 
-      if (kindToUse === 'pen') {
+      if (activeShapeKind === 'pen') {
         penRelPoints = [{ nx: rel.nx, ny: rel.ny }];
         draftVectorShape = { id: 'draft', shapeKind: 'pen', points: penRelPoints, lineWidth, lineStyle, color, shapeScale: defaultShapeScale, rotationDeg: defaultShapeRotation };
       } else {
-        draftVectorShape = { id: 'draft', shapeKind: kindToUse, nx1: rel.nx, ny1: rel.ny, nx2: rel.nx, ny2: rel.ny, lineWidth, lineStyle, color, shapeScale: defaultShapeScale, rotationDeg: defaultShapeRotation, arcBulge: defaultArcBulge };
+        draftVectorShape = { id: 'draft', shapeKind: activeShapeKind, nx1: rel.nx, ny1: rel.ny, nx2: rel.nx, ny2: rel.ny, lineWidth, lineStyle, color, shapeScale: defaultShapeScale, rotationDeg: defaultShapeRotation, arcBulge: defaultArcBulge };
       }
       renderVectorShapes();
     });
 
     vectorDrawLayerEl.addEventListener('pointermove', (e) => {
-      if (!isDrawing || !draftVectorShape || (activeTool !== 'shape' && activeTool !== 'circle')) return;
+      if (!isDrawing || !draftVectorShape || activeTool !== 'shape') return;
       const { x, y } = getStackCoords(e, vectorDrawLayerEl);
       const rel = pxToRel(x, y);
       hasStrokeMoved = true;
-      if (draftVectorShape.shapeKind === 'pen') { penRelPoints.push({ nx: rel.nx, ny: rel.ny }); draftVectorShape.points = penRelPoints; }
+      if (activeShapeKind === 'pen') { penRelPoints.push({ nx: rel.nx, ny: rel.ny }); draftVectorShape.points = penRelPoints; }
       else { draftVectorShape.nx2 = rel.nx; draftVectorShape.ny2 = rel.ny; }
       renderVectorShapes();
     });
@@ -1558,7 +1543,7 @@
     });
 
     function finishVectorDrawing(e) {
-      if (!isDrawing || (draftVectorShape && draftVectorShape.shapeKind === 'poly_free')) return;
+      if (!isDrawing || activeShapeKind === 'poly_free') return;
       isDrawing = false;
       if (hasStrokeMoved && draftVectorShape) {
         const finalized = cloneVectorShape(draftVectorShape);

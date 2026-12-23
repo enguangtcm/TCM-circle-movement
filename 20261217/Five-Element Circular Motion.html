@@ -562,15 +562,13 @@
     let selectedShapeId = null;
     let shapeManipMode = null;
     let shapeManipTarget = null;
+    let shapeManipSnapshot = null;
     let shapeManipCaptureEl = null;
     let shapeManipPointerId = null;
     let shapeManipSnapshotPushed = false;
     let shapeManipStartX = 0, shapeManipStartY = 0;
-    let shapeManipStartScale = 1.0, shapeManipStartRot = 0, shapeManipStartBulge = DEFAULT_ARC_BULGE;
     let shapeManipPivot = { x: 0, y: 0 };
     let shapeManipStartAngle = 0;
-    let shapeManipStartPoints = null;
-    let shapeManipStartBounds = null;
     let defaultShapeScale = 1.0;
     let defaultShapeRotation = 0;
     let defaultArcBulge = DEFAULT_ARC_BULGE;
@@ -624,6 +622,11 @@
     function getZoomRatio() { return getCurrentScale() / BASE_SCALE; }
     function getLayerDimensions() { return { w: canvas.width || 600, h: canvas.height || 360 }; }
     function getPad015CmPx(zoomRatio = getZoomRatio()) { return (0.15 / 2.54) * 96 * zoomRatio; }
+
+    function clientToLayerPx(e) {
+      const r = vectorDrawLayerEl.getBoundingClientRect();
+      return { x: e.clientX - r.left, y: e.clientY - r.top };
+    }
 
     function pxToRel(x, y) {
       const { w, h } = getLayerDimensions();
@@ -1006,7 +1009,7 @@
           const geom = computeCircularArcGeometry(x1, y1, x2, y2, shape.arcBulge ?? DEFAULT_ARC_BULGE);
           const midX = kind === 'curve' ? (x1 + x2) / 2 : geom.midX;
           const midY = kind === 'curve' ? (y1 + y2) / 2 - (shape.arcBulge ?? DEFAULT_ARC_BULGE) * 36 : geom.midY;
-          const bulgeHandle = makeHandleCircle(midX, midY, 6.5, '#f97316', '#ffffff', 'shape-handle-bulge', '上下/左右拖曳調整弧度');
+          const bulgeHandle = makeHandleCircle(midX, midY, 6.5, '#f97316', '#ffffff', 'shape-handle-bulge', '上下拖曳調整弧度');
           bulgeHandle.addEventListener('pointerdown', (e) => beginShapeManipulation(e, shape, 'bulge'));
           g.appendChild(bulgeHandle);
         }
@@ -1025,27 +1028,15 @@
       editingTextId = null;
       selectedStickerId = null;
 
+      const pt = clientToLayerPx(e);
       shapeManipMode = mode;
       shapeManipTarget = shape;
+      shapeManipSnapshot = cloneVectorShape(shape);
       shapeManipSnapshotPushed = false;
-      shapeManipStartX = e.clientX;
-      shapeManipStartY = e.clientY;
-      shapeManipStartScale = Number(shape.shapeScale ?? 1.0);
-      shapeManipStartRot = Number(shape.rotationDeg ?? 0);
-      shapeManipStartBulge = Number(shape.arcBulge ?? DEFAULT_ARC_BULGE);
+      shapeManipStartX = pt.x;
+      shapeManipStartY = pt.y;
       shapeManipPivot = getShapePivotPx(shape);
-      shapeManipStartBounds = getShapeLocalBoundsPx(shape);
-      shapeManipStartPoints = shape.points ? shape.points.map((p) => ({ ...p })) : null;
-      shape._baseNx1 = shape.nx1;
-      shape._baseNy1 = shape.ny1;
-      shape._baseNx2 = shape.nx2;
-      shape._baseNy2 = shape.ny2;
-
-      const rect = vectorDrawLayerEl.getBoundingClientRect();
-      shapeManipStartAngle = Math.atan2(
-        e.clientY - rect.top - shapeManipPivot.y,
-        e.clientX - rect.left - shapeManipPivot.x
-      );
+      shapeManipStartAngle = Math.atan2(pt.y - shapeManipPivot.y, pt.x - shapeManipPivot.x);
 
       const captureEl = e.currentTarget || vectorDrawLayerEl;
       shapeManipCaptureEl = captureEl;
@@ -1086,63 +1077,66 @@
     window.__APP_STATE__.renderVectorShapes = renderVectorShapes;
 
     window.addEventListener('pointermove', (e) => {
-      if (!shapeManipMode || !shapeManipTarget) return;
+      if (!shapeManipMode || !shapeManipTarget || !shapeManipSnapshot) return;
       const shape = shapeManipTarget;
+      const snap = shapeManipSnapshot;
       const { w, h } = getLayerDimensions();
-      const dx = e.clientX - shapeManipStartX;
-      const dy = e.clientY - shapeManipStartY;
+      const pt = clientToLayerPx(e);
+      const dx = pt.x - shapeManipStartX;
+      const dy = pt.y - shapeManipStartY;
+
       if (Math.hypot(dx, dy) > 2 && !shapeManipSnapshotPushed) {
         pushUndoState();
         shapeManipSnapshotPushed = true;
       }
 
       if (shapeManipMode === 'rotate') {
-        const rect = vectorDrawLayerEl.getBoundingClientRect();
-        const curAng = Math.atan2(e.clientY - rect.top - shapeManipPivot.y, e.clientX - rect.left - shapeManipPivot.x);
-        let deg = shapeManipStartRot + ((curAng - shapeManipStartAngle) * 180) / Math.PI;
+        const curAng = Math.atan2(pt.y - shapeManipPivot.y, pt.x - shapeManipPivot.x);
+        let deg = (snap.rotationDeg ?? 0) + ((curAng - shapeManipStartAngle) * 180) / Math.PI;
         if (e.shiftKey) deg = Math.round(deg / 15) * 15;
         deg = ((deg % 360) + 360) % 360;
         shape.rotationDeg = Math.round(deg);
+        shape.shapeScale = snap.shapeScale;
+        shape.arcBulge = snap.arcBulge;
         defaultShapeRotation = shape.rotationDeg;
       } else if (shapeManipMode === 'scale') {
-        const baseSpan = Math.max(40, Math.hypot(shapeManipStartBounds.maxX - shapeManipPivot.x, shapeManipStartBounds.maxY - shapeManipPivot.y));
-        const nextScale = Math.min(MAX_SHAPE_SCALE, Math.max(MIN_SHAPE_SCALE, shapeManipStartScale + (dx + dy) / (baseSpan * 1.2)));
+        const baseDist = Math.max(24, Math.hypot(shapeManipStartX - shapeManipPivot.x, shapeManipStartY - shapeManipPivot.y));
+        const curDist = Math.max(8, Math.hypot(pt.x - shapeManipPivot.x, pt.y - shapeManipPivot.y));
+        const nextScale = Math.min(MAX_SHAPE_SCALE, Math.max(MIN_SHAPE_SCALE, (snap.shapeScale ?? 1.0) * (curDist / baseDist)));
         shape.shapeScale = Number(nextScale.toFixed(2));
+        shape.rotationDeg = snap.rotationDeg;
+        shape.arcBulge = snap.arcBulge;
         defaultShapeScale = shape.shapeScale;
       } else if (shapeManipMode === 'bulge') {
-        const nextBulge = Math.min(1.35, Math.max(0.1, shapeManipStartBulge - dy / 70));
+        const nextBulge = Math.min(1.35, Math.max(0.1, (snap.arcBulge ?? DEFAULT_ARC_BULGE) - dy / 75));
         shape.arcBulge = Number(nextBulge.toFixed(2));
+        shape.shapeScale = snap.shapeScale;
+        shape.rotationDeg = snap.rotationDeg;
         defaultArcBulge = shape.arcBulge;
       } else if (shapeManipMode === 'endpoint1') {
-        shape.nx1 = Math.max(0, Math.min(1, (shape._baseNx1 ?? 0) + dx / w));
-        shape.ny1 = Math.max(0, Math.min(1, (shape._baseNy1 ?? 0) + dy / h));
+        shape.nx1 = Math.max(0, Math.min(1, (snap.nx1 ?? 0) + dx / w));
+        shape.ny1 = Math.max(0, Math.min(1, (snap.ny1 ?? 0) + dy / h));
       } else if (shapeManipMode === 'endpoint2') {
-        shape.nx2 = Math.max(0, Math.min(1, (shape._baseNx2 ?? 0) + dx / w));
-        shape.ny2 = Math.max(0, Math.min(1, (shape._baseNy2 ?? 0) + dy / h));
+        shape.nx2 = Math.max(0, Math.min(1, (snap.nx2 ?? 0) + dx / w));
+        shape.ny2 = Math.max(0, Math.min(1, (snap.ny2 ?? 0) + dy / h));
       } else if (shapeManipMode === 'move') {
-        if (Array.isArray(shape.points) && shapeManipStartPoints) {
-          shape.points = shapeManipStartPoints.map((pt) => ({
-            nx: Math.max(0, Math.min(1, pt.nx + dx / w)),
-            ny: Math.max(0, Math.min(1, pt.ny + dy / h)),
+        if (Array.isArray(snap.points)) {
+          shape.points = snap.points.map((p) => ({
+            nx: Math.max(0, Math.min(1, p.nx + dx / w)),
+            ny: Math.max(0, Math.min(1, p.ny + dy / h)),
           }));
         } else {
           const dnx = dx / w, dny = dy / h;
-          shape.nx1 = (shape._baseNx1 ?? shape.nx1) + dnx;
-          shape.ny1 = (shape._baseNy1 ?? shape.ny1) + dny;
-          shape.nx2 = (shape._baseNx2 ?? shape.nx2) + dnx;
-          shape.ny2 = (shape._baseNy2 ?? shape.ny2) + dny;
+          shape.nx1 = (snap.nx1 ?? 0) + dnx;
+          shape.ny1 = (snap.ny1 ?? 0) + dny;
+          shape.nx2 = (snap.nx2 ?? 0) + dnx;
+          shape.ny2 = (snap.ny2 ?? 0) + dny;
         }
       }
       renderVectorShapes();
     });
 
     window.addEventListener('pointerup', (e) => {
-      if (shapeManipTarget) {
-        delete shapeManipTarget._baseNx1;
-        delete shapeManipTarget._baseNy1;
-        delete shapeManipTarget._baseNx2;
-        delete shapeManipTarget._baseNy2;
-      }
       try {
         const pid = e?.pointerId ?? shapeManipPointerId;
         if (shapeManipCaptureEl && pid != null && shapeManipCaptureEl.hasPointerCapture?.(pid)) {
@@ -1153,8 +1147,8 @@
       shapeManipPointerId = null;
       shapeManipMode = null;
       shapeManipTarget = null;
+      shapeManipSnapshot = null;
       shapeManipSnapshotPushed = false;
-      shapeManipStartPoints = null;
     });
 
     function setSelectedColor(hex) {

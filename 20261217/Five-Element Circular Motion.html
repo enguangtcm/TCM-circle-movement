@@ -250,11 +250,23 @@
     #canvas-stack { position: relative; display: inline-block; margin: 0; box-shadow: 0 4px 16px rgba(0, 0, 0, 0.12); background: #fff; }
     #pdf-canvas { display: block; }
     #draw-canvas { position: absolute; top: 0; left: 0; touch-action: none; z-index: 3; }
-    #vector-draw-layer { position: absolute; top: 0; left: 0; width: 100%; height: 100%; pointer-events: auto; overflow: visible; z-index: 4; }
-    #vector-draw-layer.drawing-active { touch-action: none; }
+    #vector-draw-layer {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      overflow: visible;
+      z-index: 6;
+    }
+    #vector-draw-layer.drawing-active {
+      pointer-events: auto;
+      touch-action: none;
+    }
     .vector-shape-group { cursor: move; pointer-events: auto; }
     .vector-shape-group.selected { filter: drop-shadow(0 0 4px rgba(29, 78, 216, 0.75)); }
-    .shape-handle { cursor: grab; }
+    .shape-handle { cursor: grab; touch-action: none; pointer-events: auto; }
     .shape-handle:active { cursor: grabbing; }
     .shape-handle-scale { cursor: nwse-resize; }
     .shape-handle-rotate { cursor: crosshair; }
@@ -271,7 +283,7 @@
       z-index: 9;
     }
     #overlay-layer { position: absolute; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; overflow: hidden; z-index: 5; }
-    #overlay-layer.text-placing { pointer-events: auto; cursor: crosshair; }
+    #overlay-layer.text-placing { pointer-events: auto; cursor: crosshair; z-index: 8; }
     #text-draft-marquee { display: none; position: absolute; border: 1.5px dashed #1d4ed8; background: rgba(29, 78, 216, 0.12); pointer-events: none; z-index: 8; }
     .vector-sticker-item { position: absolute; cursor: move; user-select: none; touch-action: none; pointer-events: auto; z-index: 6; }
     .vector-sticker-item svg { display: block; overflow: visible; }
@@ -548,8 +560,10 @@
 
     let vectorShapes = [];
     let selectedShapeId = null;
-    let shapeManipMode = null; // 'move' | 'scale' | 'rotate' | 'bulge' | 'endpoint1' | 'endpoint2'
+    let shapeManipMode = null;
     let shapeManipTarget = null;
+    let shapeManipCaptureEl = null;
+    let shapeManipPointerId = null;
     let shapeManipSnapshotPushed = false;
     let shapeManipStartX = 0, shapeManipStartY = 0;
     let shapeManipStartScale = 1.0, shapeManipStartRot = 0, shapeManipStartBulge = DEFAULT_ARC_BULGE;
@@ -873,11 +887,11 @@
       return c;
     }
 
-    function buildVectorShapeNode(shape, zoomRatio = getZoomRatio()) {
+    function buildVectorShapeNode(shape, zoomRatio = getZoomRatio(), includeHandles = true) {
       const { w, h } = getLayerDimensions();
       const g = document.createElementNS(SVG_NS, 'g');
       g.classList.add('vector-shape-group');
-      const isSelected = shape.id === selectedShapeId;
+      const isSelected = includeHandles && shape.id === selectedShapeId;
       if (isSelected) g.classList.add('selected');
 
       const shapeScale = Number(shape.shapeScale ?? 1.0);
@@ -896,14 +910,18 @@
       if ((kind === 'pen' || kind === 'poly_free') && Array.isArray(shape.points) && shape.points.length > 0) {
         const pts = shape.points.map((pt) => [pt.nx * w, pt.ny * h]);
         const d = pts.map(([px, py], i) => `${i === 0 ? 'M' : 'L'} ${px.toFixed(1)} ${py.toFixed(1)}`).join(' ') + (kind === 'poly_free' && pts.length >= 3 ? ' Z' : '');
-        const hit = document.createElementNS(SVG_NS, 'path'); hit.setAttribute('d', d); hit.setAttribute('fill', 'none'); hit.setAttribute('stroke', 'transparent'); hit.setAttribute('stroke-width', Math.max(18, strokeWidth + 14)); g.appendChild(hit);
+        if (includeHandles) {
+          const hit = document.createElementNS(SVG_NS, 'path'); hit.setAttribute('d', d); hit.setAttribute('fill', 'none'); hit.setAttribute('stroke', 'transparent'); hit.setAttribute('stroke-width', Math.max(18, strokeWidth + 14)); g.appendChild(hit);
+        }
         const path = document.createElementNS(SVG_NS, 'path'); path.setAttribute('d', d); path.setAttribute('fill', 'none'); applyStrokeStyle(path, color, strokeWidth, lineStyle); path.setAttribute('stroke-linecap', 'round'); path.setAttribute('stroke-linejoin', 'round'); g.appendChild(path);
       } else {
         const x1 = (shape.nx1 ?? 0) * w, y1 = (shape.ny1 ?? 0) * h;
         let x2 = (shape.nx2 ?? 0) * w, y2 = (shape.ny2 ?? 0) * h;
         if (kind === 'square' || kind === 'circle_exact') { const side = Math.max(Math.abs(x2 - x1), Math.abs(y2 - y1)); x2 = x1 + (x2 >= x1 ? side : -side); y2 = y1 + (y2 >= y1 ? side : -side); }
         const minX = Math.min(x1, x2), minY = Math.min(y1, y2), bw = Math.max(1, Math.abs(x2 - x1)), bh = Math.max(1, Math.abs(y2 - y1));
-        const hitBox = document.createElementNS(SVG_NS, 'rect'); hitBox.setAttribute('x', minX); hitBox.setAttribute('y', minY); hitBox.setAttribute('width', bw); hitBox.setAttribute('height', bh); hitBox.setAttribute('fill', 'transparent'); hitBox.setAttribute('stroke', 'transparent'); hitBox.setAttribute('stroke-width', Math.max(18, strokeWidth + 14)); g.appendChild(hitBox);
+        if (includeHandles) {
+          const hitBox = document.createElementNS(SVG_NS, 'rect'); hitBox.setAttribute('x', minX); hitBox.setAttribute('y', minY); hitBox.setAttribute('width', bw); hitBox.setAttribute('height', bh); hitBox.setAttribute('fill', 'transparent'); hitBox.setAttribute('stroke', 'transparent'); hitBox.setAttribute('stroke-width', Math.max(18, strokeWidth + 14)); g.appendChild(hitBox);
+        }
         const headLen = Math.max(12, strokeWidth * 3.8), trimPx = headLen * 0.65;
         if (kind === 'line') {
           const line = document.createElementNS(SVG_NS, 'line'); line.setAttribute('x1', x1); line.setAttribute('y1', y1); line.setAttribute('x2', x2); line.setAttribute('y2', y2); applyStrokeStyle(line, color, strokeWidth, lineStyle); line.setAttribute('stroke-linecap', 'round'); g.appendChild(line);
@@ -955,18 +973,13 @@
         }
       }
 
-      // 直接在選取圖形上渲染互動控制把手（大小 / 旋轉 / 弧度 / 端點）
       if (isSelected && shape.id !== 'draft') {
         const bounds = getShapeLocalBoundsPx(shape);
         const topY = bounds.minY - 26;
         const rotLine = document.createElementNS(SVG_NS, 'line');
-        rotLine.setAttribute('x1', String(pivot.x.toFixed(1)));
-        rotLine.setAttribute('y1', String(bounds.minY.toFixed(1)));
-        rotLine.setAttribute('x2', String(pivot.x.toFixed(1)));
-        rotLine.setAttribute('y2', String(topY.toFixed(1)));
-        rotLine.setAttribute('stroke', '#1d4ed8');
-        rotLine.setAttribute('stroke-width', '1.5');
-        rotLine.setAttribute('stroke-dasharray', '3,2');
+        rotLine.setAttribute('x1', String(pivot.x.toFixed(1))); rotLine.setAttribute('y1', String(bounds.minY.toFixed(1)));
+        rotLine.setAttribute('x2', String(pivot.x.toFixed(1))); rotLine.setAttribute('y2', String(topY.toFixed(1)));
+        rotLine.setAttribute('stroke', '#1d4ed8'); rotLine.setAttribute('stroke-width', '1.5'); rotLine.setAttribute('stroke-dasharray', '3,2');
         g.appendChild(rotLine);
 
         const rotHandle = makeHandleCircle(pivot.x, topY, 6, '#16a34a', '#ffffff', 'shape-handle-rotate', '拖曳旋轉（按 Shift 吸附 15°）');
@@ -984,8 +997,7 @@
           const h2 = makeHandleCircle(x2, y2, 5.5, '#ffffff', '#1d4ed8', 'shape-handle-endpoint2', '拖曳終點');
           h1.addEventListener('pointerdown', (e) => beginShapeManipulation(e, shape, 'endpoint1'));
           h2.addEventListener('pointerdown', (e) => beginShapeManipulation(e, shape, 'endpoint2'));
-          g.appendChild(h1);
-          g.appendChild(h2);
+          g.appendChild(h1); g.appendChild(h2);
         }
 
         if (ARC_OR_CURVE_KINDS.has(kind)) {
@@ -1004,8 +1016,15 @@
     }
 
     function beginShapeManipulation(e, shape, mode) {
-      if (activeTool !== 'none') return;
       e.stopPropagation();
+      e.preventDefault();
+      if (activeTool !== 'none') setTool('none');
+
+      selectedShapeId = shape.id;
+      selectedTextId = null;
+      editingTextId = null;
+      selectedStickerId = null;
+
       shapeManipMode = mode;
       shapeManipTarget = shape;
       shapeManipSnapshotPushed = false;
@@ -1017,15 +1036,33 @@
       shapeManipPivot = getShapePivotPx(shape);
       shapeManipStartBounds = getShapeLocalBoundsPx(shape);
       shapeManipStartPoints = shape.points ? shape.points.map((p) => ({ ...p })) : null;
+      shape._baseNx1 = shape.nx1;
+      shape._baseNy1 = shape.ny1;
+      shape._baseNx2 = shape.nx2;
+      shape._baseNy2 = shape.ny2;
+
       const rect = vectorDrawLayerEl.getBoundingClientRect();
-      shapeManipStartAngle = Math.atan2(e.clientY - rect.top - shapeManipPivot.y, e.clientX - rect.left - shapeManipPivot.x);
-      vectorDrawLayerEl.setPointerCapture(e.pointerId);
+      shapeManipStartAngle = Math.atan2(
+        e.clientY - rect.top - shapeManipPivot.y,
+        e.clientX - rect.left - shapeManipPivot.x
+      );
+
+      const captureEl = e.currentTarget || vectorDrawLayerEl;
+      shapeManipCaptureEl = captureEl;
+      shapeManipPointerId = e.pointerId;
+      try { captureEl.setPointerCapture(e.pointerId); } catch (_) {}
+      renderVectorShapes();
     }
 
     function renderVectorShapes() {
       vectorDrawLayerEl.innerHTML = '';
-      for (const shape of vectorShapes) {
-        const node = buildVectorShapeNode(shape);
+      const ordered = [
+        ...vectorShapes.filter((s) => s.id !== selectedShapeId),
+        ...vectorShapes.filter((s) => s.id === selectedShapeId),
+      ];
+
+      for (const shape of ordered) {
+        const node = buildVectorShapeNode(shape, getZoomRatio(), true);
         node.addEventListener('pointerdown', (e) => {
           if (activeTool === 'eraser') {
             e.stopPropagation(); pushUndoState();
@@ -1044,7 +1081,7 @@
         });
         vectorDrawLayerEl.appendChild(node);
       }
-      if (draftVectorShape) vectorDrawLayerEl.appendChild(buildVectorShapeNode(draftVectorShape));
+      if (draftVectorShape) vectorDrawLayerEl.appendChild(buildVectorShapeNode(draftVectorShape, getZoomRatio(), false));
     }
     window.__APP_STATE__.renderVectorShapes = renderVectorShapes;
 
@@ -1069,19 +1106,19 @@
         defaultShapeRotation = shape.rotationDeg;
       } else if (shapeManipMode === 'scale') {
         const baseSpan = Math.max(40, Math.hypot(shapeManipStartBounds.maxX - shapeManipPivot.x, shapeManipStartBounds.maxY - shapeManipPivot.y));
-        const nextScale = Math.min(MAX_SHAPE_SCALE, Math.max(MIN_SHAPE_SCALE, shapeManipStartScale + (dx + dy) / (baseSpan * 1.4)));
+        const nextScale = Math.min(MAX_SHAPE_SCALE, Math.max(MIN_SHAPE_SCALE, shapeManipStartScale + (dx + dy) / (baseSpan * 1.2)));
         shape.shapeScale = Number(nextScale.toFixed(2));
         defaultShapeScale = shape.shapeScale;
       } else if (shapeManipMode === 'bulge') {
-        const nextBulge = Math.min(1.35, Math.max(0.1, shapeManipStartBulge - dy / 90));
+        const nextBulge = Math.min(1.35, Math.max(0.1, shapeManipStartBulge - dy / 70));
         shape.arcBulge = Number(nextBulge.toFixed(2));
         defaultArcBulge = shape.arcBulge;
       } else if (shapeManipMode === 'endpoint1') {
-        shape.nx1 = Math.max(0, Math.min(1, (shapeManipStartBounds.minX + dx) / w));
-        shape.ny1 = Math.max(0, Math.min(1, (shapeManipStartBounds.minY + dy) / h));
+        shape.nx1 = Math.max(0, Math.min(1, (shape._baseNx1 ?? 0) + dx / w));
+        shape.ny1 = Math.max(0, Math.min(1, (shape._baseNy1 ?? 0) + dy / h));
       } else if (shapeManipMode === 'endpoint2') {
-        shape.nx2 = Math.max(0, Math.min(1, (shapeManipStartBounds.maxX + dx) / w));
-        shape.ny2 = Math.max(0, Math.min(1, (shapeManipStartBounds.maxY + dy) / h));
+        shape.nx2 = Math.max(0, Math.min(1, (shape._baseNx2 ?? 0) + dx / w));
+        shape.ny2 = Math.max(0, Math.min(1, (shape._baseNy2 ?? 0) + dy / h));
       } else if (shapeManipMode === 'move') {
         if (Array.isArray(shape.points) && shapeManipStartPoints) {
           shape.points = shapeManipStartPoints.map((pt) => ({
@@ -1099,13 +1136,21 @@
       renderVectorShapes();
     });
 
-    window.addEventListener('pointerup', () => {
+    window.addEventListener('pointerup', (e) => {
       if (shapeManipTarget) {
         delete shapeManipTarget._baseNx1;
         delete shapeManipTarget._baseNy1;
         delete shapeManipTarget._baseNx2;
         delete shapeManipTarget._baseNy2;
       }
+      try {
+        const pid = e?.pointerId ?? shapeManipPointerId;
+        if (shapeManipCaptureEl && pid != null && shapeManipCaptureEl.hasPointerCapture?.(pid)) {
+          shapeManipCaptureEl.releasePointerCapture(pid);
+        }
+      } catch (_) {}
+      shapeManipCaptureEl = null;
+      shapeManipPointerId = null;
       shapeManipMode = null;
       shapeManipTarget = null;
       shapeManipSnapshotPushed = false;
@@ -1163,7 +1208,8 @@
       const c = document.createElementNS(SVG_NS, 'circle'); c.setAttribute('cx', '50'); c.setAttribute('cy', '50'); c.setAttribute('r', '44'); c.setAttribute('fill', def.fill || 'none');
       if (def.stroke) { c.setAttribute('stroke', def.stroke); c.setAttribute('stroke-width', '6.5'); } svg.appendChild(c);
       const t = document.createElementNS(SVG_NS, 'text'); t.setAttribute('x', '50'); t.setAttribute('y', '53'); t.setAttribute('text-anchor', 'middle'); t.setAttribute('dominant-baseline', 'central');
-      t.setAttribute('fill', def.textColor); t.setAttribute('font-size', '50'); t.setAttribute('font-weight', 'bold'); t.setAttribute('font-family', FONT_FAMILY); t.textContent = def.label; svg.appendChild(t);
+      t.setAttribute('fill', def.textColor); t.setAttribute('font-size', '50'); t.setAttribute('font-weight', 'bold'); t.setAttribute('font-family', FONT_FAMILY);
+      t.textContent = def.label; svg.appendChild(t);
       return svg;
     }
 
@@ -1190,6 +1236,19 @@
       const { w, h } = getLayerDimensions();
       if (boxEl && boxEl.offsetWidth > 10) item.nw = Math.max(0.05, Math.min(0.95, boxEl.offsetWidth / w));
       if (boxEl && boxEl.offsetHeight > 10) item.nh = Math.max(0.05, Math.min(0.95, boxEl.offsetHeight / h));
+    }
+
+    function syncAllTextBoxDomValues() {
+      const { w, h } = getLayerDimensions();
+      const boxes = overlayLayerEl.querySelectorAll('.floating-text-box');
+      boxes.forEach((box, idx) => {
+        const item = textItems[idx];
+        if (!item) return;
+        const ta = box.querySelector('textarea');
+        if (ta) item.text = ta.value;
+        if (box.offsetWidth > 10) item.nw = box.offsetWidth / w;
+        if (box.offsetHeight > 10) item.nh = box.offsetHeight / h;
+      });
     }
 
     function renderOverlays(force = false) {
@@ -1304,7 +1363,14 @@
     }
 
     overlayLayerEl.addEventListener('pointerdown', (e) => {
-      if (activeTool !== 'text' || (e.target !== overlayLayerEl && e.target !== textDraftMarqueeEl)) return;
+      if (activeTool !== 'text') {
+        if (activeTool === 'none' && (e.target === overlayLayerEl || e.target === textDraftMarqueeEl)) {
+          selectedShapeId = null; selectedTextId = null; editingTextId = null; selectedStickerId = null;
+          renderVectorShapes(); renderOverlays(true);
+        }
+        return;
+      }
+      if (e.target !== overlayLayerEl && e.target !== textDraftMarqueeEl) return;
       editingTextId = null; const r = overlayLayerEl.getBoundingClientRect();
       textCreateStartX = Math.max(0, e.clientX - r.left); textCreateStartY = Math.max(0, e.clientY - r.top);
       textCreateCurX = textCreateStartX; textCreateCurY = textCreateStartY; isCreatingTextBox = true;
@@ -1353,13 +1419,7 @@
     function getStackCoords(e, el) { const r = el.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top }; }
 
     vectorDrawLayerEl.addEventListener('pointerdown', (e) => {
-      if (activeTool !== 'shape') {
-        if (activeTool === 'none' && e.target === vectorDrawLayerEl) {
-          selectedShapeId = null; selectedTextId = null; editingTextId = null; selectedStickerId = null;
-          renderVectorShapes(); renderOverlays(true);
-        }
-        return;
-      }
+      if (activeTool !== 'shape') return;
       const { x, y } = getStackCoords(e, vectorDrawLayerEl); const rel = pxToRel(x, y);
       const lineWidth = Number(lineWidthSelect?.value || 5), lineStyle = lineStyleSelect?.value || 'solid', color = colorInput?.value || '#ff0000';
       if (activeShapeKind === 'poly_free') {
@@ -1413,10 +1473,98 @@
     eraserSizeInput?.addEventListener('input', () => { if (eraserSizeLabel) eraserSizeLabel.textContent = eraserSizeInput.value; });
     toggleSidebarBtn?.addEventListener('click', () => sidebarEl?.classList.toggle('collapsed'));
 
+    function svgElementToImage(svgEl, width, height) {
+      return new Promise((resolve, reject) => {
+        const serializer = new XMLSerializer();
+        const xml = serializer.serializeToString(svgEl);
+        const blob = new Blob([xml], { type: 'image/svg+xml;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const img = new Image();
+        img.onload = () => { URL.revokeObjectURL(url); resolve(img); };
+        img.onerror = (err) => { URL.revokeObjectURL(url); reject(err); };
+        img.src = url;
+      });
+    }
+
+    async function exportAnnotatedPng() {
+      syncAllTextBoxDomValues();
+      const { w, h } = getLayerDimensions();
+      const zoomRatio = getZoomRatio();
+      const padPx = getPad015CmPx(zoomRatio);
+
+      const exp = document.createElement('canvas');
+      exp.width = w;
+      exp.height = h;
+      const ctx = exp.getContext('2d');
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(0, 0, w, h);
+      ctx.drawImage(canvas, 0, 0, w, h);
+      ctx.drawImage(drawCanvas, 0, 0, w, h);
+
+      if (vectorShapes.length > 0) {
+        const tempSvg = document.createElementNS(SVG_NS, 'svg');
+        tempSvg.setAttribute('xmlns', SVG_NS);
+        tempSvg.setAttribute('width', String(w));
+        tempSvg.setAttribute('height', String(h));
+        tempSvg.setAttribute('viewBox', `0 0 ${w} ${h}`);
+        for (const shape of vectorShapes) {
+          tempSvg.appendChild(buildVectorShapeNode(shape, zoomRatio, false));
+        }
+        const vecImg = await svgElementToImage(tempSvg, w, h);
+        ctx.drawImage(vecImg, 0, 0, w, h);
+      }
+
+      for (const sItem of stickerItems) {
+        const def = STICKER_DEFS[sItem.key];
+        if (!def) continue;
+        const pos = relToPx(sItem.nx, sItem.ny);
+        const svgEl = createStickerSvgElement(def, sItem.stickerScale || 1, zoomRatio);
+        svgEl.setAttribute('xmlns', SVG_NS);
+        const sw = Number(svgEl.getAttribute('width')) || 68;
+        const sh = Number(svgEl.getAttribute('height')) || 68;
+        const stImg = await svgElementToImage(svgEl, sw, sh);
+        ctx.drawImage(stImg, pos.x, pos.y, sw, sh);
+      }
+
+      for (const item of textItems) {
+        const pos = relToPx(item.nx, item.ny);
+        const boxW = Math.max(100, Math.round((item.nw || 0.18) * w));
+        const boxH = Math.max(46, Math.round((item.nh || 0.08) * h));
+        const fontPx = Math.max(8, Math.round((item.fontSize || 20) * zoomRatio));
+
+        ctx.save();
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.94)';
+        ctx.strokeStyle = '#1d4ed8';
+        ctx.lineWidth = Math.max(1, 1.5 * zoomRatio);
+        ctx.beginPath();
+        ctx.roundRect(pos.x, pos.y, boxW, boxH, 4);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.fillStyle = item.color || '#ff0000';
+        ctx.font = `bold ${fontPx}px ${FONT_FAMILY}`;
+        ctx.textBaseline = 'top';
+        const lineHeight = fontPx * 1.3;
+        const innerX = pos.x + padPx;
+        let innerY = pos.y + padPx;
+        const lines = String(item.text || '').split('\n');
+        for (const line of lines) {
+          ctx.fillText(line, innerX, innerY);
+          innerY += lineHeight;
+        }
+        ctx.restore();
+      }
+
+      const link = document.createElement('a');
+      link.download = 'chart_annotated.png';
+      link.href = exp.toDataURL('image/png');
+      link.click();
+    }
+
     downloadPngBtn?.addEventListener('click', () => {
-      const exp = document.createElement('canvas'); exp.width = canvas.width; exp.height = canvas.height;
-      const ctx = exp.getContext('2d'); ctx.drawImage(canvas, 0, 0); ctx.drawImage(drawCanvas, 0, 0);
-      const link = document.createElement('a'); link.download = 'chart_annotated.png'; link.href = exp.toDataURL('image/png'); link.click();
+      exportAnnotatedPng().catch((err) => {
+        console.error('PNG 匯出失敗：', err);
+      });
     });
 
     initWordShapesPalette(); initStickerGroups(); initColorPalette(); setTool('none');

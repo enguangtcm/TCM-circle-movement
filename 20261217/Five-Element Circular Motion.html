@@ -151,9 +151,7 @@
       z-index: 120;
       user-select: none;
     }
-    .word-shapes-popover.open {
-      display: block;
-    }
+    .word-shapes-popover.open { display: block; }
     .word-cat-title {
       background: linear-gradient(to bottom, #d6e2f2, #c2d3ea);
       color: #1e3a8a;
@@ -164,9 +162,7 @@
       border: 1px solid #a6bddb;
       border-radius: 2px;
     }
-    .word-cat-title:first-child {
-      margin-top: 0;
-    }
+    .word-cat-title:first-child { margin-top: 0; }
     .word-shape-grid {
       display: grid;
       grid-template-columns: repeat(12, 1fr);
@@ -188,20 +184,10 @@
       border-radius: 2px;
       cursor: pointer;
     }
-    .word-shape-btn:hover {
-      background: #ffedd5;
-      border-color: #f97316;
-    }
-    .word-shape-btn.selected-tool {
-      background: #dbeafe;
-      border-color: #1d4ed8;
-    }
+    .word-shape-btn:hover { background: #ffedd5; border-color: #f97316; }
+    .word-shape-btn.selected-tool { background: #dbeafe; border-color: #1d4ed8; }
 
-    .palette-wrapper {
-      position: relative;
-      display: inline-flex;
-      align-items: center;
-    }
+    .palette-wrapper { position: relative; display: inline-flex; align-items: center; }
     .palette-trigger {
       display: inline-flex;
       align-items: center;
@@ -235,161 +221,44 @@
       z-index: 120;
       user-select: none;
     }
-    .palette-popover.open {
-      display: block;
-    }
-    .palette-auto-row {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      padding: 5px 6px;
-      cursor: pointer;
-      border-radius: 3px;
-      font-size: 13px;
-    }
+    .palette-popover.open { display: block; }
+    .palette-auto-row { display: flex; align-items: center; gap: 8px; padding: 5px 6px; cursor: pointer; border-radius: 3px; font-size: 13px; }
     .palette-auto-row:hover { background: #e2e8f0; }
-    .palette-auto-box {
-      width: 18px;
-      height: 18px;
-      background: #ff0000;
-      border: 1px solid #64748b;
-    }
-    .palette-section-title {
-      background: #dde7f5;
-      color: #1e3a8a;
-      font-size: 12px;
-      font-weight: bold;
-      padding: 3px 6px;
-      margin: 4px 0;
-    }
-    .palette-grid-10 {
-      display: grid;
-      grid-template-columns: repeat(10, 1fr);
-      gap: 3px;
-      padding: 2px 4px;
-    }
-    .palette-shades-grid {
-      display: grid;
-      grid-template-columns: repeat(10, 1fr);
-      gap: 0 3px;
-      padding: 3px 4px 4px;
-    }
-    .palette-shade-col {
-      display: flex;
-      flex-direction: column;
-      border: 1px solid #cbd5e1;
-    }
-    .palette-cell {
-      width: 100%;
-      height: 16px;
-      border: 1px solid #cbd5e1;
-      cursor: pointer;
-      padding: 0;
-      border-radius: 0;
-    }
-    .palette-shade-col .palette-cell {
-      border: none;
-      height: 14px;
-    }
-    .palette-cell:hover, .palette-cell.active-color {
-      outline: 2px solid #ea580c;
-      outline-offset: -1px;
-      z-index: 2;
-    }
-    .palette-more-row {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      padding: 5px 6px;
-      margin-top: 4px;
-      border-top: 1px solid #e2e8f0;
-      cursor: pointer;
-      font-size: 13px;
-    }
+    .palette-auto-box { width: 18px; height: 18px; background: #ff0000; border: 1px solid #64748b; }
+    .palette-section-title { background: #dde7f5; color: #1e3a8a; font-size: 12px; font-weight: bold; padding: 3px 6px; margin: 4px 0; }
+    .palette-grid-10 { display: grid; grid-template-columns: repeat(10, 1fr); gap: 3px; padding: 2px 4px; }
+    .palette-shades-grid { display: grid; grid-template-columns: repeat(10, 1fr); gap: 0 3px; padding: 3px 4px 4px; }
+    .palette-shade-col { display: flex; flex-direction: column; border: 1px solid #cbd5e1; }
+    .palette-cell { width: 100%; height: 16px; border: 1px solid #cbd5e1; cursor: pointer; padding: 0; border-radius: 0; }
+    .palette-shade-col .palette-cell { border: none; height: 14px; }
+    .palette-cell:hover, .palette-cell.active-color { outline: 2px solid #ea580c; outline-offset: -1px; z-index: 2; }
+    .palette-more-row { display: flex; align-items: center; gap: 8px; padding: 5px 6px; margin-top: 4px; border-top: 1px solid #e2e8f0; cursor: pointer; font-size: 13px; }
     .palette-more-row:hover { background: #e2e8f0; }
 
-    .sticker-strip {
-      display: inline-flex;
-      align-items: center;
-      gap: 4px;
-      flex-wrap: wrap;
-    }
-    .sticker-group-card {
-      display: inline-flex;
-      align-items: center;
-      background: #ffffff;
-      border: 1px solid #cbd5e1;
-      border-radius: 5px;
-      padding: 1px 3px;
-      gap: 2px;
-    }
-    .sticker-group-toggle {
-      border: none;
-      background: #eff6ff;
-      color: #1e3a8a;
-      font-weight: bold;
-      font-size: 11.5px;
-      padding: 2px 5px;
-      border-radius: 4px;
-      cursor: pointer;
-    }
+    .sticker-strip { display: inline-flex; align-items: center; gap: 4px; flex-wrap: wrap; }
+    .sticker-group-card { display: inline-flex; align-items: center; background: #ffffff; border: 1px solid #cbd5e1; border-radius: 5px; padding: 1px 3px; gap: 2px; }
+    .sticker-group-toggle { border: none; background: #eff6ff; color: #1e3a8a; font-weight: bold; font-size: 11.5px; padding: 2px 5px; border-radius: 4px; cursor: pointer; }
     .sticker-group-toggle:hover { background: #dbeafe; }
-    .sticker-group-items {
-      display: inline-flex;
-      align-items: center;
-      gap: 2px;
-      flex-wrap: wrap;
-      padding-left: 2px;
-    }
+    .sticker-group-items { display: inline-flex; align-items: center; gap: 2px; flex-wrap: wrap; padding-left: 2px; }
     .sticker-group-card.collapsed .sticker-group-items { display: none; }
-    .sticker-btn {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      padding: 1px 3px;
-      background: #ffffff;
-      border: 1px solid #cbd5e1;
-      border-radius: 4px;
-      cursor: pointer;
-    }
+    .sticker-btn { display: inline-flex; align-items: center; justify-content: center; padding: 1px 3px; background: #ffffff; border: 1px solid #cbd5e1; border-radius: 4px; cursor: pointer; }
     .sticker-btn:hover { background: #eff6ff; border-color: #3b82f6; }
 
-    #viewer-container {
-      flex: 1;
-      overflow: auto;
-      padding: 0;
-      text-align: left;
-    }
+    #viewer-container { flex: 1; overflow: auto; padding: 0; text-align: left; }
     #viewer-container.hand-mode { cursor: grab; }
     #viewer-container.hand-mode.hand-grabbing { cursor: grabbing; user-select: none; }
-    #canvas-stack {
-      position: relative;
-      display: inline-block;
-      margin: 0;
-      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.12);
-      background: #fff;
-    }
+    #canvas-stack { position: relative; display: inline-block; margin: 0; box-shadow: 0 4px 16px rgba(0, 0, 0, 0.12); background: #fff; }
     #pdf-canvas { display: block; }
-    #draw-canvas {
-      position: absolute;
-      top: 0;
-      left: 0;
-      touch-action: none;
-      z-index: 3;
-    }
-    #vector-draw-layer {
-      position: absolute;
-      top: 0;
-      left: 0;
-      width: 100%;
-      height: 100%;
-      pointer-events: auto;
-      overflow: visible;
-      z-index: 4;
-    }
+    #draw-canvas { position: absolute; top: 0; left: 0; touch-action: none; z-index: 3; }
+    #vector-draw-layer { position: absolute; top: 0; left: 0; width: 100%; height: 100%; pointer-events: auto; overflow: visible; z-index: 4; }
     #vector-draw-layer.drawing-active { touch-action: none; }
-    .vector-shape-group { cursor: pointer; pointer-events: auto; }
-    .vector-shape-group.selected { filter: drop-shadow(0 0 5px rgba(29, 78, 216, 0.95)); }
+    .vector-shape-group { cursor: move; pointer-events: auto; }
+    .vector-shape-group.selected { filter: drop-shadow(0 0 4px rgba(29, 78, 216, 0.75)); }
+    .shape-handle { cursor: grab; }
+    .shape-handle:active { cursor: grabbing; }
+    .shape-handle-scale { cursor: nwse-resize; }
+    .shape-handle-rotate { cursor: crosshair; }
+    .shape-handle-bulge { cursor: ns-resize; }
     #eraser-cursor {
       display: none;
       position: absolute;
@@ -401,68 +270,17 @@
       box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.85);
       z-index: 9;
     }
-    #overlay-layer {
-      position: absolute;
-      top: 0;
-      left: 0;
-      width: 100%;
-      height: 100%;
-      pointer-events: none;
-      overflow: hidden;
-      z-index: 5;
-    }
+    #overlay-layer { position: absolute; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; overflow: hidden; z-index: 5; }
     #overlay-layer.text-placing { pointer-events: auto; cursor: crosshair; }
-    #text-draft-marquee {
-      display: none;
-      position: absolute;
-      border: 1.5px dashed #1d4ed8;
-      background: rgba(29, 78, 216, 0.12);
-      pointer-events: none;
-      z-index: 8;
-    }
-    .vector-sticker-item {
-      position: absolute;
-      cursor: move;
-      user-select: none;
-      touch-action: none;
-      pointer-events: auto;
-      z-index: 6;
-    }
+    #text-draft-marquee { display: none; position: absolute; border: 1.5px dashed #1d4ed8; background: rgba(29, 78, 216, 0.12); pointer-events: none; z-index: 8; }
+    .vector-sticker-item { position: absolute; cursor: move; user-select: none; touch-action: none; pointer-events: auto; z-index: 6; }
     .vector-sticker-item svg { display: block; overflow: visible; }
     .vector-sticker-item.selected { outline: 1.5px dashed #1d4ed8; border-radius: 4px; }
-    .sticker-resize-handle {
-      display: none;
-      position: absolute;
-      right: -6px;
-      bottom: -6px;
-      width: 12px;
-      height: 12px;
-      background: #1d4ed8;
-      border: 1.5px solid #ffffff;
-      border-radius: 2px;
-      cursor: nwse-resize;
-      z-index: 12;
-    }
+    .sticker-resize-handle { display: none; position: absolute; right: -6px; bottom: -6px; width: 12px; height: 12px; background: #1d4ed8; border: 1.5px solid #ffffff; border-radius: 2px; cursor: nwse-resize; z-index: 12; }
     .vector-sticker-item.selected .sticker-resize-handle { display: block; }
-    .sticker-del-badge {
-      display: none;
-      position: absolute;
-      top: 100%;
-      left: 50%;
-      transform: translateX(-50%);
-      margin-top: 4px;
-      background: #dc2626;
-      color: #fff;
-      font-size: 11px;
-      padding: 1px 6px;
-      border-radius: 4px;
-      cursor: pointer;
-      white-space: nowrap;
-      z-index: 12;
-    }
+    .sticker-del-badge { display: none; position: absolute; top: 100%; left: 50%; transform: translateX(-50%); margin-top: 4px; background: #dc2626; color: #fff; font-size: 11px; padding: 1px 6px; border-radius: 4px; cursor: pointer; white-space: nowrap; z-index: 12; }
     .vector-sticker-item.selected .sticker-del-badge { display: inline-block; }
 
-    /* 外框容器 + 內部獨立 textarea（支援框內直接游標打字） */
     .floating-text-box {
       position: absolute;
       padding: 0.15cm;
@@ -477,63 +295,22 @@
       display: flex;
       flex-direction: column;
     }
-    .floating-text-box.selected {
-      border: 1.5px solid #1d4ed8;
-      box-shadow: 0 2px 8px rgba(29, 78, 216, 0.25);
-    }
-    .floating-text-box.editing {
-      border: 2px solid #1d4ed8;
-      background: #ffffff;
-      z-index: 11;
-      cursor: default;
-    }
+    .floating-text-box.selected { border: 1.5px solid #1d4ed8; box-shadow: 0 2px 8px rgba(29, 78, 216, 0.25); }
+    .floating-text-box.editing { border: 2px solid #1d4ed8; background: #ffffff; z-index: 11; cursor: default; }
     .floating-text-editor {
-      width: 100%;
-      height: 100%;
-      min-width: 100%;
-      min-height: 100%;
-      flex: 1;
-      border: none;
-      outline: none;
-      background: transparent;
-      resize: none;
-      padding: 0;
-      margin: 0;
-      line-height: 1.3;
-      font-family: "Microsoft JhengHei", "Noto Sans TC", sans-serif;
-      font-weight: bold;
-      overflow: auto;
-      cursor: text;
+      width: 100%; height: 100%; min-width: 100%; min-height: 100%; flex: 1;
+      border: none; outline: none; background: transparent; resize: none;
+      padding: 0; margin: 0; line-height: 1.3;
+      font-family: "Microsoft JhengHei", "Noto Sans TC", sans-serif; font-weight: bold;
+      overflow: auto; cursor: text;
     }
-    .text-resize-handle {
-      display: none;
-      position: absolute;
-      right: -6px;
-      bottom: -6px;
-      width: 12px;
-      height: 12px;
-      background: #1d4ed8;
-      border: 1.5px solid #ffffff;
-      border-radius: 2px;
-      cursor: nwse-resize;
-      z-index: 13;
-    }
+    .text-resize-handle { display: none; position: absolute; right: -6px; bottom: -6px; width: 12px; height: 12px; background: #1d4ed8; border: 1.5px solid #ffffff; border-radius: 2px; cursor: nwse-resize; z-index: 13; }
     .floating-text-box.selected .text-resize-handle { display: block; }
     .floating-text-actions {
-      display: none;
-      position: absolute;
-      top: calc(100% + 4px);
-      left: 0;
-      gap: 4px;
-      background: #ffffff;
-      border: 1px solid #cbd5e1;
-      border-radius: 4px;
-      padding: 2px 5px;
-      font-size: 12px;
-      font-weight: normal;
-      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.12);
-      white-space: nowrap;
-      z-index: 14;
+      display: none; position: absolute; top: calc(100% + 4px); left: 0; gap: 4px;
+      background: #ffffff; border: 1px solid #cbd5e1; border-radius: 4px; padding: 2px 5px;
+      font-size: 12px; font-weight: normal; box-shadow: 0 2px 6px rgba(0, 0, 0, 0.12);
+      white-space: nowrap; z-index: 14;
     }
     .floating-text-box.selected .floating-text-actions { display: inline-flex; }
     .floating-text-actions span { cursor: pointer; padding: 1px 5px; color: #1e293b; }
@@ -582,25 +359,6 @@
         <input type="range" id="eraser-size" min="8" max="60" value="20" title="橡皮擦大小" />
         <span id="eraser-size-label">20</span>
       </span>
-
-      <span class="toolbar-divider"></span>
-
-      <label class="inline-group" title="圖形大小 (0.3～3.0)">大小
-        <input type="range" id="shape-scale-range" min="0.3" max="3.0" step="0.05" value="1.0" />
-        <span id="shape-scale-val" style="min-width:28px;">1.00</span>
-      </label>
-
-      <label class="inline-group" title="旋轉方向 (0～360度)">旋轉
-        <input type="range" id="shape-angle-range" min="0" max="360" step="1" value="0" />
-        <span id="shape-angle-val" style="min-width:28px;">0°</span>
-      </label>
-
-      <label class="inline-group" id="shape-bulge-wrap" title="弧度調整">弧度
-        <input type="range" id="shape-bulge-range" min="0.1" max="1.35" step="0.02" value="0.55" />
-        <span id="shape-bulge-val" style="min-width:28px;">0.55</span>
-      </label>
-
-      <button type="button" id="shape-delete-btn" disabled title="刪除選取圖形">刪圖形</button>
 
       <span class="toolbar-divider"></span>
 
@@ -774,6 +532,8 @@
       { name: '情志', defaultCollapsed: true, keys: ['qingzhi_nu', 'qingzhi_xi', 'qingzhi_si', 'qingzhi_bei', 'qingzhi_kong', 'qingzhi_jing'] }
     ];
 
+    const ARC_OR_CURVE_KINDS = new Set(['arc_curve', 'arc_arrow', 'arc_dbl', 'curve']);
+
     window.__APP_STATE__ = window.__APP_STATE__ || { scale: BASE_SCALE };
 
     let activeTool = 'none';
@@ -788,7 +548,15 @@
 
     let vectorShapes = [];
     let selectedShapeId = null;
-    let inspectorSnapshotPushed = false;
+    let shapeManipMode = null; // 'move' | 'scale' | 'rotate' | 'bulge' | 'endpoint1' | 'endpoint2'
+    let shapeManipTarget = null;
+    let shapeManipSnapshotPushed = false;
+    let shapeManipStartX = 0, shapeManipStartY = 0;
+    let shapeManipStartScale = 1.0, shapeManipStartRot = 0, shapeManipStartBulge = DEFAULT_ARC_BULGE;
+    let shapeManipPivot = { x: 0, y: 0 };
+    let shapeManipStartAngle = 0;
+    let shapeManipStartPoints = null;
+    let shapeManipStartBounds = null;
     let defaultShapeScale = 1.0;
     let defaultShapeRotation = 0;
     let defaultArcBulge = DEFAULT_ARC_BULGE;
@@ -820,13 +588,6 @@
     const wordShapesTrigger = document.getElementById('word-shapes-trigger');
     const wordShapesPopover = document.getElementById('word-shapes-popover');
     const wordActiveIcon = document.getElementById('word-active-icon');
-    const shapeScaleRange = document.getElementById('shape-scale-range');
-    const shapeScaleVal = document.getElementById('shape-scale-val');
-    const shapeAngleRange = document.getElementById('shape-angle-range');
-    const shapeAngleVal = document.getElementById('shape-angle-val');
-    const shapeBulgeRange = document.getElementById('shape-bulge-range');
-    const shapeBulgeVal = document.getElementById('shape-bulge-val');
-    const shapeDeleteBtn = document.getElementById('shape-delete-btn');
     const eraserCursorEl = document.getElementById('eraser-cursor');
     const overlayLayerEl = document.getElementById('overlay-layer');
     const textDraftMarqueeEl = document.getElementById('text-draft-marquee');
@@ -936,7 +697,7 @@
     function computeCircularArcGeometry(x1, y1, x2, y2, bulge = DEFAULT_ARC_BULGE, trimStartPx = 0, trimEndPx = 0) {
       const dx = x2 - x1, dy = y2 - y1;
       const chord = Math.hypot(dx, dy);
-      if (chord < 1) return { valid: false, d: `M ${x1} ${y1} L ${x2} ${y2}`, startAngle: 0, endAngle: 0 };
+      if (chord < 1) return { valid: false, d: `M ${x1} ${y1} L ${x2} ${y2}`, startAngle: 0, endAngle: 0, midX: x1, midY: y1 };
       const clamped = Math.max(0.1, Math.min(1.35, Number(bulge) || DEFAULT_ARC_BULGE));
       const sagitta = Math.max(5, chord * 0.28 * clamped);
       const halfChord = chord / 2;
@@ -951,6 +712,9 @@
       while (sweep <= 0) sweep += Math.PI * 2;
       while (sweep > Math.PI * 2) sweep -= Math.PI * 2;
       if (sweep > Math.PI * 1.45) sweep = Math.PI * 1.45;
+      const midAng = startAng + sweep / 2;
+      const midX = cx + radius * Math.cos(midAng);
+      const midY = cy + radius * Math.sin(midAng);
       const dStart = Math.min(sweep * 0.35, trimStartPx / Math.max(1, radius));
       const dEnd = Math.min(sweep * 0.35, trimEndPx / Math.max(1, radius));
       const sAngTrim = startAng + dStart;
@@ -960,7 +724,7 @@
       const trimSweep = Math.max(0.01, eAngTrim - sAngTrim);
       const largeArcFlag = trimSweep > Math.PI ? 1 : 0;
       const d = `M ${sx.toFixed(1)} ${sy.toFixed(1)} A ${radius.toFixed(1)} ${radius.toFixed(1)} 0 ${largeArcFlag} 1 ${ex.toFixed(1)} ${ey.toFixed(1)}`;
-      return { valid: true, d, startAngle: startAng - Math.PI / 2, endAngle: endAng + Math.PI / 2 };
+      return { valid: true, d, startAngle: startAng - Math.PI / 2, endAngle: endAng + Math.PI / 2, midX, midY };
     }
 
     function build10LobeCloudPath(minX, minY, bw, bh) {
@@ -988,18 +752,26 @@
       return { x: (((shape.nx1 ?? 0) + (shape.nx2 ?? 0)) * w) / 2, y: (((shape.ny1 ?? 0) + (shape.ny2 ?? 0)) * h) / 2 };
     }
 
-    function syncShapeInspector() {
-      const selected = vectorShapes.find((s) => s.id === selectedShapeId);
-      const scaleVal = selected ? Number(selected.shapeScale ?? 1.0) : defaultShapeScale;
-      const angleVal = selected ? Math.round(((Number(selected.rotationDeg ?? 0) % 360) + 360) % 360) : defaultShapeRotation;
-      const bulgeVal = selected ? Number(selected.arcBulge ?? DEFAULT_ARC_BULGE) : defaultArcBulge;
-      if (shapeScaleRange) shapeScaleRange.value = String(scaleVal);
-      if (shapeScaleVal) shapeScaleVal.textContent = scaleVal.toFixed(2);
-      if (shapeAngleRange) shapeAngleRange.value = String(angleVal);
-      if (shapeAngleVal) shapeAngleVal.textContent = `${angleVal}°`;
-      if (shapeBulgeRange) shapeBulgeRange.value = String(bulgeVal);
-      if (shapeBulgeVal) shapeBulgeVal.textContent = bulgeVal.toFixed(2);
-      if (shapeDeleteBtn) shapeDeleteBtn.disabled = !selected;
+    function getShapeLocalBoundsPx(shape) {
+      const { w, h } = getLayerDimensions();
+      if (Array.isArray(shape.points) && shape.points.length > 0) {
+        let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
+        for (const pt of shape.points) {
+          const px = pt.nx * w, py = pt.ny * h;
+          if (px < minX) minX = px; if (py < minY) minY = py;
+          if (px > maxX) maxX = px; if (py > maxY) maxY = py;
+        }
+        return { minX, minY, maxX, maxY };
+      }
+      const x1 = (shape.nx1 ?? 0) * w, y1 = (shape.ny1 ?? 0) * h;
+      let x2 = (shape.nx2 ?? 0) * w, y2 = (shape.ny2 ?? 0) * h;
+      const kind = shape.shapeKind || 'arc_arrow';
+      if (kind === 'square' || kind === 'circle_exact') {
+        const side = Math.max(Math.abs(x2 - x1), Math.abs(y2 - y1));
+        x2 = x1 + (x2 >= x1 ? side : -side);
+        y2 = y1 + (y2 >= y1 ? side : -side);
+      }
+      return { minX: Math.min(x1, x2), minY: Math.min(y1, y2), maxX: Math.max(x1, x2), maxY: Math.max(y1, y2) };
     }
 
     function cloneVectorShape(shape) {
@@ -1084,79 +856,170 @@
       g.appendChild(el);
     }
 
+    function makeHandleCircle(cx, cy, r, fill, stroke, className, title) {
+      const c = document.createElementNS(SVG_NS, 'circle');
+      c.setAttribute('cx', cx.toFixed(1));
+      c.setAttribute('cy', cy.toFixed(1));
+      c.setAttribute('r', String(r));
+      c.setAttribute('fill', fill);
+      c.setAttribute('stroke', stroke);
+      c.setAttribute('stroke-width', '2');
+      c.setAttribute('class', `shape-handle ${className}`);
+      if (title) {
+        const t = document.createElementNS(SVG_NS, 'title');
+        t.textContent = title;
+        c.appendChild(t);
+      }
+      return c;
+    }
+
     function buildVectorShapeNode(shape, zoomRatio = getZoomRatio()) {
       const { w, h } = getLayerDimensions();
       const g = document.createElementNS(SVG_NS, 'g');
       g.classList.add('vector-shape-group');
-      if (shape.id === selectedShapeId) g.classList.add('selected');
-      const shapeScale = Number(shape.shapeScale ?? 1.0), rotationDeg = Number(shape.rotationDeg ?? 0);
+      const isSelected = shape.id === selectedShapeId;
+      if (isSelected) g.classList.add('selected');
+
+      const shapeScale = Number(shape.shapeScale ?? 1.0);
+      const rotationDeg = Number(shape.rotationDeg ?? 0);
       const pivot = getShapePivotPx(shape);
-      if (Math.abs(shapeScale - 1.0) > 1e-4 || Math.abs(rotationDeg) > 1e-4) {
+      const hasTransform = Math.abs(shapeScale - 1.0) > 1e-4 || Math.abs(rotationDeg) > 1e-4;
+      if (hasTransform) {
         g.setAttribute('transform', `translate(${pivot.x.toFixed(1)}, ${pivot.y.toFixed(1)}) rotate(${rotationDeg}) scale(${shapeScale.toFixed(3)}) translate(${(-pivot.x).toFixed(1)}, ${(-pivot.y).toFixed(1)})`);
       }
-      const strokeWidth = Math.max(1, shape.lineWidth * zoomRatio), color = shape.color, lineStyle = shape.lineStyle || 'solid', kind = shape.shapeKind || 'arc_arrow';
+
+      const strokeWidth = Math.max(1, shape.lineWidth * zoomRatio);
+      const color = shape.color;
+      const lineStyle = shape.lineStyle || 'solid';
+      const kind = shape.shapeKind || 'arc_arrow';
+
       if ((kind === 'pen' || kind === 'poly_free') && Array.isArray(shape.points) && shape.points.length > 0) {
         const pts = shape.points.map((pt) => [pt.nx * w, pt.ny * h]);
         const d = pts.map(([px, py], i) => `${i === 0 ? 'M' : 'L'} ${px.toFixed(1)} ${py.toFixed(1)}`).join(' ') + (kind === 'poly_free' && pts.length >= 3 ? ' Z' : '');
         const hit = document.createElementNS(SVG_NS, 'path'); hit.setAttribute('d', d); hit.setAttribute('fill', 'none'); hit.setAttribute('stroke', 'transparent'); hit.setAttribute('stroke-width', Math.max(18, strokeWidth + 14)); g.appendChild(hit);
         const path = document.createElementNS(SVG_NS, 'path'); path.setAttribute('d', d); path.setAttribute('fill', 'none'); applyStrokeStyle(path, color, strokeWidth, lineStyle); path.setAttribute('stroke-linecap', 'round'); path.setAttribute('stroke-linejoin', 'round'); g.appendChild(path);
-        return g;
+      } else {
+        const x1 = (shape.nx1 ?? 0) * w, y1 = (shape.ny1 ?? 0) * h;
+        let x2 = (shape.nx2 ?? 0) * w, y2 = (shape.ny2 ?? 0) * h;
+        if (kind === 'square' || kind === 'circle_exact') { const side = Math.max(Math.abs(x2 - x1), Math.abs(y2 - y1)); x2 = x1 + (x2 >= x1 ? side : -side); y2 = y1 + (y2 >= y1 ? side : -side); }
+        const minX = Math.min(x1, x2), minY = Math.min(y1, y2), bw = Math.max(1, Math.abs(x2 - x1)), bh = Math.max(1, Math.abs(y2 - y1));
+        const hitBox = document.createElementNS(SVG_NS, 'rect'); hitBox.setAttribute('x', minX); hitBox.setAttribute('y', minY); hitBox.setAttribute('width', bw); hitBox.setAttribute('height', bh); hitBox.setAttribute('fill', 'transparent'); hitBox.setAttribute('stroke', 'transparent'); hitBox.setAttribute('stroke-width', Math.max(18, strokeWidth + 14)); g.appendChild(hitBox);
+        const headLen = Math.max(12, strokeWidth * 3.8), trimPx = headLen * 0.65;
+        if (kind === 'line') {
+          const line = document.createElementNS(SVG_NS, 'line'); line.setAttribute('x1', x1); line.setAttribute('y1', y1); line.setAttribute('x2', x2); line.setAttribute('y2', y2); applyStrokeStyle(line, color, strokeWidth, lineStyle); line.setAttribute('stroke-linecap', 'round'); g.appendChild(line);
+        } else if (kind === 'arrow') {
+          const ang = Math.atan2(y2 - y1, x2 - x1), len = Math.hypot(x2 - x1, y2 - y1), shrink = len > trimPx ? trimPx : 0;
+          const line = document.createElementNS(SVG_NS, 'line'); line.setAttribute('x1', x1); line.setAttribute('y1', y1); line.setAttribute('x2', x2 - Math.cos(ang) * shrink); line.setAttribute('y2', y2 - Math.sin(ang) * shrink); applyStrokeStyle(line, color, strokeWidth, lineStyle); line.setAttribute('stroke-linecap', 'butt'); g.appendChild(line); g.appendChild(buildArrowHeadPolygon(x2, y2, ang, headLen, color));
+        } else if (kind === 'dbl_arrow') {
+          const ang = Math.atan2(y2 - y1, x2 - x1), len = Math.hypot(x2 - x1, y2 - y1), shrink = len > trimPx * 2.2 ? trimPx : 0;
+          const line = document.createElementNS(SVG_NS, 'line'); line.setAttribute('x1', x1 + Math.cos(ang) * shrink); line.setAttribute('y1', y1 + Math.sin(ang) * shrink); line.setAttribute('x2', x2 - Math.cos(ang) * shrink); line.setAttribute('y2', y2 - Math.sin(ang) * shrink); applyStrokeStyle(line, color, strokeWidth, lineStyle); line.setAttribute('stroke-linecap', 'butt'); g.appendChild(line); g.appendChild(buildArrowHeadPolygon(x2, y2, ang, headLen, color)); g.appendChild(buildArrowHeadPolygon(x1, y1, ang + Math.PI, headLen, color));
+        } else if (kind === 'elbow' || kind === 'elbow_arrow' || kind === 'elbow_dbl') {
+          const midX = (x1 + x2) / 2, dirR = x2 >= midX ? 1 : -1, dirL = x1 <= midX ? -1 : 1;
+          const sOff = kind === 'elbow_dbl' ? -dirL * Math.min(Math.abs(midX - x1) * 0.4, trimPx) : 0;
+          const eOff = (kind === 'elbow_arrow' || kind === 'elbow_dbl') ? -dirR * Math.min(Math.abs(x2 - midX) * 0.4, trimPx) : 0;
+          appendPolygonPoints(g, [[x1 + sOff, y1], [midX, y1], [midX, y2], [x2 + eOff, y2]], color, strokeWidth, lineStyle, false);
+          if (kind === 'elbow_arrow' || kind === 'elbow_dbl') g.appendChild(buildArrowHeadPolygon(x2, y2, dirR > 0 ? 0 : Math.PI, headLen, color));
+          if (kind === 'elbow_dbl') g.appendChild(buildArrowHeadPolygon(x1, y1, dirL < 0 ? Math.PI : 0, headLen, color));
+        } else if (kind === 'arc_curve' || kind === 'arc_arrow' || kind === 'arc_dbl') {
+          const ts = kind === 'arc_dbl' ? trimPx : 0, te = (kind === 'arc_arrow' || kind === 'arc_dbl') ? trimPx : 0;
+          const geom = computeCircularArcGeometry(x1, y1, x2, y2, shape.arcBulge ?? DEFAULT_ARC_BULGE, ts, te);
+          const path = document.createElementNS(SVG_NS, 'path'); path.setAttribute('d', geom.d); path.setAttribute('fill', 'none'); applyStrokeStyle(path, color, strokeWidth, lineStyle); path.setAttribute('stroke-linecap', 'butt'); g.appendChild(path);
+          if (kind === 'arc_arrow' || kind === 'arc_dbl') g.appendChild(buildArrowHeadPolygon(x2, y2, geom.endAngle, headLen, color));
+          if (kind === 'arc_dbl') g.appendChild(buildArrowHeadPolygon(x1, y1, geom.startAngle, headLen, color));
+        } else if (kind === 'curve') {
+          const b = (shape.arcBulge ?? DEFAULT_ARC_BULGE) * 0.45 * bh;
+          const d = `M ${x1.toFixed(1)} ${y1.toFixed(1)} C ${(minX + bw * 0.25).toFixed(1)} ${(minY - b).toFixed(1)} ${(minX + bw * 0.75).toFixed(1)} ${(minY + bh + b).toFixed(1)} ${x2.toFixed(1)} ${y2.toFixed(1)}`;
+          const path = document.createElementNS(SVG_NS, 'path'); path.setAttribute('d', d); path.setAttribute('fill', 'none'); applyStrokeStyle(path, color, strokeWidth, lineStyle); g.appendChild(path);
+        } else if (kind === 'rect' || kind === 'square') {
+          const rect = document.createElementNS(SVG_NS, 'rect'); rect.setAttribute('x', minX); rect.setAttribute('y', minY); rect.setAttribute('width', bw); rect.setAttribute('height', bh); rect.setAttribute('fill', 'none'); applyStrokeStyle(rect, color, strokeWidth, lineStyle); g.appendChild(rect);
+        } else if (kind === 'parallelogram') {
+          const sk = bw * 0.22; appendPolygonPoints(g, [[minX + sk, minY], [minX + bw, minY], [minX + bw - sk, minY + bh], [minX, minY + bh]], color, strokeWidth, lineStyle);
+        } else if (kind === 'trapezoid') {
+          const sk = bw * 0.18; appendPolygonPoints(g, [[minX + sk, minY], [minX + bw - sk, minY], [minX + bw, minY + bh], [minX, minY + bh]], color, strokeWidth, lineStyle);
+        } else if (kind === 'diamond') {
+          appendPolygonPoints(g, [[minX + bw / 2, minY], [minX + bw, minY + bh / 2], [minX + bw / 2, minY + bh], [minX, minY + bh / 2]], color, strokeWidth, lineStyle);
+        } else if (kind === 'triangle') {
+          appendPolygonPoints(g, [[minX + bw / 2, minY], [minX + bw, minY + bh], [minX, minY + bh]], color, strokeWidth, lineStyle);
+        } else if (kind === 'right_triangle') {
+          appendPolygonPoints(g, [[minX, minY], [minX + bw, minY + bh], [minX, minY + bh]], color, strokeWidth, lineStyle);
+        } else if (kind === 'circle_exact') {
+          const r = Math.max(1, Math.min(bw, bh) / 2); const circle = document.createElementNS(SVG_NS, 'circle'); circle.setAttribute('cx', minX + bw / 2); circle.setAttribute('cy', minY + bh / 2); circle.setAttribute('r', r); circle.setAttribute('fill', 'none'); applyStrokeStyle(circle, color, strokeWidth, lineStyle); g.appendChild(circle);
+        } else if (kind === 'circle') {
+          const ellipse = document.createElementNS(SVG_NS, 'ellipse'); ellipse.setAttribute('cx', minX + bw / 2); ellipse.setAttribute('cy', minY + bh / 2); ellipse.setAttribute('rx', bw / 2); ellipse.setAttribute('ry', bh / 2); ellipse.setAttribute('fill', 'none'); applyStrokeStyle(ellipse, color, strokeWidth, lineStyle); g.appendChild(ellipse);
+        } else if (kind === 'hexagon') {
+          const cx = minX + bw / 2, cy = minY + bh / 2, rx = bw / 2, ry = bh / 2;
+          const pts = Array.from({ length: 6 }, (_, i) => { const ang = (i * Math.PI * 2) / 6; return [cx + rx * Math.cos(ang), cy + ry * Math.sin(ang)]; });
+          appendPolygonPoints(g, pts, color, strokeWidth, lineStyle);
+        } else if (kind === 'cloud') {
+          const path = document.createElementNS(SVG_NS, 'path'); path.setAttribute('d', build10LobeCloudPath(minX, minY, bw, bh)); path.setAttribute('fill', 'none'); applyStrokeStyle(path, color, strokeWidth, lineStyle); path.setAttribute('stroke-linejoin', 'round'); g.appendChild(path);
+        }
       }
-      const x1 = (shape.nx1 ?? 0) * w, y1 = (shape.ny1 ?? 0) * h;
-      let x2 = (shape.nx2 ?? 0) * w, y2 = (shape.ny2 ?? 0) * h;
-      if (kind === 'square' || kind === 'circle_exact') { const side = Math.max(Math.abs(x2 - x1), Math.abs(y2 - y1)); x2 = x1 + (x2 >= x1 ? side : -side); y2 = y1 + (y2 >= y1 ? side : -side); }
-      const minX = Math.min(x1, x2), minY = Math.min(y1, y2), bw = Math.max(1, Math.abs(x2 - x1)), bh = Math.max(1, Math.abs(y2 - y1));
-      const hitBox = document.createElementNS(SVG_NS, 'rect'); hitBox.setAttribute('x', minX); hitBox.setAttribute('y', minY); hitBox.setAttribute('width', bw); hitBox.setAttribute('height', bh); hitBox.setAttribute('fill', 'transparent'); hitBox.setAttribute('stroke', 'transparent'); hitBox.setAttribute('stroke-width', Math.max(18, strokeWidth + 14)); g.appendChild(hitBox);
-      const headLen = Math.max(12, strokeWidth * 3.8), trimPx = headLen * 0.65;
-      if (kind === 'line') {
-        const line = document.createElementNS(SVG_NS, 'line'); line.setAttribute('x1', x1); line.setAttribute('y1', y1); line.setAttribute('x2', x2); line.setAttribute('y2', y2); applyStrokeStyle(line, color, strokeWidth, lineStyle); line.setAttribute('stroke-linecap', 'round'); g.appendChild(line);
-      } else if (kind === 'arrow') {
-        const ang = Math.atan2(y2 - y1, x2 - x1), len = Math.hypot(x2 - x1, y2 - y1), shrink = len > trimPx ? trimPx : 0;
-        const line = document.createElementNS(SVG_NS, 'line'); line.setAttribute('x1', x1); line.setAttribute('y1', y1); line.setAttribute('x2', x2 - Math.cos(ang) * shrink); line.setAttribute('y2', y2 - Math.sin(ang) * shrink); applyStrokeStyle(line, color, strokeWidth, lineStyle); line.setAttribute('stroke-linecap', 'butt'); g.appendChild(line); g.appendChild(buildArrowHeadPolygon(x2, y2, ang, headLen, color));
-      } else if (kind === 'dbl_arrow') {
-        const ang = Math.atan2(y2 - y1, x2 - x1), len = Math.hypot(x2 - x1, y2 - y1), shrink = len > trimPx * 2.2 ? trimPx : 0;
-        const line = document.createElementNS(SVG_NS, 'line'); line.setAttribute('x1', x1 + Math.cos(ang) * shrink); line.setAttribute('y1', y1 + Math.sin(ang) * shrink); line.setAttribute('x2', x2 - Math.cos(ang) * shrink); line.setAttribute('y2', y2 - Math.sin(ang) * shrink); applyStrokeStyle(line, color, strokeWidth, lineStyle); line.setAttribute('stroke-linecap', 'butt'); g.appendChild(line); g.appendChild(buildArrowHeadPolygon(x2, y2, ang, headLen, color)); g.appendChild(buildArrowHeadPolygon(x1, y1, ang + Math.PI, headLen, color));
-      } else if (kind === 'elbow' || kind === 'elbow_arrow' || kind === 'elbow_dbl') {
-        const midX = (x1 + x2) / 2, dirR = x2 >= midX ? 1 : -1, dirL = x1 <= midX ? -1 : 1;
-        const sOff = kind === 'elbow_dbl' ? -dirL * Math.min(Math.abs(midX - x1) * 0.4, trimPx) : 0;
-        const eOff = (kind === 'elbow_arrow' || kind === 'elbow_dbl') ? -dirR * Math.min(Math.abs(x2 - midX) * 0.4, trimPx) : 0;
-        appendPolygonPoints(g, [[x1 + sOff, y1], [midX, y1], [midX, y2], [x2 + eOff, y2]], color, strokeWidth, lineStyle, false);
-        if (kind === 'elbow_arrow' || kind === 'elbow_dbl') g.appendChild(buildArrowHeadPolygon(x2, y2, dirR > 0 ? 0 : Math.PI, headLen, color));
-        if (kind === 'elbow_dbl') g.appendChild(buildArrowHeadPolygon(x1, y1, dirL < 0 ? Math.PI : 0, headLen, color));
-      } else if (kind === 'arc_curve' || kind === 'arc_arrow' || kind === 'arc_dbl') {
-        const ts = kind === 'arc_dbl' ? trimPx : 0, te = (kind === 'arc_arrow' || kind === 'arc_dbl') ? trimPx : 0;
-        const geom = computeCircularArcGeometry(x1, y1, x2, y2, shape.arcBulge ?? DEFAULT_ARC_BULGE, ts, te);
-        const path = document.createElementNS(SVG_NS, 'path'); path.setAttribute('d', geom.d); path.setAttribute('fill', 'none'); applyStrokeStyle(path, color, strokeWidth, lineStyle); path.setAttribute('stroke-linecap', 'butt'); g.appendChild(path);
-        if (kind === 'arc_arrow' || kind === 'arc_dbl') g.appendChild(buildArrowHeadPolygon(x2, y2, geom.endAngle, headLen, color));
-        if (kind === 'arc_dbl') g.appendChild(buildArrowHeadPolygon(x1, y1, geom.startAngle, headLen, color));
-      } else if (kind === 'curve') {
-        const b = (shape.arcBulge ?? DEFAULT_ARC_BULGE) * 0.45 * bh;
-        const d = `M ${x1.toFixed(1)} ${y1.toFixed(1)} C ${(minX + bw * 0.25).toFixed(1)} ${(minY - b).toFixed(1)} ${(minX + bw * 0.75).toFixed(1)} ${(minY + bh + b).toFixed(1)} ${x2.toFixed(1)} ${y2.toFixed(1)}`;
-        const path = document.createElementNS(SVG_NS, 'path'); path.setAttribute('d', d); path.setAttribute('fill', 'none'); applyStrokeStyle(path, color, strokeWidth, lineStyle); g.appendChild(path);
-      } else if (kind === 'rect' || kind === 'square') {
-        const rect = document.createElementNS(SVG_NS, 'rect'); rect.setAttribute('x', minX); rect.setAttribute('y', minY); rect.setAttribute('width', bw); rect.setAttribute('height', bh); rect.setAttribute('fill', 'none'); applyStrokeStyle(rect, color, strokeWidth, lineStyle); g.appendChild(rect);
-      } else if (kind === 'parallelogram') {
-        const sk = bw * 0.22; appendPolygonPoints(g, [[minX + sk, minY], [minX + bw, minY], [minX + bw - sk, minY + bh], [minX, minY + bh]], color, strokeWidth, lineStyle);
-      } else if (kind === 'trapezoid') {
-        const sk = bw * 0.18; appendPolygonPoints(g, [[minX + sk, minY], [minX + bw - sk, minY], [minX + bw, minY + bh], [minX, minY + bh]], color, strokeWidth, lineStyle);
-      } else if (kind === 'diamond') {
-        appendPolygonPoints(g, [[minX + bw / 2, minY], [minX + bw, minY + bh / 2], [minX + bw / 2, minY + bh], [minX, minY + bh / 2]], color, strokeWidth, lineStyle);
-      } else if (kind === 'triangle') {
-        appendPolygonPoints(g, [[minX + bw / 2, minY], [minX + bw, minY + bh], [minX, minY + bh]], color, strokeWidth, lineStyle);
-      } else if (kind === 'right_triangle') {
-        appendPolygonPoints(g, [[minX, minY], [minX + bw, minY + bh], [minX, minY + bh]], color, strokeWidth, lineStyle);
-      } else if (kind === 'circle_exact') {
-        const r = Math.max(1, Math.min(bw, bh) / 2); const circle = document.createElementNS(SVG_NS, 'circle'); circle.setAttribute('cx', minX + bw / 2); circle.setAttribute('cy', minY + bh / 2); circle.setAttribute('r', r); circle.setAttribute('fill', 'none'); applyStrokeStyle(circle, color, strokeWidth, lineStyle); g.appendChild(circle);
-      } else if (kind === 'circle') {
-        const ellipse = document.createElementNS(SVG_NS, 'ellipse'); ellipse.setAttribute('cx', minX + bw / 2); ellipse.setAttribute('cy', minY + bh / 2); ellipse.setAttribute('rx', bw / 2); ellipse.setAttribute('ry', bh / 2); ellipse.setAttribute('fill', 'none'); applyStrokeStyle(ellipse, color, strokeWidth, lineStyle); g.appendChild(ellipse);
-      } else if (kind === 'hexagon') {
-        const cx = minX + bw / 2, cy = minY + bh / 2, rx = bw / 2, ry = bh / 2;
-        const pts = Array.from({ length: 6 }, (_, i) => { const ang = (i * Math.PI * 2) / 6; return [cx + rx * Math.cos(ang), cy + ry * Math.sin(ang)]; });
-        appendPolygonPoints(g, pts, color, strokeWidth, lineStyle);
-      } else if (kind === 'cloud') {
-        const path = document.createElementNS(SVG_NS, 'path'); path.setAttribute('d', build10LobeCloudPath(minX, minY, bw, bh)); path.setAttribute('fill', 'none'); applyStrokeStyle(path, color, strokeWidth, lineStyle); path.setAttribute('stroke-linejoin', 'round'); g.appendChild(path);
+
+      // 直接在選取圖形上渲染互動控制把手（大小 / 旋轉 / 弧度 / 端點）
+      if (isSelected && shape.id !== 'draft') {
+        const bounds = getShapeLocalBoundsPx(shape);
+        const topY = bounds.minY - 26;
+        const rotLine = document.createElementNS(SVG_NS, 'line');
+        rotLine.setAttribute('x1', String(pivot.x.toFixed(1)));
+        rotLine.setAttribute('y1', String(bounds.minY.toFixed(1)));
+        rotLine.setAttribute('x2', String(pivot.x.toFixed(1)));
+        rotLine.setAttribute('y2', String(topY.toFixed(1)));
+        rotLine.setAttribute('stroke', '#1d4ed8');
+        rotLine.setAttribute('stroke-width', '1.5');
+        rotLine.setAttribute('stroke-dasharray', '3,2');
+        g.appendChild(rotLine);
+
+        const rotHandle = makeHandleCircle(pivot.x, topY, 6, '#16a34a', '#ffffff', 'shape-handle-rotate', '拖曳旋轉（按 Shift 吸附 15°）');
+        rotHandle.addEventListener('pointerdown', (e) => beginShapeManipulation(e, shape, 'rotate'));
+        g.appendChild(rotHandle);
+
+        const scaleHandle = makeHandleCircle(bounds.maxX, bounds.maxY, 6.5, '#1d4ed8', '#ffffff', 'shape-handle-scale', '拖曳調整大小');
+        scaleHandle.addEventListener('pointerdown', (e) => beginShapeManipulation(e, shape, 'scale'));
+        g.appendChild(scaleHandle);
+
+        if (kind === 'line' || kind === 'arrow' || kind === 'dbl_arrow' || ARC_OR_CURVE_KINDS.has(kind)) {
+          const x1 = (shape.nx1 ?? 0) * w, y1 = (shape.ny1 ?? 0) * h;
+          const x2 = (shape.nx2 ?? 0) * w, y2 = (shape.ny2 ?? 0) * h;
+          const h1 = makeHandleCircle(x1, y1, 5.5, '#ffffff', '#1d4ed8', 'shape-handle-endpoint1', '拖曳起點');
+          const h2 = makeHandleCircle(x2, y2, 5.5, '#ffffff', '#1d4ed8', 'shape-handle-endpoint2', '拖曳終點');
+          h1.addEventListener('pointerdown', (e) => beginShapeManipulation(e, shape, 'endpoint1'));
+          h2.addEventListener('pointerdown', (e) => beginShapeManipulation(e, shape, 'endpoint2'));
+          g.appendChild(h1);
+          g.appendChild(h2);
+        }
+
+        if (ARC_OR_CURVE_KINDS.has(kind)) {
+          const x1 = (shape.nx1 ?? 0) * w, y1 = (shape.ny1 ?? 0) * h;
+          const x2 = (shape.nx2 ?? 0) * w, y2 = (shape.ny2 ?? 0) * h;
+          const geom = computeCircularArcGeometry(x1, y1, x2, y2, shape.arcBulge ?? DEFAULT_ARC_BULGE);
+          const midX = kind === 'curve' ? (x1 + x2) / 2 : geom.midX;
+          const midY = kind === 'curve' ? (y1 + y2) / 2 - (shape.arcBulge ?? DEFAULT_ARC_BULGE) * 36 : geom.midY;
+          const bulgeHandle = makeHandleCircle(midX, midY, 6.5, '#f97316', '#ffffff', 'shape-handle-bulge', '上下/左右拖曳調整弧度');
+          bulgeHandle.addEventListener('pointerdown', (e) => beginShapeManipulation(e, shape, 'bulge'));
+          g.appendChild(bulgeHandle);
+        }
       }
+
       return g;
+    }
+
+    function beginShapeManipulation(e, shape, mode) {
+      if (activeTool !== 'none') return;
+      e.stopPropagation();
+      shapeManipMode = mode;
+      shapeManipTarget = shape;
+      shapeManipSnapshotPushed = false;
+      shapeManipStartX = e.clientX;
+      shapeManipStartY = e.clientY;
+      shapeManipStartScale = Number(shape.shapeScale ?? 1.0);
+      shapeManipStartRot = Number(shape.rotationDeg ?? 0);
+      shapeManipStartBulge = Number(shape.arcBulge ?? DEFAULT_ARC_BULGE);
+      shapeManipPivot = getShapePivotPx(shape);
+      shapeManipStartBounds = getShapeLocalBoundsPx(shape);
+      shapeManipStartPoints = shape.points ? shape.points.map((p) => ({ ...p })) : null;
+      const rect = vectorDrawLayerEl.getBoundingClientRect();
+      shapeManipStartAngle = Math.atan2(e.clientY - rect.top - shapeManipPivot.y, e.clientX - rect.left - shapeManipPivot.x);
+      vectorDrawLayerEl.setPointerCapture(e.pointerId);
     }
 
     function renderVectorShapes() {
@@ -1164,43 +1027,89 @@
       for (const shape of vectorShapes) {
         const node = buildVectorShapeNode(shape);
         node.addEventListener('pointerdown', (e) => {
-          if (activeTool === 'eraser') { e.stopPropagation(); pushUndoState(); vectorShapes = vectorShapes.filter((s) => s.id !== shape.id); if (selectedShapeId === shape.id) selectedShapeId = null; renderVectorShapes(); return; }
-          if (activeTool === 'none') { e.stopPropagation(); selectedShapeId = selectedShapeId === shape.id ? null : shape.id; selectedTextId = null; editingTextId = null; selectedStickerId = null; if (selectedShapeId && lineStyleSelect) lineStyleSelect.value = shape.lineStyle || 'solid'; renderVectorShapes(); renderOverlays(true); }
+          if (activeTool === 'eraser') {
+            e.stopPropagation(); pushUndoState();
+            vectorShapes = vectorShapes.filter((s) => s.id !== shape.id);
+            if (selectedShapeId === shape.id) selectedShapeId = null;
+            renderVectorShapes(); return;
+          }
+          if (activeTool === 'none') {
+            e.stopPropagation();
+            selectedShapeId = shape.id;
+            selectedTextId = null; editingTextId = null; selectedStickerId = null;
+            if (lineStyleSelect) lineStyleSelect.value = shape.lineStyle || 'solid';
+            renderVectorShapes(); renderOverlays(true);
+            beginShapeManipulation(e, shape, 'move');
+          }
         });
         vectorDrawLayerEl.appendChild(node);
       }
       if (draftVectorShape) vectorDrawLayerEl.appendChild(buildVectorShapeNode(draftVectorShape));
-      syncShapeInspector();
     }
     window.__APP_STATE__.renderVectorShapes = renderVectorShapes;
 
-    ['pointerdown', 'touchstart'].forEach((ev) => {
-      shapeScaleRange?.addEventListener(ev, () => { inspectorSnapshotPushed = false; });
-      shapeAngleRange?.addEventListener(ev, () => { inspectorSnapshotPushed = false; });
-      shapeBulgeRange?.addEventListener(ev, () => { inspectorSnapshotPushed = false; });
-    });
-    window.addEventListener('pointerup', () => { inspectorSnapshotPushed = false; });
+    window.addEventListener('pointermove', (e) => {
+      if (!shapeManipMode || !shapeManipTarget) return;
+      const shape = shapeManipTarget;
+      const { w, h } = getLayerDimensions();
+      const dx = e.clientX - shapeManipStartX;
+      const dy = e.clientY - shapeManipStartY;
+      if (Math.hypot(dx, dy) > 2 && !shapeManipSnapshotPushed) {
+        pushUndoState();
+        shapeManipSnapshotPushed = true;
+      }
 
-    shapeScaleRange?.addEventListener('input', () => {
-      const next = Math.min(MAX_SHAPE_SCALE, Math.max(MIN_SHAPE_SCALE, parseFloat(shapeScaleRange.value) || 1.0));
-      defaultShapeScale = next; if (shapeScaleVal) shapeScaleVal.textContent = next.toFixed(2);
-      const t = vectorShapes.find((s) => s.id === selectedShapeId);
-      if (t) { if (!inspectorSnapshotPushed) { pushUndoState(); inspectorSnapshotPushed = true; } t.shapeScale = next; renderVectorShapes(); }
+      if (shapeManipMode === 'rotate') {
+        const rect = vectorDrawLayerEl.getBoundingClientRect();
+        const curAng = Math.atan2(e.clientY - rect.top - shapeManipPivot.y, e.clientX - rect.left - shapeManipPivot.x);
+        let deg = shapeManipStartRot + ((curAng - shapeManipStartAngle) * 180) / Math.PI;
+        if (e.shiftKey) deg = Math.round(deg / 15) * 15;
+        deg = ((deg % 360) + 360) % 360;
+        shape.rotationDeg = Math.round(deg);
+        defaultShapeRotation = shape.rotationDeg;
+      } else if (shapeManipMode === 'scale') {
+        const baseSpan = Math.max(40, Math.hypot(shapeManipStartBounds.maxX - shapeManipPivot.x, shapeManipStartBounds.maxY - shapeManipPivot.y));
+        const nextScale = Math.min(MAX_SHAPE_SCALE, Math.max(MIN_SHAPE_SCALE, shapeManipStartScale + (dx + dy) / (baseSpan * 1.4)));
+        shape.shapeScale = Number(nextScale.toFixed(2));
+        defaultShapeScale = shape.shapeScale;
+      } else if (shapeManipMode === 'bulge') {
+        const nextBulge = Math.min(1.35, Math.max(0.1, shapeManipStartBulge - dy / 90));
+        shape.arcBulge = Number(nextBulge.toFixed(2));
+        defaultArcBulge = shape.arcBulge;
+      } else if (shapeManipMode === 'endpoint1') {
+        shape.nx1 = Math.max(0, Math.min(1, (shapeManipStartBounds.minX + dx) / w));
+        shape.ny1 = Math.max(0, Math.min(1, (shapeManipStartBounds.minY + dy) / h));
+      } else if (shapeManipMode === 'endpoint2') {
+        shape.nx2 = Math.max(0, Math.min(1, (shapeManipStartBounds.maxX + dx) / w));
+        shape.ny2 = Math.max(0, Math.min(1, (shapeManipStartBounds.maxY + dy) / h));
+      } else if (shapeManipMode === 'move') {
+        if (Array.isArray(shape.points) && shapeManipStartPoints) {
+          shape.points = shapeManipStartPoints.map((pt) => ({
+            nx: Math.max(0, Math.min(1, pt.nx + dx / w)),
+            ny: Math.max(0, Math.min(1, pt.ny + dy / h)),
+          }));
+        } else {
+          const dnx = dx / w, dny = dy / h;
+          shape.nx1 = (shape._baseNx1 ?? shape.nx1) + dnx;
+          shape.ny1 = (shape._baseNy1 ?? shape.ny1) + dny;
+          shape.nx2 = (shape._baseNx2 ?? shape.nx2) + dnx;
+          shape.ny2 = (shape._baseNy2 ?? shape.ny2) + dny;
+        }
+      }
+      renderVectorShapes();
     });
-    shapeAngleRange?.addEventListener('input', () => {
-      const next = Math.round(((parseFloat(shapeAngleRange.value) || 0) % 360 + 360) % 360);
-      defaultShapeRotation = next; if (shapeAngleVal) shapeAngleVal.textContent = `${next}°`;
-      const t = vectorShapes.find((s) => s.id === selectedShapeId);
-      if (t) { if (!inspectorSnapshotPushed) { pushUndoState(); inspectorSnapshotPushed = true; } t.rotationDeg = next; renderVectorShapes(); }
-    });
-    shapeBulgeRange?.addEventListener('input', () => {
-      const next = Math.max(0.1, Math.min(1.35, parseFloat(shapeBulgeRange.value) || DEFAULT_ARC_BULGE));
-      defaultArcBulge = next; if (shapeBulgeVal) shapeBulgeVal.textContent = next.toFixed(2);
-      const t = vectorShapes.find((s) => s.id === selectedShapeId);
-      if (t) { if (!inspectorSnapshotPushed) { pushUndoState(); inspectorSnapshotPushed = true; } t.arcBulge = next; renderVectorShapes(); }
-    });
-    shapeDeleteBtn?.addEventListener('click', (e) => {
-      e.stopPropagation(); if (!selectedShapeId) return; pushUndoState(); vectorShapes = vectorShapes.filter((s) => s.id !== selectedShapeId); selectedShapeId = null; renderVectorShapes();
+
+    window.addEventListener('pointerup', () => {
+      if (shapeManipTarget) {
+        delete shapeManipTarget._baseNx1;
+        delete shapeManipTarget._baseNy1;
+        delete shapeManipTarget._baseNx2;
+        delete shapeManipTarget._baseNy2;
+      }
+      shapeManipMode = null;
+      shapeManipTarget = null;
+      shapeManipSnapshotPushed = false;
+      shapeManipStartPoints = null;
     });
 
     function setSelectedColor(hex) {
@@ -1238,49 +1147,23 @@
         svg.setAttribute('viewBox', '0 0 150 96');
         svg.setAttribute('width', width);
         svg.setAttribute('height', baseH);
-
         const ellipse = document.createElementNS(SVG_NS, 'ellipse');
-        ellipse.setAttribute('cx', '75');
-        ellipse.setAttribute('cy', '48');
-        ellipse.setAttribute('rx', '69');
-        ellipse.setAttribute('ry', '41');
+        ellipse.setAttribute('cx', '75'); ellipse.setAttribute('cy', '48'); ellipse.setAttribute('rx', '69'); ellipse.setAttribute('ry', '41');
         ellipse.setAttribute('fill', def.fill || 'none');
-        if (def.stroke) {
-          ellipse.setAttribute('stroke', def.stroke);
-          ellipse.setAttribute('stroke-width', '6.5');
-        }
+        if (def.stroke) { ellipse.setAttribute('stroke', def.stroke); ellipse.setAttribute('stroke-width', '6.5'); }
         svg.appendChild(ellipse);
-
         const t = document.createElementNS(SVG_NS, 'text');
-        t.setAttribute('x', '75');
-        t.setAttribute('y', '50');
-        t.setAttribute('text-anchor', 'middle');
-        t.setAttribute('dominant-baseline', 'central');
-        t.setAttribute('fill', def.textColor);
-        t.setAttribute('font-size', '46');
-        t.setAttribute('font-weight', 'bold');
-        t.setAttribute('font-family', FONT_FAMILY);
-        t.textContent = def.label;
-        svg.appendChild(t);
+        t.setAttribute('x', '75'); t.setAttribute('y', '50'); t.setAttribute('text-anchor', 'middle'); t.setAttribute('dominant-baseline', 'central');
+        t.setAttribute('fill', def.textColor); t.setAttribute('font-size', '46'); t.setAttribute('font-weight', 'bold'); t.setAttribute('font-family', FONT_FAMILY);
+        t.textContent = def.label; svg.appendChild(t);
         return svg;
       }
 
-      svg.setAttribute('viewBox', '0 0 100 100');
-      svg.setAttribute('width', baseH);
-      svg.setAttribute('height', baseH);
-      const c = document.createElementNS(SVG_NS, 'circle');
-      c.setAttribute('cx', '50'); c.setAttribute('cy', '50'); c.setAttribute('r', '44');
-      c.setAttribute('fill', def.fill || 'none');
-      if (def.stroke) { c.setAttribute('stroke', def.stroke); c.setAttribute('stroke-width', '6.5'); }
-      svg.appendChild(c);
-
-      const t = document.createElementNS(SVG_NS, 'text');
-      t.setAttribute('x', '50'); t.setAttribute('y', '53');
-      t.setAttribute('text-anchor', 'middle'); t.setAttribute('dominant-baseline', 'central');
-      t.setAttribute('fill', def.textColor); t.setAttribute('font-size', '50');
-      t.setAttribute('font-weight', 'bold'); t.setAttribute('font-family', FONT_FAMILY);
-      t.textContent = def.label;
-      svg.appendChild(t);
+      svg.setAttribute('viewBox', '0 0 100 100'); svg.setAttribute('width', baseH); svg.setAttribute('height', baseH);
+      const c = document.createElementNS(SVG_NS, 'circle'); c.setAttribute('cx', '50'); c.setAttribute('cy', '50'); c.setAttribute('r', '44'); c.setAttribute('fill', def.fill || 'none');
+      if (def.stroke) { c.setAttribute('stroke', def.stroke); c.setAttribute('stroke-width', '6.5'); } svg.appendChild(c);
+      const t = document.createElementNS(SVG_NS, 'text'); t.setAttribute('x', '50'); t.setAttribute('y', '53'); t.setAttribute('text-anchor', 'middle'); t.setAttribute('dominant-baseline', 'central');
+      t.setAttribute('fill', def.textColor); t.setAttribute('font-size', '50'); t.setAttribute('font-weight', 'bold'); t.setAttribute('font-family', FONT_FAMILY); t.textContent = def.label; svg.appendChild(t);
       return svg;
     }
 
@@ -1349,42 +1232,21 @@
 
         const box = document.createElement('div');
         box.className = 'floating-text-box' + (item.id === selectedTextId ? ' selected' : '') + (isEditing ? ' editing' : '');
-        box.style.left = `${pos.x}px`;
-        box.style.top = `${pos.y}px`;
-        box.style.width = `${boxW}px`;
-        box.style.height = `${boxH}px`;
-        box.style.padding = `${padPx.toFixed(2)}px`;
+        box.style.left = `${pos.x}px`; box.style.top = `${pos.y}px`; box.style.width = `${boxW}px`; box.style.height = `${boxH}px`; box.style.padding = `${padPx.toFixed(2)}px`;
 
         const ta = document.createElement('textarea');
-        ta.className = 'floating-text-editor';
-        ta.placeholder = '直接在此輸入文字...';
-        ta.value = item.text || '';
-        ta.style.color = item.color;
-        ta.style.fontSize = `${Math.max(8, Math.round(item.fontSize * zoomRatio))}px`;
+        ta.className = 'floating-text-editor'; ta.placeholder = '直接在此輸入文字...'; ta.value = item.text || '';
+        ta.style.color = item.color; ta.style.fontSize = `${Math.max(8, Math.round(item.fontSize * zoomRatio))}px`;
         ta.addEventListener('input', () => { item.text = ta.value; });
         ta.addEventListener('pointerdown', (e) => {
-          if (activeTool === 'hand') return;
-          e.stopPropagation();
-          selectedTextId = item.id;
-          editingTextId = item.id;
-          selectedStickerId = null;
-          selectedShapeId = null;
+          if (activeTool === 'hand') return; e.stopPropagation();
+          selectedTextId = item.id; editingTextId = item.id; selectedStickerId = null; selectedShapeId = null;
           box.classList.add('selected', 'editing');
         });
         ta.addEventListener('keydown', (e) => {
-          if (e.key === 'Escape') {
-            e.preventDefault();
-            commitTextareaValue(box, ta, item);
-            editingTextId = null;
-            setTool('none');
-            renderOverlays(true);
-          }
+          if (e.key === 'Escape') { e.preventDefault(); commitTextareaValue(box, ta, item); editingTextId = null; setTool('none'); renderOverlays(true); }
         });
-        ta.addEventListener('blur', () => {
-          commitTextareaValue(box, ta, item);
-          if (editingTextId === item.id) editingTextId = null;
-          box.classList.remove('editing');
-        });
+        ta.addEventListener('blur', () => { commitTextareaValue(box, ta, item); if (editingTextId === item.id) editingTextId = null; box.classList.remove('editing'); });
         box.appendChild(ta);
 
         const rh = document.createElement('div'); rh.className = 'text-resize-handle'; box.appendChild(rh);
@@ -1392,173 +1254,98 @@
         actions.addEventListener('pointerdown', (e) => e.stopPropagation());
         const del = document.createElement('span'); del.className = 'del-btn'; del.textContent = '刪除';
         del.addEventListener('pointerdown', (e) => e.stopPropagation());
-        del.addEventListener('click', (e) => {
-          e.stopPropagation();
-          pushUndoState();
-          textItems = textItems.filter((t) => t.id !== item.id);
-          if (editingTextId === item.id) editingTextId = null;
-          if (selectedTextId === item.id) selectedTextId = null;
-          renderOverlays(true);
-        });
+        del.addEventListener('click', (e) => { e.stopPropagation(); pushUndoState(); textItems = textItems.filter((t) => t.id !== item.id); if (editingTextId === item.id) editingTextId = null; if (selectedTextId === item.id) selectedTextId = null; renderOverlays(true); });
         actions.appendChild(del); box.appendChild(actions);
 
-        rh.addEventListener('pointerdown', (e) => {
-          e.stopPropagation(); pushUndoState(); resizingTextId = item.id;
-          textResizeStartX = e.clientX; textResizeStartY = e.clientY;
-          textResizeStartW = box.offsetWidth; textResizeStartH = box.offsetHeight;
-          rh.setPointerCapture(e.pointerId);
-        });
-        rh.addEventListener('pointermove', (e) => {
-          if (resizingTextId !== item.id) return;
-          const nextW = Math.max(100, textResizeStartW + (e.clientX - textResizeStartX));
-          const nextH = Math.max(46, textResizeStartH + (e.clientY - textResizeStartY));
-          item.nw = nextW / w; item.nh = nextH / h;
-          box.style.width = `${nextW}px`; box.style.height = `${nextH}px`;
-        });
+        rh.addEventListener('pointerdown', (e) => { e.stopPropagation(); pushUndoState(); resizingTextId = item.id; textResizeStartX = e.clientX; textResizeStartY = e.clientY; textResizeStartW = box.offsetWidth; textResizeStartH = box.offsetHeight; rh.setPointerCapture(e.pointerId); });
+        rh.addEventListener('pointermove', (e) => { if (resizingTextId !== item.id) return; const nextW = Math.max(100, textResizeStartW + (e.clientX - textResizeStartX)); const nextH = Math.max(46, textResizeStartH + (e.clientY - textResizeStartY)); item.nw = nextW / w; item.nh = nextH / h; box.style.width = `${nextW}px`; box.style.height = `${nextH}px`; });
         rh.addEventListener('pointerup', () => { resizingTextId = null; });
-
-        box.addEventListener('dblclick', (e) => {
-          e.stopPropagation();
-          selectedTextId = item.id; editingTextId = item.id;
-          renderOverlays(true);
-        });
-
+        box.addEventListener('dblclick', (e) => { e.stopPropagation(); selectedTextId = item.id; editingTextId = item.id; renderOverlays(true); });
         box.addEventListener('pointerdown', (e) => {
-          if (activeTool === 'hand' || resizingTextId === item.id) return;
-          e.stopPropagation();
-          selectedTextId = item.id; selectedStickerId = null; selectedShapeId = null;
-          renderVectorShapes();
-          pushUndoState(); draggingTextId = item.id;
-          const r = overlayLayerEl.getBoundingClientRect(); const cur = relToPx(item.nx, item.ny);
-          textDragOffsetX = e.clientX - r.left - cur.x; textDragOffsetY = e.clientY - r.top - cur.y;
-          box.setPointerCapture(e.pointerId);
+          if (activeTool === 'hand' || resizingTextId === item.id) return; e.stopPropagation(); selectedTextId = item.id; selectedStickerId = null; selectedShapeId = null; renderVectorShapes();
+          pushUndoState(); draggingTextId = item.id; const r = overlayLayerEl.getBoundingClientRect(); const cur = relToPx(item.nx, item.ny);
+          textDragOffsetX = e.clientX - r.left - cur.x; textDragOffsetY = e.clientY - r.top - cur.y; box.setPointerCapture(e.pointerId);
         });
-        box.addEventListener('pointermove', (e) => {
-          if (draggingTextId !== item.id) return;
-          const r = overlayLayerEl.getBoundingClientRect();
-          const px = Math.max(0, e.clientX - r.left - textDragOffsetX);
-          const py = Math.max(0, e.clientY - r.top - textDragOffsetY);
-          const rel = pxToRel(px, py); item.nx = rel.nx; item.ny = rel.ny;
-          box.style.left = `${px}px`; box.style.top = `${py}px`;
-        });
+        box.addEventListener('pointermove', (e) => { if (draggingTextId !== item.id) return; const r = overlayLayerEl.getBoundingClientRect(); const px = Math.max(0, e.clientX - r.left - textDragOffsetX); const py = Math.max(0, e.clientY - r.top - textDragOffsetY); const rel = pxToRel(px, py); item.nx = rel.nx; item.ny = rel.ny; box.style.left = `${px}px`; box.style.top = `${py}px`; });
         box.addEventListener('pointerup', () => { draggingTextId = null; });
         overlayLayerEl.appendChild(box);
 
-        if (isEditing) {
-          requestAnimationFrame(() => {
-            ta.focus();
-            ta.setSelectionRange(ta.value.length, ta.value.length);
-          });
-        }
+        if (isEditing) { requestAnimationFrame(() => { ta.focus(); ta.setSelectionRange(ta.value.length, ta.value.length); }); }
       }
     }
     window.__APP_STATE__.renderOverlays = renderOverlays;
 
     window.addEventListener('keydown', (e) => {
-      if (e.key !== 'Delete' || !selectedTextId) return;
+      if (e.key !== 'Delete' && e.key !== 'Backspace') return;
       const activeTag = document.activeElement?.tagName;
       if (activeTag === 'TEXTAREA' || activeTag === 'INPUT') return;
-      pushUndoState();
-      textItems = textItems.filter((t) => t.id !== selectedTextId);
-      if (editingTextId === selectedTextId) editingTextId = null;
-      selectedTextId = null;
-      renderOverlays(true);
+      if (selectedShapeId) {
+        pushUndoState();
+        vectorShapes = vectorShapes.filter((s) => s.id !== selectedShapeId);
+        selectedShapeId = null;
+        renderVectorShapes();
+        return;
+      }
+      if (selectedTextId) {
+        pushUndoState();
+        textItems = textItems.filter((t) => t.id !== selectedTextId);
+        if (editingTextId === selectedTextId) editingTextId = null;
+        selectedTextId = null;
+        renderOverlays(true);
+      }
     });
 
     function updateTextDraftMarquee() {
       if (!textDraftMarqueeEl) return;
       if (!isCreatingTextBox) { textDraftMarqueeEl.style.display = 'none'; return; }
-      const left = Math.min(textCreateStartX, textCreateCurX);
-      const top = Math.min(textCreateStartY, textCreateCurY);
-      const width = Math.max(4, Math.abs(textCreateCurX - textCreateStartX));
-      const height = Math.max(4, Math.abs(textCreateCurY - textCreateStartY));
-      textDraftMarqueeEl.style.display = 'block';
-      textDraftMarqueeEl.style.left = `${left}px`; textDraftMarqueeEl.style.top = `${top}px`;
-      textDraftMarqueeEl.style.width = `${width}px`; textDraftMarqueeEl.style.height = `${height}px`;
+      const left = Math.min(textCreateStartX, textCreateCurX), top = Math.min(textCreateStartY, textCreateCurY);
+      const width = Math.max(4, Math.abs(textCreateCurX - textCreateStartX)), height = Math.max(4, Math.abs(textCreateCurY - textCreateStartY));
+      textDraftMarqueeEl.style.display = 'block'; textDraftMarqueeEl.style.left = `${left}px`; textDraftMarqueeEl.style.top = `${top}px`; textDraftMarqueeEl.style.width = `${width}px`; textDraftMarqueeEl.style.height = `${height}px`;
     }
 
     overlayLayerEl.addEventListener('pointerdown', (e) => {
-      if (activeTool !== 'text') return;
-      if (e.target !== overlayLayerEl && e.target !== textDraftMarqueeEl) return;
-      editingTextId = null;
-      const r = overlayLayerEl.getBoundingClientRect();
-      textCreateStartX = Math.max(0, e.clientX - r.left);
-      textCreateStartY = Math.max(0, e.clientY - r.top);
-      textCreateCurX = textCreateStartX; textCreateCurY = textCreateStartY;
-      isCreatingTextBox = true;
-      overlayLayerEl.setPointerCapture(e.pointerId);
-      updateTextDraftMarquee();
+      if (activeTool !== 'text' || (e.target !== overlayLayerEl && e.target !== textDraftMarqueeEl)) return;
+      editingTextId = null; const r = overlayLayerEl.getBoundingClientRect();
+      textCreateStartX = Math.max(0, e.clientX - r.left); textCreateStartY = Math.max(0, e.clientY - r.top);
+      textCreateCurX = textCreateStartX; textCreateCurY = textCreateStartY; isCreatingTextBox = true;
+      overlayLayerEl.setPointerCapture(e.pointerId); updateTextDraftMarquee();
     });
-
     overlayLayerEl.addEventListener('pointermove', (e) => {
       if (!isCreatingTextBox || activeTool !== 'text') return;
       const r = overlayLayerEl.getBoundingClientRect();
-      textCreateCurX = Math.max(0, e.clientX - r.left);
-      textCreateCurY = Math.max(0, e.clientY - r.top);
-      updateTextDraftMarquee();
+      textCreateCurX = Math.max(0, e.clientX - r.left); textCreateCurY = Math.max(0, e.clientY - r.top); updateTextDraftMarquee();
     });
-
     overlayLayerEl.addEventListener('pointerup', (e) => {
       if (!isCreatingTextBox || activeTool !== 'text') return;
-      isCreatingTextBox = false;
-      updateTextDraftMarquee();
+      isCreatingTextBox = false; updateTextDraftMarquee();
       if (overlayLayerEl.hasPointerCapture(e.pointerId)) overlayLayerEl.releasePointerCapture(e.pointerId);
-
       const { w, h } = getLayerDimensions();
-      const left = Math.min(textCreateStartX, textCreateCurX);
-      const top = Math.min(textCreateStartY, textCreateCurY);
-      const dragW = Math.abs(textCreateCurX - textCreateStartX);
-      const dragH = Math.abs(textCreateCurY - textCreateStartY);
-      const finalW = dragW >= 36 ? dragW : 180;
-      const finalH = dragH >= 28 ? dragH : 54;
-
-      pushUndoState();
-      const rel = pxToRel(left, top);
-      const item = {
-        id: `txt_${Date.now()}_${Math.random().toString(36).slice(2, 5)}`,
-        text: '',
-        nx: rel.nx, ny: rel.ny,
-        nw: finalW / w, nh: finalH / h,
-        fontSize: parseInt(fontSizeInput?.value || 20, 10) || 20,
-        color: colorInput?.value || '#ff0000'
-      };
-      textItems.push(item);
-      selectedTextId = item.id;
-      editingTextId = item.id;
-      selectedShapeId = null;
-      selectedStickerId = null;
-      setTool('none');
-      renderOverlays(true);
-      renderVectorShapes();
+      const left = Math.min(textCreateStartX, textCreateCurX), top = Math.min(textCreateStartY, textCreateCurY);
+      const finalW = Math.abs(textCreateCurX - textCreateStartX) >= 36 ? Math.abs(textCreateCurX - textCreateStartX) : 180;
+      const finalH = Math.abs(textCreateCurY - textCreateStartY) >= 28 ? Math.abs(textCreateCurY - textCreateStartY) : 54;
+      pushUndoState(); const rel = pxToRel(left, top);
+      const item = { id: `txt_${Date.now()}_${Math.random().toString(36).slice(2, 5)}`, text: '', nx: rel.nx, ny: rel.ny, nw: finalW / w, nh: finalH / h, fontSize: parseInt(fontSizeInput?.value || 20, 10) || 20, color: colorInput?.value || '#ff0000' };
+      textItems.push(item); selectedTextId = item.id; editingTextId = item.id; selectedShapeId = null; selectedStickerId = null;
+      setTool('none'); renderOverlays(true); renderVectorShapes();
     });
 
-    const noneBtn = document.getElementById('tool-none');
-    const eraserBtn = document.getElementById('tool-eraser');
-    const handTopBtn = document.getElementById('tool-hand-top');
-
+    const noneBtn = document.getElementById('tool-none'), eraserBtn = document.getElementById('tool-eraser'), handTopBtn = document.getElementById('tool-hand-top');
     function setTool(toolName) {
       activeTool = toolName;
-      noneBtn?.classList.toggle('active', toolName === 'none');
-      wordShapesTrigger?.classList.toggle('active', toolName === 'shape' || toolName === 'text');
-      eraserBtn?.classList.toggle('active', toolName === 'eraser');
-      handTopBtn?.classList.toggle('active', toolName === 'hand');
-      updateWordShapeSelectionUI();
-      vectorDrawLayerEl.classList.toggle('drawing-active', toolName === 'shape');
-      overlayLayerEl.classList.toggle('text-placing', toolName === 'text');
-      drawCanvas.style.pointerEvents = toolName === 'eraser' ? 'auto' : 'none';
-      viewerContainerEl?.classList.toggle('hand-mode', toolName === 'hand');
-      eraserCursorEl.style.display = 'none';
+      noneBtn?.classList.toggle('active', toolName === 'none'); wordShapesTrigger?.classList.toggle('active', toolName === 'shape' || toolName === 'text');
+      eraserBtn?.classList.toggle('active', toolName === 'eraser'); handTopBtn?.classList.toggle('active', toolName === 'hand');
+      updateWordShapeSelectionUI(); vectorDrawLayerEl.classList.toggle('drawing-active', toolName === 'shape');
+      overlayLayerEl.classList.toggle('text-placing', toolName === 'text'); drawCanvas.style.pointerEvents = toolName === 'eraser' ? 'auto' : 'none';
+      viewerContainerEl?.classList.toggle('hand-mode', toolName === 'hand'); eraserCursorEl.style.display = 'none';
       vectorDrawLayerEl.style.cursor = toolName === 'shape' ? 'crosshair' : 'default';
     }
-
-    noneBtn?.addEventListener('click', () => setTool('none'));
-    eraserBtn?.addEventListener('click', () => setTool('eraser'));
+    noneBtn?.addEventListener('click', () => setTool('none')); eraserBtn?.addEventListener('click', () => setTool('eraser'));
     handTopBtn?.addEventListener('click', () => setTool(activeTool === 'hand' ? 'none' : 'hand'));
 
     let isHandPanning = false, handStartX = 0, handStartY = 0, handSL = 0, handST = 0;
     viewerContainerEl?.addEventListener('pointerdown', (e) => {
-      if (activeTool !== 'hand') return;
-      isHandPanning = true; handStartX = e.clientX; handStartY = e.clientY; handSL = viewerContainerEl.scrollLeft; handST = viewerContainerEl.scrollTop; viewerContainerEl.classList.add('hand-grabbing'); viewerContainerEl.setPointerCapture(e.pointerId);
+      if (activeTool !== 'hand') return; isHandPanning = true; handStartX = e.clientX; handStartY = e.clientY; handSL = viewerContainerEl.scrollLeft; handST = viewerContainerEl.scrollTop;
+      viewerContainerEl.classList.add('hand-grabbing'); viewerContainerEl.setPointerCapture(e.pointerId);
     });
     viewerContainerEl?.addEventListener('pointermove', (e) => { if (!isHandPanning || activeTool !== 'hand') return; viewerContainerEl.scrollLeft = handSL - (e.clientX - handStartX); viewerContainerEl.scrollTop = handST - (e.clientY - handStartY); });
     viewerContainerEl?.addEventListener('pointerup', () => { isHandPanning = false; viewerContainerEl.classList.remove('hand-grabbing'); });
@@ -1566,7 +1353,13 @@
     function getStackCoords(e, el) { const r = el.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top }; }
 
     vectorDrawLayerEl.addEventListener('pointerdown', (e) => {
-      if (activeTool !== 'shape') return;
+      if (activeTool !== 'shape') {
+        if (activeTool === 'none' && e.target === vectorDrawLayerEl) {
+          selectedShapeId = null; selectedTextId = null; editingTextId = null; selectedStickerId = null;
+          renderVectorShapes(); renderOverlays(true);
+        }
+        return;
+      }
       const { x, y } = getStackCoords(e, vectorDrawLayerEl); const rel = pxToRel(x, y);
       const lineWidth = Number(lineWidthSelect?.value || 5), lineStyle = lineStyleSelect?.value || 'solid', color = colorInput?.value || '#ff0000';
       if (activeShapeKind === 'poly_free') {

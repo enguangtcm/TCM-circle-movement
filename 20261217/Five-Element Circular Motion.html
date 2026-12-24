@@ -1656,6 +1656,42 @@
       });
     }
 
+    function formatWatermarkTimestamp(date = new Date()) {
+      const pad = (n) => String(n).padStart(2, '0');
+      return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())} ${pad(date.getHours())}:${pad(date.getMinutes())}`;
+    }
+
+    function drawWatermark(ctx, w, h, zoomRatio = 1) {
+      const label = `TCM 中醫之五行圓運動  ${formatWatermarkTimestamp()}`;
+      const fontPx = Math.max(14, Math.round(18 * zoomRatio));
+
+      ctx.save();
+      ctx.font = `600 ${fontPx}px ${FONT_FAMILY}`;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillStyle = 'rgba(100, 116, 139, 0.16)';
+
+      const textWidth = Math.max(220, ctx.measureText(label).width);
+      const stepX = textWidth + Math.round(220 * zoomRatio);
+      const stepY = Math.round(190 * zoomRatio);
+      const angleRad = (-24 * Math.PI) / 180;
+
+      const diag = Math.hypot(w, h);
+      ctx.translate(w / 2, h / 2);
+      ctx.rotate(angleRad);
+
+      let rowIndex = 0;
+      for (let y = -diag; y <= diag; y += stepY) {
+        const offsetX = (rowIndex % 2 === 1) ? stepX / 2 : 0;
+        for (let x = -diag; x <= diag; x += stepX) {
+          ctx.fillText(label, x + offsetX, y);
+        }
+        rowIndex += 1;
+      }
+
+      ctx.restore();
+    }
+
     async function exportAnnotatedPng() {
       syncAllTextBoxDomValues();
       const { w, h } = getLayerDimensions();
@@ -1724,6 +1760,8 @@
         }
         ctx.restore();
       }
+
+      drawWatermark(ctx, w, h, zoomRatio);
 
       const link = document.createElement('a');
       link.download = 'chart_annotated.png';

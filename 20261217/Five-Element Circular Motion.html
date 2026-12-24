@@ -285,12 +285,57 @@
     #overlay-layer { position: absolute; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; overflow: hidden; z-index: 5; }
     #overlay-layer.text-placing { pointer-events: auto; cursor: crosshair; z-index: 8; }
     #text-draft-marquee { display: none; position: absolute; border: 1.5px dashed #1d4ed8; background: rgba(29, 78, 216, 0.12); pointer-events: none; z-index: 8; }
-    .vector-sticker-item { position: absolute; cursor: move; user-select: none; touch-action: none; pointer-events: auto; z-index: 6; }
-    .vector-sticker-item svg { display: block; overflow: visible; }
-    .vector-sticker-item.selected { outline: 1.5px dashed #1d4ed8; border-radius: 4px; }
-    .sticker-resize-handle { display: none; position: absolute; right: -6px; bottom: -6px; width: 12px; height: 12px; background: #1d4ed8; border: 1.5px solid #ffffff; border-radius: 2px; cursor: nwse-resize; z-index: 12; }
+
+    /* 向量貼紙：提高堆疊順序避免被向量層截走，內部 SVG 禁用 pointer-events */
+    .vector-sticker-item {
+      position: absolute;
+      cursor: move;
+      user-select: none;
+      touch-action: none;
+      pointer-events: auto;
+      z-index: 8;
+    }
+    .vector-sticker-item svg {
+      display: block;
+      overflow: visible;
+      pointer-events: none;
+    }
+    .vector-sticker-item.selected {
+      z-index: 10;
+      outline: 1.5px dashed #1d4ed8;
+      border-radius: 4px;
+    }
+    .sticker-resize-handle {
+      display: none;
+      position: absolute;
+      right: -6px;
+      bottom: -6px;
+      width: 12px;
+      height: 12px;
+      background: #1d4ed8;
+      border: 1.5px solid #ffffff;
+      border-radius: 2px;
+      cursor: nwse-resize;
+      touch-action: none;
+      z-index: 12;
+    }
     .vector-sticker-item.selected .sticker-resize-handle { display: block; }
-    .sticker-del-badge { display: none; position: absolute; top: 100%; left: 50%; transform: translateX(-50%); margin-top: 4px; background: #dc2626; color: #fff; font-size: 11px; padding: 1px 6px; border-radius: 4px; cursor: pointer; white-space: nowrap; z-index: 12; }
+    .sticker-del-badge {
+      display: none;
+      position: absolute;
+      top: 100%;
+      left: 50%;
+      transform: translateX(-50%);
+      margin-top: 4px;
+      background: #dc2626;
+      color: #fff;
+      font-size: 11px;
+      padding: 1px 6px;
+      border-radius: 4px;
+      cursor: pointer;
+      white-space: nowrap;
+      z-index: 12;
+    }
     .vector-sticker-item.selected .sticker-del-badge { display: inline-block; }
 
     .floating-text-box {
@@ -1255,25 +1300,156 @@
       const padPx = getPad015CmPx(zoomRatio);
 
       for (const sItem of stickerItems) {
-        const def = STICKER_DEFS[sItem.key]; if (!def) continue;
+        const def = STICKER_DEFS[sItem.key];
+        if (!def) continue;
         const pos = relToPx(sItem.nx, sItem.ny);
-        const wrap = document.createElement('div'); wrap.className = 'vector-sticker-item' + (sItem.id === selectedStickerId ? ' selected' : '');
-        wrap.style.left = `${pos.x}px`; wrap.style.top = `${pos.y}px`; wrap.appendChild(createStickerSvgElement(def, sItem.stickerScale || 1, zoomRatio));
-        const rh = document.createElement('div'); rh.className = 'sticker-resize-handle'; wrap.appendChild(rh);
-        const del = document.createElement('span'); del.className = 'sticker-del-badge'; del.textContent = '刪除';
+        const wrap = document.createElement('div');
+        wrap.className = 'vector-sticker-item' + (sItem.id === selectedStickerId ? ' selected' : '');
+        wrap.style.left = `${pos.x}px`;
+        wrap.style.top = `${pos.y}px`;
+
+        const svgEl = createStickerSvgElement(def, sItem.stickerScale || 1, zoomRatio);
+        wrap.appendChild(svgEl);
+
+        const rh = document.createElement('div');
+        rh.className = 'sticker-resize-handle';
+        wrap.appendChild(rh);
+
+        const del = document.createElement('span');
+        del.className = 'sticker-del-badge';
+        del.textContent = '刪除';
         del.addEventListener('pointerdown', (e) => e.stopPropagation());
-        del.addEventListener('click', (e) => { e.stopPropagation(); pushUndoState(); stickerItems = stickerItems.filter((x) => x.id !== sItem.id); renderOverlays(true); });
-        wrap.appendChild(del);
-        rh.addEventListener('pointerdown', (e) => { e.stopPropagation(); pushUndoState(); resizingStickerId = sItem.id; stickerResizeStartX = e.clientX; stickerResizeStartY = e.clientY; stickerResizeStartScale = sItem.stickerScale || 1; rh.setPointerCapture(e.pointerId); });
-        rh.addEventListener('pointermove', (e) => { if (resizingStickerId !== sItem.id) return; sItem.stickerScale = Math.min(MAX_STICKER_SCALE, Math.max(MIN_STICKER_SCALE, +(stickerResizeStartScale + Math.max(e.clientX - stickerResizeStartX, e.clientY - stickerResizeStartY) / 90).toFixed(2))); renderOverlays(true); });
-        rh.addEventListener('pointerup', () => { resizingStickerId = null; });
-        wrap.addEventListener('pointerdown', (e) => {
-          if (activeTool === 'hand' || resizingStickerId === sItem.id) return; e.stopPropagation(); selectedStickerId = sItem.id; selectedTextId = null; editingTextId = null; selectedShapeId = null; renderOverlays(true); renderVectorShapes();
-          pushUndoState(); draggingStickerId = sItem.id; const r = overlayLayerEl.getBoundingClientRect(); const cur = relToPx(sItem.nx, sItem.ny);
-          stickerDragOffsetX = e.clientX - r.left - cur.x; stickerDragOffsetY = e.clientY - r.top - cur.y; wrap.setPointerCapture(e.pointerId);
+        del.addEventListener('click', (e) => {
+          e.stopPropagation();
+          pushUndoState();
+          stickerItems = stickerItems.filter((x) => x.id !== sItem.id);
+          if (selectedStickerId === sItem.id) selectedStickerId = null;
+          renderOverlays(true);
         });
-        wrap.addEventListener('pointermove', (e) => { if (draggingStickerId !== sItem.id) return; const r = overlayLayerEl.getBoundingClientRect(); const px = Math.max(0, e.clientX - r.left - stickerDragOffsetX); const py = Math.max(0, e.clientY - r.top - stickerDragOffsetY); const rel = pxToRel(px, py); sItem.nx = rel.nx; sItem.ny = rel.ny; wrap.style.left = `${px}px`; wrap.style.top = `${py}px`; });
-        wrap.addEventListener('pointerup', () => { draggingStickerId = null; });
+        wrap.appendChild(del);
+
+        // 縮放：拖曳中只更新 SVG 尺寸，不重建 DOM
+        let resizeSnapshotPending = false;
+        let resizePointerId = null;
+        rh.addEventListener('pointerdown', (e) => {
+          if (activeTool === 'hand') return;
+          e.stopPropagation();
+          e.preventDefault();
+          selectedStickerId = sItem.id;
+          selectedTextId = null;
+          editingTextId = null;
+          selectedShapeId = null;
+
+          resizingStickerId = sItem.id;
+          resizePointerId = e.pointerId;
+          resizeSnapshotPending = true;
+          stickerResizeStartX = e.clientX;
+          stickerResizeStartY = e.clientY;
+          stickerResizeStartScale = Number(sItem.stickerScale || 1);
+          try { rh.setPointerCapture(e.pointerId); } catch (_) {}
+        });
+
+        rh.addEventListener('pointermove', (e) => {
+          if (resizingStickerId !== sItem.id) return;
+          const dx = e.clientX - stickerResizeStartX;
+          const dy = e.clientY - stickerResizeStartY;
+          if (resizeSnapshotPending && Math.hypot(dx, dy) > 2) {
+            pushUndoState();
+            resizeSnapshotPending = false;
+          }
+          const delta = Math.max(dx, dy) / 90;
+          const nextScale = Math.min(
+            MAX_STICKER_SCALE,
+            Math.max(MIN_STICKER_SCALE, +(stickerResizeStartScale + delta).toFixed(2))
+          );
+          sItem.stickerScale = nextScale;
+
+          const eff = nextScale * getZoomRatio();
+          const baseH = Math.max(12, Math.round(68 * eff));
+          svgEl.setAttribute('height', String(baseH));
+          svgEl.setAttribute(
+            'width',
+            String(def.shape === 'oval' ? Math.max(20, Math.round(baseH * 1.56)) : baseH)
+          );
+        });
+
+        const finishStickerResize = (e) => {
+          if (resizingStickerId !== sItem.id) return;
+          try {
+            const pid = e?.pointerId ?? resizePointerId;
+            if (pid != null && rh.hasPointerCapture?.(pid)) rh.releasePointerCapture(pid);
+          } catch (_) {}
+          resizingStickerId = null;
+          resizePointerId = null;
+          resizeSnapshotPending = false;
+          renderOverlays(true);
+        };
+        rh.addEventListener('pointerup', finishStickerResize);
+        rh.addEventListener('pointercancel', finishStickerResize);
+
+        // 移動：拖曳中只更新 left / top，結束後才同步快照與重繪
+        let dragSnapshotPending = false;
+        let dragPointerId = null;
+        wrap.addEventListener('pointerdown', (e) => {
+          if (activeTool === 'hand' || resizingStickerId === sItem.id || e.target === rh || e.target === del) return;
+          e.stopPropagation();
+          e.preventDefault();
+
+          const wasSelected = selectedStickerId === sItem.id;
+          selectedStickerId = sItem.id;
+          selectedTextId = null;
+          editingTextId = null;
+          selectedShapeId = null;
+          if (!wasSelected) {
+            renderVectorShapes();
+            overlayLayerEl.querySelectorAll('.vector-sticker-item.selected').forEach((el) => {
+              if (el !== wrap) el.classList.remove('selected');
+            });
+            wrap.classList.add('selected');
+          }
+
+          draggingStickerId = sItem.id;
+          dragPointerId = e.pointerId;
+          dragSnapshotPending = true;
+          const r = overlayLayerEl.getBoundingClientRect();
+          const cur = relToPx(sItem.nx, sItem.ny);
+          stickerDragOffsetX = e.clientX - r.left - cur.x;
+          stickerDragOffsetY = e.clientY - r.top - cur.y;
+          try { wrap.setPointerCapture(e.pointerId); } catch (_) {}
+        });
+
+        wrap.addEventListener('pointermove', (e) => {
+          if (draggingStickerId !== sItem.id || resizingStickerId === sItem.id) return;
+          const r = overlayLayerEl.getBoundingClientRect();
+          const cur = relToPx(sItem.nx, sItem.ny);
+          const rawX = e.clientX - r.left - stickerDragOffsetX;
+          const rawY = e.clientY - r.top - stickerDragOffsetY;
+          if (dragSnapshotPending && Math.hypot(rawX - cur.x, rawY - cur.y) > 2) {
+            pushUndoState();
+            dragSnapshotPending = false;
+          }
+          const px = Math.max(0, rawX);
+          const py = Math.max(0, rawY);
+          const rel = pxToRel(px, py);
+          sItem.nx = rel.nx;
+          sItem.ny = rel.ny;
+          wrap.style.left = `${px}px`;
+          wrap.style.top = `${py}px`;
+        });
+
+        const finishStickerDrag = (e) => {
+          if (draggingStickerId !== sItem.id) return;
+          try {
+            const pid = e?.pointerId ?? dragPointerId;
+            if (pid != null && wrap.hasPointerCapture?.(pid)) wrap.releasePointerCapture(pid);
+          } catch (_) {}
+          draggingStickerId = null;
+          dragPointerId = null;
+          dragSnapshotPending = false;
+        };
+        wrap.addEventListener('pointerup', finishStickerDrag);
+        wrap.addEventListener('pointercancel', finishStickerDrag);
+
         overlayLayerEl.appendChild(wrap);
       }
 

@@ -513,6 +513,9 @@
       '#00b050', '#00b0f0', '#0070c0', '#002060', '#7030a0'
     ];
 
+    const CLOUD_ICON_PATH = 'M6.2,17.2 C3.4,17.4 1.6,15.4 2.1,13.1 C1.2,11.1 2.2,8.5 4.4,7.8 C5.5,5.4 8.5,4.5 10.9,5.7 C12.4,4.2 15.2,4.3 16.6,5.9 C19.1,5.3 21.6,6.8 21.9,9.3 C22.9,10.9 22.3,13.3 20.6,14.3 C20.8,16.5 18.8,18.2 16.5,17.8 C15.1,19.3 12.6,19.4 11.1,18.1 C9.6,19.2 7.4,18.9 6.2,17.2 Z';
+    const EXPLOSION_ICON_PATH = 'M12,2.2 L14.1,7.7 L19.6,4.2 L17.3,9.6 L22.6,9.2 L18.2,12.8 L22.2,16.5 L16.7,16.3 L18.5,21.5 L13.8,17.6 L11.5,22.2 L10.6,17.1 L5.6,20.2 L7.9,15.3 L2.2,15.8 L6.6,12.2 L2.1,8.5 L7.9,9.2 L5.3,4.4 L10.4,7.8 Z';
+
     const WORD_SHAPE_CATEGORIES = [
       {
         title: '線條',
@@ -527,7 +530,6 @@
           { id: 'arc_arrow', label: '弧形接點單箭頭', svg: '<path d="M4,20 A15,15 0 0,1 17,7" fill="none" stroke="#1e3a8a" stroke-width="2"/><polygon points="21,4 14,5 19,10" fill="#1e3a8a"/>' },
           { id: 'arc_dbl', label: '弧形接點雙箭頭', svg: '<path d="M6.5,17.5 A13,13 0 0,1 17.5,6.5" fill="none" stroke="#1e3a8a" stroke-width="1.8"/><polygon points="3.5,20.5 9.5,18.5 5.5,14.5" fill="#1e3a8a"/><polygon points="20.5,3.5 14.5,5.5 18.5,9.5" fill="#1e3a8a"/>' },
           { id: 'curve', label: '曲線', svg: '<path d="M2,17 Q7,6 12,12 T22,7" fill="none" stroke="#1e3a8a" stroke-width="2"/>' },
-          { id: 'poly_free', label: '手繪多邊形', svg: '<polygon points="4,19 9,5 19,8 15,20" fill="#dbeafe" stroke="#1e3a8a" stroke-width="1.6"/>' },
           { id: 'pen', label: '徒手畫', svg: '<path d="M3,18 C7,10 10,20 14,11 C17,5 20,12 22,6" fill="none" stroke="#1e3a8a" stroke-width="2"/>' }
         ]
       },
@@ -544,7 +546,8 @@
           { id: 'circle_exact', label: '圓形', svg: '<circle cx="12" cy="12" r="8.5" fill="#dbeafe" stroke="#1e3a8a" stroke-width="1.8"/>' },
           { id: 'circle', label: '橢圓形', svg: '<ellipse cx="12" cy="12" rx="9" ry="6.5" fill="#dbeafe" stroke="#1e3a8a" stroke-width="1.8"/>' },
           { id: 'hexagon', label: '六角形', svg: '<polygon points="7,4 17,4 22,12 17,20 7,20 2,12" fill="#dbeafe" stroke="#1e3a8a" stroke-width="1.8"/>' },
-          { id: 'cloud', label: '雲朵形（10 弧）', svg: '<path d="M5,16.5 A2.5,2.5 0 0,1 4.2,11.8 A3.2,3.2 0 0,1 7.6,8.2 A2.8,2.8 0 0,1 12.2,6.4 A3.5,3.5 0 0,1 17.4,8.6 A2.6,2.6 0 0,1 20.5,12.2 A2.8,2.8 0 0,1 19.6,16.6 A3,3 0 0,1 15.2,18.4 A2.6,2.6 0 0,1 11.4,19 A2.8,2.8 0 0,1 7.4,18.2 A2.4,2.4 0 0,1 5,16.5 Z" fill="#dbeafe" stroke="#1e3a8a" stroke-width="1.5"/>' }
+          { id: 'cloud', label: '雲朵圖', svg: `<path d="${CLOUD_ICON_PATH}" fill="none" stroke="#1e3a8a" stroke-width="1.55" stroke-linejoin="round"/>` },
+          { id: 'explosion', label: '爆炸圖', svg: `<path d="${EXPLOSION_ICON_PATH}" fill="none" stroke="#1e3a8a" stroke-width="1.55" stroke-linejoin="round"/>` }
         ]
       },
       {
@@ -597,7 +600,6 @@
     let activeShapeKind = 'arc_arrow';
     let isDrawing = false;
     let penRelPoints = [];
-    let polyPoints = [];
     let draftVectorShape = null;
     let hasStrokeMoved = false;
     const undoStack = [];
@@ -724,7 +726,6 @@
           btn.innerHTML = `<svg width="20" height="20" viewBox="0 0 24 24">${item.svg}</svg>`;
           btn.addEventListener('click', (e) => {
             e.stopPropagation();
-            polyPoints = [];
             draftVectorShape = null;
             activeShapeKind = item.id;
             renderWordActiveIcon();
@@ -789,19 +790,93 @@
       return { valid: true, d, startAngle: startAng - Math.PI / 2, endAngle: endAng + Math.PI / 2, midX, midY };
     }
 
-    function build10LobeCloudPath(minX, minY, bw, bh) {
-      const pts = [
-        [0.14, 0.72, 0.13, 0.18], [0.11, 0.44, 0.16, 0.22], [0.24, 0.25, 0.14, 0.20],
-        [0.45, 0.15, 0.19, 0.25], [0.69, 0.22, 0.15, 0.21], [0.86, 0.40, 0.14, 0.20],
-        [0.89, 0.68, 0.16, 0.22], [0.71, 0.84, 0.15, 0.20], [0.48, 0.88, 0.13, 0.18],
-        [0.27, 0.83, 0.14, 0.19],
+    // 附圖左側：圓潤多瓣、瓣間帶微內凹弧線的雲朵圖
+    function buildCloudPath(minX, minY, bw, bh) {
+      const cx = minX + bw / 2;
+      const cy = minY + bh / 2;
+      const rx = Math.max(8, bw / 2);
+      const ry = Math.max(6, bh / 2);
+      const lobes = [
+        [0.00, -1.04, 0.24, 0.24],
+        [0.42, -0.96, 0.22, 0.22],
+        [0.78, -0.70, 0.20, 0.22],
+        [0.98, -0.32, 0.18, 0.24],
+        [1.02, 0.12, 0.19, 0.24],
+        [0.86, 0.56, 0.20, 0.22],
+        [0.48, 0.88, 0.22, 0.22],
+        [0.04, 0.96, 0.24, 0.22],
+        [-0.44, 0.90, 0.22, 0.22],
+        [-0.84, 0.62, 0.20, 0.22],
+        [-1.02, 0.20, 0.18, 0.24],
+        [-0.98, -0.26, 0.19, 0.24],
+        [-0.76, -0.68, 0.21, 0.22],
+        [-0.40, -0.95, 0.22, 0.22],
       ];
-      let d = `M ${(minX + bw * pts[0][0]).toFixed(1)} ${(minY + bh * pts[0][1]).toFixed(1)}`;
-      for (let i = 1; i <= pts.length; i++) {
-        const p = pts[i % pts.length];
-        d += ` A ${Math.max(1, bw * p[2]).toFixed(1)} ${Math.max(1, bh * p[3]).toFixed(1)} 0 0 1 ${(minX + bw * p[0]).toFixed(1)} ${(minY + bh * p[1]).toFixed(1)}`;
+      const nodes = lobes.map(([ux, uy, lrx, lry]) => ({
+        x: cx + ux * rx,
+        y: cy + uy * ry,
+        lrx: Math.max(2, lrx * rx),
+        lry: Math.max(2, lry * ry),
+      }));
+
+      let d = `M ${nodes[0].x.toFixed(1)} ${nodes[0].y.toFixed(1)}`;
+      for (let i = 0; i < nodes.length; i++) {
+        const curr = nodes[i];
+        const next = nodes[(i + 1) % nodes.length];
+        const mx = (curr.x + next.x) / 2;
+        const my = (curr.y + next.y) / 2;
+        const outX = mx - cx;
+        const outY = my - cy;
+        const len = Math.max(1, Math.hypot(outX, outY));
+        // 讓相鄰雲朵瓣交界略微向內凹，呈現附圖左側的蓬鬆輪廓
+        const notch = Math.min(curr.lrx, curr.lry) * 0.24;
+        const qx = mx - (outX / len) * notch;
+        const qy = my - (outY / len) * notch;
+        d += ` Q ${qx.toFixed(1)} ${qy.toFixed(1)} ${next.x.toFixed(1)} ${next.y.toFixed(1)}`;
       }
       return d + ' Z';
+    }
+
+    // 附圖右側：不規則多尖角爆炸圖
+    function buildExplosionPath(minX, minY, bw, bh) {
+      const cx = minX + bw / 2;
+      const cy = minY + bh / 2;
+      const rx = Math.max(10, bw / 2);
+      const ry = Math.max(8, bh / 2);
+      const spikes = [
+        { ang: -1.55, tip: 1.06, base: 0.56 },
+        { ang: -1.16, tip: 0.88, base: 0.54 },
+        { ang: -0.78, tip: 1.18, base: 0.58 },
+        { ang: -0.35, tip: 0.86, base: 0.55 },
+        { ang: 0.04,  tip: 1.12, base: 0.56 },
+        { ang: 0.44,  tip: 0.84, base: 0.53 },
+        { ang: 0.86,  tip: 1.04, base: 0.55 },
+        { ang: 1.28,  tip: 0.78, base: 0.52 },
+        { ang: 1.66,  tip: 1.14, base: 0.56 },
+        { ang: 2.04,  tip: 0.82, base: 0.52 },
+        { ang: 2.42,  tip: 0.96, base: 0.54 },
+        { ang: 2.78,  tip: 0.76, base: 0.52 },
+        { ang: 3.14,  tip: 1.10, base: 0.55 },
+        { ang: -2.74, tip: 0.84, base: 0.53 },
+        { ang: -2.35, tip: 1.15, base: 0.57 },
+        { ang: -1.96, tip: 0.86, base: 0.54 },
+      ];
+
+      const pts = [];
+      for (let i = 0; i < spikes.length; i++) {
+        const s = spikes[i];
+        const prev = spikes[(i - 1 + spikes.length) % spikes.length];
+        const next = spikes[(i + 1) % spikes.length];
+        const valley1Ang = prev.ang + (((s.ang - prev.ang + Math.PI * 3) % (Math.PI * 2)) - Math.PI) * 0.52;
+        const valley2Ang = s.ang + (((next.ang - s.ang + Math.PI * 3) % (Math.PI * 2)) - Math.PI) * 0.48;
+        pts.push([cx + Math.cos(valley1Ang) * rx * s.base, cy + Math.sin(valley1Ang) * ry * s.base]);
+        pts.push([cx + Math.cos(s.ang) * rx * s.tip, cy + Math.sin(s.ang) * ry * s.tip]);
+        pts.push([cx + Math.cos(valley2Ang) * rx * s.base, cy + Math.sin(valley2Ang) * ry * s.base]);
+      }
+
+      return pts
+        .map(([x, y], idx) => `${idx === 0 ? 'M' : 'L'} ${x.toFixed(1)} ${y.toFixed(1)}`)
+        .join(' ') + ' Z';
     }
 
     function getShapePivotPx(shape) {
@@ -870,7 +945,7 @@
         vectorShapes = (record.shapes || []).map(cloneVectorShape);
         textItems = (record.texts || []).map((t) => ({ ...t }));
         stickerItems = (record.stickers || []).map((s) => ({ ...s }));
-        selectedShapeId = null; selectedTextId = null; editingTextId = null; selectedStickerId = null; draftVectorShape = null; polyPoints = [];
+        selectedShapeId = null; selectedTextId = null; editingTextId = null; selectedStickerId = null; draftVectorShape = null;
         renderVectorShapes(); renderOverlays(true);
         const img = new Image();
         img.onload = () => {
@@ -891,7 +966,7 @@
       pushUndoState();
       drawCtx.clearRect(0, 0, drawCanvas.width, drawCanvas.height);
       vectorShapes = []; textItems = []; stickerItems = [];
-      selectedShapeId = null; selectedTextId = null; editingTextId = null; selectedStickerId = null; draftVectorShape = null; polyPoints = [];
+      selectedShapeId = null; selectedTextId = null; editingTextId = null; selectedStickerId = null; draftVectorShape = null;
       renderVectorShapes(); renderOverlays(true);
     });
 
@@ -955,9 +1030,9 @@
       const lineStyle = shape.lineStyle || 'solid';
       const kind = shape.shapeKind || 'arc_arrow';
 
-      if ((kind === 'pen' || kind === 'poly_free') && Array.isArray(shape.points) && shape.points.length > 0) {
+      if (kind === 'pen' && Array.isArray(shape.points) && shape.points.length > 0) {
         const pts = shape.points.map((pt) => [pt.nx * w, pt.ny * h]);
-        const d = pts.map(([px, py], i) => `${i === 0 ? 'M' : 'L'} ${px.toFixed(1)} ${py.toFixed(1)}`).join(' ') + (kind === 'poly_free' && pts.length >= 3 ? ' Z' : '');
+        const d = pts.map(([px, py], i) => `${i === 0 ? 'M' : 'L'} ${px.toFixed(1)} ${py.toFixed(1)}`).join(' ');
         if (includeHandles) {
           const hit = document.createElementNS(SVG_NS, 'path'); hit.setAttribute('d', d); hit.setAttribute('fill', 'none'); hit.setAttribute('stroke', 'transparent'); hit.setAttribute('stroke-width', Math.max(18, strokeWidth + 14)); g.appendChild(hit);
         }
@@ -1017,7 +1092,9 @@
           const pts = Array.from({ length: 6 }, (_, i) => { const ang = (i * Math.PI * 2) / 6; return [cx + rx * Math.cos(ang), cy + ry * Math.sin(ang)]; });
           appendPolygonPoints(g, pts, color, strokeWidth, lineStyle);
         } else if (kind === 'cloud') {
-          const path = document.createElementNS(SVG_NS, 'path'); path.setAttribute('d', build10LobeCloudPath(minX, minY, bw, bh)); path.setAttribute('fill', 'none'); applyStrokeStyle(path, color, strokeWidth, lineStyle); path.setAttribute('stroke-linejoin', 'round'); g.appendChild(path);
+          const path = document.createElementNS(SVG_NS, 'path'); path.setAttribute('d', buildCloudPath(minX, minY, bw, bh)); path.setAttribute('fill', 'none'); applyStrokeStyle(path, color, strokeWidth, lineStyle); path.setAttribute('stroke-linejoin', 'round'); g.appendChild(path);
+        } else if (kind === 'explosion') {
+          const path = document.createElementNS(SVG_NS, 'path'); path.setAttribute('d', buildExplosionPath(minX, minY, bw, bh)); path.setAttribute('fill', 'none'); applyStrokeStyle(path, color, strokeWidth, lineStyle); path.setAttribute('stroke-linejoin', 'round'); g.appendChild(path);
         }
       }
 
@@ -1592,12 +1669,6 @@
       if (activeTool !== 'shape') return;
       const { x, y } = getStackCoords(e, vectorDrawLayerEl); const rel = pxToRel(x, y);
       const lineWidth = Number(lineWidthSelect?.value || 5), lineStyle = lineStyleSelect?.value || 'solid', color = colorInput?.value || '#ff0000';
-      if (activeShapeKind === 'poly_free') {
-        if (polyPoints.length === 0) pushUndoState();
-        polyPoints.push({ nx: rel.nx, ny: rel.ny });
-        draftVectorShape = { id: 'draft', shapeKind: 'poly_free', points: polyPoints, lineWidth, lineStyle, color, shapeScale: defaultShapeScale, rotationDeg: defaultShapeRotation };
-        renderVectorShapes(); return;
-      }
       pushUndoState(); isDrawing = true; hasStrokeMoved = false; selectedShapeId = null; vectorDrawLayerEl.setPointerCapture(e.pointerId);
       if (activeShapeKind === 'pen') { penRelPoints = [{ nx: rel.nx, ny: rel.ny }]; draftVectorShape = { id: 'draft', shapeKind: 'pen', points: penRelPoints, lineWidth, lineStyle, color, shapeScale: defaultShapeScale, rotationDeg: defaultShapeRotation }; }
       else { draftVectorShape = { id: 'draft', shapeKind: activeShapeKind, nx1: rel.nx, ny1: rel.ny, nx2: rel.nx, ny2: rel.ny, lineWidth, lineStyle, color, shapeScale: defaultShapeScale, rotationDeg: defaultShapeRotation, arcBulge: defaultArcBulge }; }
@@ -1612,14 +1683,8 @@
       renderVectorShapes();
     });
 
-    vectorDrawLayerEl.addEventListener('dblclick', () => {
-      if (activeShapeKind === 'poly_free' && polyPoints.length >= 3) {
-        const finalized = cloneVectorShape(draftVectorShape); finalized.id = `vec_${Date.now()}`; vectorShapes.push(finalized); selectedShapeId = finalized.id; polyPoints = []; draftVectorShape = null; renderVectorShapes();
-      }
-    });
-
     function finishVectorDrawing(e) {
-      if (!isDrawing || activeShapeKind === 'poly_free') return;
+      if (!isDrawing) return;
       isDrawing = false;
       if (hasStrokeMoved && draftVectorShape) { const finalized = cloneVectorShape(draftVectorShape); finalized.id = `vec_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`; vectorShapes.push(finalized); selectedShapeId = finalized.id; }
       else if (undoStack.length > 0) { undoStack.pop(); updateUndoButton(); }

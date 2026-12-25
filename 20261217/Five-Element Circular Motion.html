@@ -513,8 +513,22 @@
       '#00b050', '#00b0f0', '#0070c0', '#002060', '#7030a0'
     ];
 
-    const CLOUD_ICON_PATH = 'M5.6,17.4 C2.5,17.6 1.0,15.0 2.3,12.5 C1.0,10.0 2.7,6.7 5.8,6.5 C7.3,3.7 11.2,3.1 13.5,5.3 C15.8,3.2 19.7,3.9 21.0,6.8 C23.3,7.9 23.6,11.4 21.6,13.4 C22.5,15.9 20.6,18.2 17.8,17.8 C15.9,19.9 12.6,20.0 10.7,18.3 C8.8,19.6 6.5,19.1 5.6,17.4 Z';
-    const EXPLOSION_ICON_PATH = 'M12,2.2 L14.1,7.7 L19.6,4.2 L17.3,9.6 L22.6,9.2 L18.2,12.8 L22.2,16.5 L16.7,16.3 L18.5,21.5 L13.8,17.6 L11.5,22.2 L10.6,17.1 L5.6,20.2 L7.9,15.3 L2.2,15.8 L6.6,12.2 L2.1,8.5 L7.9,9.2 L5.3,4.4 L10.4,7.8 Z';
+    // 依附圖（image_0cecbe.png）繪製：圓弧重疊＋瓣間自然內凹的雲朵圖
+    const CLOUD_ICON_PATH =
+      'M 6.0 17.6 A 3.4 3.4 0 0 1 2.9 12.8 ' +
+      'A 4.2 4.2 0 0 1 5.6 7.4 ' +
+      'A 5.0 4.6 0 0 1 11.4 5.5 ' +
+      'A 4.3 4.0 0 0 1 16.4 5.8 ' +
+      'A 4.8 4.4 0 0 1 21.1 9.8 ' +
+      'A 3.6 3.6 0 0 1 21.3 15.6 ' +
+      'A 3.7 3.5 0 0 1 16.5 18.4 ' +
+      'A 4.4 3.6 0 0 1 11.1 18.6 ' +
+      'A 3.6 3.3 0 0 1 6.0 17.6';
+
+    const EXPLOSION_ICON_PATH =
+      'M12,2.2 L14.1,7.7 L19.6,4.2 L17.3,9.6 L22.6,9.2 L18.2,12.8 L22.2,16.5 ' +
+      'L16.7,16.3 L18.5,21.5 L13.8,17.6 L11.5,22.2 L10.6,17.1 L5.6,20.2 L7.9,15.3 ' +
+      'L2.2,15.8 L6.6,12.2 L2.1,8.5 L7.9,9.2 L5.3,4.4 L10.4,7.8 Z';
 
     const WORD_SHAPE_CATEGORIES = [
       {
@@ -546,7 +560,7 @@
           { id: 'circle_exact', label: '圓形', svg: '<circle cx="12" cy="12" r="8.5" fill="#dbeafe" stroke="#1e3a8a" stroke-width="1.8"/>' },
           { id: 'circle', label: '橢圓形', svg: '<ellipse cx="12" cy="12" rx="9" ry="6.5" fill="#dbeafe" stroke="#1e3a8a" stroke-width="1.8"/>' },
           { id: 'hexagon', label: '六角形', svg: '<polygon points="7,4 17,4 22,12 17,20 7,20 2,12" fill="#dbeafe" stroke="#1e3a8a" stroke-width="1.8"/>' },
-          { id: 'cloud', label: '雲朵圖', svg: `<path d="${CLOUD_ICON_PATH}" fill="none" stroke="#1e3a8a" stroke-width="1.55" stroke-linejoin="round"/>` },
+          { id: 'cloud', label: '雲朵圖', svg: `<path d="${CLOUD_ICON_PATH}" fill="none" stroke="#1e3a8a" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round"/>` },
           { id: 'explosion', label: '爆炸圖', svg: `<path d="${EXPLOSION_ICON_PATH}" fill="none" stroke="#1e3a8a" stroke-width="1.55" stroke-linejoin="round"/>` }
         ]
       },
@@ -790,50 +804,50 @@
       return { valid: true, d, startAngle: startAng - Math.PI / 2, endAngle: endAng + Math.PI / 2, midX, midY };
     }
 
-    // 蓬鬆雲朵：弧度較大、大小不一，交界處帶明顯內凹（避免過於平坦）
+    // 依附圖（image_0cecbe.png）繪製：多段圓弧重疊、弧度大小不一、瓣間帶明顯內凹收尾
     function buildCloudPath(minX, minY, bw, bh) {
       const cx = minX + bw / 2;
       const cy = minY + bh / 2;
-      const rx = Math.max(10, bw / 2);
-      const ry = Math.max(8, bh / 2);
+      const sx = Math.max(12, bw) / 24;
+      const sy = Math.max(10, bh) / 24;
+      const p = (x, y) => [cx + (x - 12) * sx, cy + (y - 12) * sy];
+      const r = (rx, ry) => [Math.max(1, rx * sx), Math.max(1, ry * sy)];
 
-      const lobes = [
-        { ang: -1.56, rScale: 1.18, notch: 0.34 },
-        { ang: -0.96, rScale: 1.02, notch: 0.24 },
-        { ang: -0.32, rScale: 1.22, notch: 0.38 },
-        { ang: 0.28,  rScale: 0.96, notch: 0.26 },
-        { ang: 0.90,  rScale: 1.16, notch: 0.35 },
-        { ang: 1.54,  rScale: 0.92, notch: 0.25 },
-        { ang: 2.18,  rScale: 1.20, notch: 0.36 },
-        { ang: 2.78,  rScale: 0.98, notch: 0.26 },
-        { ang: -2.86, rScale: 1.14, notch: 0.33 },
-        { ang: -2.22, rScale: 0.95, notch: 0.24 },
+      const segments = [
+        { from: [6.0, 17.6], rx: 3.4, ry: 3.4, rot: 0, large: 0, sweep: 1, to: [2.9, 12.8], tuck: 0.20 },
+        { from: [2.9, 12.8], rx: 4.2, ry: 4.2, rot: 0, large: 0, sweep: 1, to: [5.6, 7.4],  tuck: 0.16 },
+        { from: [5.6, 7.4],  rx: 5.0, ry: 4.6, rot: 0, large: 0, sweep: 1, to: [11.4, 5.5], tuck: 0.18 },
+        { from: [11.4, 5.5], rx: 4.3, ry: 4.0, rot: 0, large: 0, sweep: 1, to: [16.4, 5.8], tuck: 0.14 },
+        { from: [16.4, 5.8], rx: 4.8, ry: 4.4, rot: 0, large: 0, sweep: 1, to: [21.1, 9.8], tuck: 0.17 },
+        { from: [21.1, 9.8], rx: 3.6, ry: 3.6, rot: 0, large: 0, sweep: 1, to: [21.3, 15.6], tuck: 0.22 },
+        { from: [21.3, 15.6],rx: 3.7, ry: 3.5, rot: 0, large: 0, sweep: 1, to: [16.5, 18.4], tuck: 0.18 },
+        { from: [16.5, 18.4],rx: 4.4, ry: 3.6, rot: 0, large: 0, sweep: 1, to: [11.1, 18.6], tuck: 0.22 },
+        { from: [11.1, 18.6],rx: 3.6, ry: 3.3, rot: 0, large: 0, sweep: 1, to: [6.0, 17.6],  tuck: 0.16 },
       ];
 
-      const pts = lobes.map((l) => ({
-        x: cx + Math.cos(l.ang) * rx * l.rScale,
-        y: cy + Math.sin(l.ang) * ry * l.rScale,
-        notch: l.notch,
-      }));
+      let d = '';
+      for (let i = 0; i < segments.length; i++) {
+        const seg = segments[i];
+        const [x0, y0] = p(seg.from[0], seg.from[1]);
+        const [x1, y1] = p(seg.to[0], seg.to[1]);
+        const [arx, ary] = r(seg.rx, seg.ry);
+        d += `M ${x0.toFixed(1)} ${y0.toFixed(1)} A ${arx.toFixed(1)} ${ary.toFixed(1)} ${seg.rot} ${seg.large} ${seg.sweep} ${x1.toFixed(1)} ${y1.toFixed(1)} `;
 
-      let d = `M ${pts[0].x.toFixed(1)} ${pts[0].y.toFixed(1)}`;
-      for (let i = 0; i < pts.length; i++) {
-        const curr = pts[i];
-        const next = pts[(i + 1) % pts.length];
-        const mx = (curr.x + next.x) / 2;
-        const my = (curr.y + next.y) / 2;
-        const vx = mx - cx;
-        const vy = my - cy;
-        const notchRatio = (curr.notch + next.notch) * 0.5;
-        // 向內凹陷控制點，使每個雲朵瓣的弧度更飽滿、立體
-        const qx = mx - vx * notchRatio;
-        const qy = my - vy * notchRatio;
-        d += ` Q ${qx.toFixed(1)} ${qy.toFixed(1)} ${next.x.toFixed(1)} ${next.y.toFixed(1)}`;
+        // 在相鄰圓弧交界處加上一小段向內凹的收尾折線/微弧，重現附圖的雲朵咬合感
+        const next = segments[(i + 1) % segments.length];
+        const [nx, ny] = p(next.from[0], next.from[1]);
+        const vx = cx - x1;
+        const vy = cy - y1;
+        const tx = nx - x1;
+        const ty = ny - y1;
+        const cxTuck = x1 + vx * seg.tuck + tx * 0.28;
+        const cyTuck = y1 + vy * seg.tuck + ty * 0.28;
+        d += `Q ${cxTuck.toFixed(1)} ${cyTuck.toFixed(1)} ${nx.toFixed(1)} ${ny.toFixed(1)} `;
       }
-      return d + ' Z';
+      return d.trim();
     }
 
-    // 附圖右側：不規則多尖角爆炸圖
+    // 爆炸圖：不規則多尖角放射框
     function buildExplosionPath(minX, minY, bw, bh) {
       const cx = minX + bw / 2;
       const cy = minY + bh / 2;
@@ -1088,7 +1102,7 @@
           const pts = Array.from({ length: 6 }, (_, i) => { const ang = (i * Math.PI * 2) / 6; return [cx + rx * Math.cos(ang), cy + ry * Math.sin(ang)]; });
           appendPolygonPoints(g, pts, color, strokeWidth, lineStyle);
         } else if (kind === 'cloud') {
-          const path = document.createElementNS(SVG_NS, 'path'); path.setAttribute('d', buildCloudPath(minX, minY, bw, bh)); path.setAttribute('fill', 'none'); applyStrokeStyle(path, color, strokeWidth, lineStyle); path.setAttribute('stroke-linejoin', 'round'); g.appendChild(path);
+          const path = document.createElementNS(SVG_NS, 'path'); path.setAttribute('d', buildCloudPath(minX, minY, bw, bh)); path.setAttribute('fill', 'none'); applyStrokeStyle(path, color, strokeWidth, lineStyle); path.setAttribute('stroke-linecap', 'round'); path.setAttribute('stroke-linejoin', 'round'); g.appendChild(path);
         } else if (kind === 'explosion') {
           const path = document.createElementNS(SVG_NS, 'path'); path.setAttribute('d', buildExplosionPath(minX, minY, bw, bh)); path.setAttribute('fill', 'none'); applyStrokeStyle(path, color, strokeWidth, lineStyle); path.setAttribute('stroke-linejoin', 'round'); g.appendChild(path);
         }

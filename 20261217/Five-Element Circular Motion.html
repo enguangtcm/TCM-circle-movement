@@ -833,7 +833,6 @@
         const [arx, ary] = r(seg.rx, seg.ry);
         d += `M ${x0.toFixed(1)} ${y0.toFixed(1)} A ${arx.toFixed(1)} ${ary.toFixed(1)} ${seg.rot} ${seg.large} ${seg.sweep} ${x1.toFixed(1)} ${y1.toFixed(1)} `;
 
-        // 在相鄰圓弧交界處加上一小段向內凹的收尾折線/微弧，重現附圖的雲朵咬合感
         const next = segments[(i + 1) % segments.length];
         const [nx, ny] = p(next.from[0], next.from[1]);
         const vx = cx - x1;
@@ -1842,7 +1841,7 @@
       drawWatermark(ctx, w, h, zoomRatio);
 
       const link = document.createElement('a');
-      link.download = `TCM中醫之五行圓運動_${formatFilenameTimestamp()}.png`;
+      link.download = `TCM 中醫之五行圓運動_${formatFilenameTimestamp()}.png`;
       link.href = exp.toDataURL('image/png');
       link.click();
     }

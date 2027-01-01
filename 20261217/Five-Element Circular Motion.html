@@ -490,6 +490,7 @@
     const MIN_STICKER_SCALE = 0.3;
     const MAX_STICKER_SCALE = 3.0;
     const DEFAULT_ARC_BULGE = 0.55;
+    const TOOLBAR_STICKER_SCALE = 0.42; // 約為原本 0.32 的 1.3 倍
 
     const THEME_BASE_COLORS = [
       '#ffffff', '#000000', '#eeece1', '#1f497d', '#4f81bd',
@@ -599,7 +600,6 @@
       qingzhi_kong: { key: 'qingzhi_kong', label: '恐', shape: 'circle', fill: '#1e293b', textColor: '#ffffff' },
       qingzhi_jing: { key: 'qingzhi_jing', label: '驚', shape: 'circle', fill: '#8b5cf6', textColor: '#ffffff' },
 
-      // 內因群組（依附圖：圓形／橢圓形＋相關色彩）
       neiyin_buzu: { key: 'neiyin_buzu', label: '不足', shape: 'oval', fill: '#e0f2fe', stroke: '#0284c7', textColor: '#0369a1' },
       neiyin_tuo: { key: 'neiyin_tuo', label: '脫', shape: 'circle', fill: '#f1f5f9', stroke: '#475569', textColor: '#1e293b' },
       neiyin_xian: { key: 'neiyin_xian', label: '陷', shape: 'circle', fill: '#dbeafe', stroke: '#2563eb', textColor: '#1d4ed8' },
@@ -626,7 +626,7 @@
       { name: '外因', defaultCollapsed: true, keys: ['wind', 'fire_waiyin_a', 'summer', 'damp', 'dry', 'bacteria', 'virus'] },
       {
         name: '內因',
-        defaultCollapsed: false,
+        defaultCollapsed: true,
         keys: [
           'neiyin_buzu', 'neiyin_tuo', 'neiyin_xian', 'neiyin_xu',
           'neiyin_taiguo', 'neiyin_bi', 'neiyin_ni', 'neiyin_shi', 'neiyin_zhong', 'neiyin_zhang', 'neiyin_yu', 'neiyin_zhi', 'neiyin_yu_men',
@@ -738,7 +738,7 @@
     function renderWordActiveIcon() {
       if (!wordActiveIcon) return;
       const def = WORD_SHAPE_MAP[activeShapeKind] || WORD_SHAPE_MAP.arc_arrow;
-      wordActiveIcon.innerHTML = `<svg width="16" height="16" viewBox="0 0 24 24" style="vertical-align:middle;">${def.svg}</svg>`;
+      wordActiveIcon.innerHTML = `<svg width="21" height="21" viewBox="0 0 24 24" style="vertical-align:middle;">${def.svg}</svg>`;
     }
 
     function updateWordShapeSelectionUI() {
@@ -1407,7 +1407,7 @@
         const box = document.createElement('div'); box.className = 'sticker-group-items';
         group.keys.forEach((key) => {
           const def = STICKER_DEFS[key]; if (!def) return;
-          const btn = document.createElement('button'); btn.type = 'button'; btn.className = 'sticker-btn'; btn.title = `${group.name}：${def.label}`; btn.appendChild(createStickerSvgElement(def, 0.32, 1));
+          const btn = document.createElement('button'); btn.type = 'button'; btn.className = 'sticker-btn'; btn.title = `${group.name}：${def.label}`; btn.appendChild(createStickerSvgElement(def, TOOLBAR_STICKER_SCALE, 1));
           btn.addEventListener('click', () => { pushUndoState(); const rel = pxToRel((viewerContainerEl?.scrollLeft || 0) + 28, (viewerContainerEl?.scrollTop || 0) + 28); const item = { id: `st_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`, key, nx: rel.nx, ny: rel.ny, stickerScale: 1.0 }; stickerItems.push(item); selectedStickerId = item.id; selectedTextId = null; editingTextId = null; selectedShapeId = null; renderOverlays(true); renderVectorShapes(); });
           box.appendChild(btn);
         });

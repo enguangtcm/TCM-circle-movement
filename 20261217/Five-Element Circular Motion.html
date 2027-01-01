@@ -286,7 +286,6 @@
     #overlay-layer.text-placing { pointer-events: auto; cursor: crosshair; z-index: 8; }
     #text-draft-marquee { display: none; position: absolute; border: 1.5px dashed #1d4ed8; background: rgba(29, 78, 216, 0.12); pointer-events: none; z-index: 8; }
 
-    /* 向量貼紙：提高堆疊順序避免被向量層截走，內部 SVG 禁用 pointer-events */
     .vector-sticker-item {
       position: absolute;
       cursor: move;
@@ -513,7 +512,6 @@
       '#00b050', '#00b0f0', '#0070c0', '#002060', '#7030a0'
     ];
 
-    // 依附圖（image_0cecbe.png）繪製：圓弧重疊＋瓣間自然內凹的雲朵圖
     const CLOUD_ICON_PATH =
       'M 6.0 17.6 A 3.4 3.4 0 0 1 2.9 12.8 ' +
       'A 4.2 4.2 0 0 1 5.6 7.4 ' +
@@ -585,6 +583,7 @@
       earth: { key: 'earth', label: '土', shape: 'ring', fill: 'none', stroke: '#f5b800', textColor: '#f5b800' },
       metal: { key: 'metal', label: '金', shape: 'ring', fill: 'none', stroke: '#b3b3b3', textColor: '#b3b3b3' },
       water: { key: 'water', label: '水', shape: 'ring', fill: 'none', stroke: '#000000', textColor: '#000000' },
+
       wind: { key: 'wind', label: '風', shape: 'circle', fill: '#00f0ff', textColor: '#ffffff' },
       fire_waiyin_a: { key: 'fire_waiyin_a', label: '火', shape: 'circle', fill: '#ff0000', textColor: '#ffffff' },
       summer: { key: 'summer', label: '暑', shape: 'circle', fill: '#ff00ff', textColor: '#ffffff' },
@@ -592,17 +591,48 @@
       dry: { key: 'dry', label: '燥', shape: 'circle', fill: '#a6a6a6', textColor: '#ffffff' },
       bacteria: { key: 'bacteria', label: '細菌', shape: 'oval', fill: 'none', stroke: '#000000', textColor: '#000000' },
       virus: { key: 'virus', label: '病毒', shape: 'oval', fill: 'none', stroke: '#000000', textColor: '#000000' },
+
       qingzhi_nu: { key: 'qingzhi_nu', label: '怒', shape: 'circle', fill: '#e11d48', textColor: '#ffffff' },
       qingzhi_xi: { key: 'qingzhi_xi', label: '喜', shape: 'circle', fill: '#f59e0b', textColor: '#ffffff' },
       qingzhi_si: { key: 'qingzhi_si', label: '思', shape: 'circle', fill: '#10b981', textColor: '#ffffff' },
       qingzhi_bei: { key: 'qingzhi_bei', label: '悲', shape: 'circle', fill: '#3b82f6', textColor: '#ffffff' },
       qingzhi_kong: { key: 'qingzhi_kong', label: '恐', shape: 'circle', fill: '#1e293b', textColor: '#ffffff' },
-      qingzhi_jing: { key: 'qingzhi_jing', label: '驚', shape: 'circle', fill: '#8b5cf6', textColor: '#ffffff' }
+      qingzhi_jing: { key: 'qingzhi_jing', label: '驚', shape: 'circle', fill: '#8b5cf6', textColor: '#ffffff' },
+
+      // 內因群組（依附圖：圓形／橢圓形＋相關色彩）
+      neiyin_buzu: { key: 'neiyin_buzu', label: '不足', shape: 'oval', fill: '#e0f2fe', stroke: '#0284c7', textColor: '#0369a1' },
+      neiyin_tuo: { key: 'neiyin_tuo', label: '脫', shape: 'circle', fill: '#f1f5f9', stroke: '#475569', textColor: '#1e293b' },
+      neiyin_xian: { key: 'neiyin_xian', label: '陷', shape: 'circle', fill: '#dbeafe', stroke: '#2563eb', textColor: '#1d4ed8' },
+      neiyin_xu: { key: 'neiyin_xu', label: '虛', shape: 'circle', fill: '#fef3c7', stroke: '#d97706', textColor: '#b45309' },
+
+      neiyin_taiguo: { key: 'neiyin_taiguo', label: '太過', shape: 'oval', fill: '#fee2e2', stroke: '#dc2626', textColor: '#991b1b' },
+      neiyin_bi: { key: 'neiyin_bi', label: '閉', shape: 'circle', fill: '#334155', stroke: '#0f172a', textColor: '#ffffff' },
+      neiyin_ni: { key: 'neiyin_ni', label: '逆', shape: 'circle', fill: '#ea580c', stroke: '#9a3412', textColor: '#ffffff' },
+      neiyin_shi: { key: 'neiyin_shi', label: '實', shape: 'circle', fill: '#dc2626', stroke: '#991b1b', textColor: '#ffffff' },
+      neiyin_zhong: { key: 'neiyin_zhong', label: '腫', shape: 'circle', fill: '#f97316', stroke: '#c2410c', textColor: '#ffffff' },
+      neiyin_zhang: { key: 'neiyin_zhang', label: '脹', shape: 'circle', fill: '#eab308', stroke: '#a16207', textColor: '#1e293b' },
+      neiyin_yu: { key: 'neiyin_yu', label: '瘀', shape: 'circle', fill: '#7f1d1d', stroke: '#450a0a', textColor: '#ffffff' },
+      neiyin_zhi: { key: 'neiyin_zhi', label: '滯', shape: 'circle', fill: '#0d9488', stroke: '#115e59', textColor: '#ffffff' },
+      neiyin_yu_men: { key: 'neiyin_yu_men', label: '鬱', shape: 'circle', fill: '#4f46e5', stroke: '#3730a3', textColor: '#ffffff' },
+
+      neiyin_xuexu: { key: 'neiyin_xuexu', label: '血虛', shape: 'oval', fill: '#fce7f3', stroke: '#db2777', textColor: '#9d174d' },
+      neiyin_xueyu: { key: 'neiyin_xueyu', label: '血瘀', shape: 'oval', fill: '#4c0519', stroke: '#881337', textColor: '#ffe4e6' },
+      neiyin_chuxue: { key: 'neiyin_chuxue', label: '出血', shape: 'oval', fill: '#b91c1c', stroke: '#7f1d1d', textColor: '#ffffff' },
+      neiyin_zhengjiajiju: { key: 'neiyin_zhengjiajiju', label: '癥瘕積聚', shape: 'oval_wide', fill: '#3b0764', stroke: '#6b21a8', textColor: '#f3e8ff' }
     };
 
     const STICKER_GROUP_LIST = [
       { name: '五行', defaultCollapsed: true, keys: ['wood', 'fire_wuxing', 'earth', 'metal', 'water'] },
       { name: '外因', defaultCollapsed: true, keys: ['wind', 'fire_waiyin_a', 'summer', 'damp', 'dry', 'bacteria', 'virus'] },
+      {
+        name: '內因',
+        defaultCollapsed: false,
+        keys: [
+          'neiyin_buzu', 'neiyin_tuo', 'neiyin_xian', 'neiyin_xu',
+          'neiyin_taiguo', 'neiyin_bi', 'neiyin_ni', 'neiyin_shi', 'neiyin_zhong', 'neiyin_zhang', 'neiyin_yu', 'neiyin_zhi', 'neiyin_yu_men',
+          'neiyin_xuexu', 'neiyin_xueyu', 'neiyin_chuxue', 'neiyin_zhengjiajiju'
+        ]
+      },
       { name: '情志', defaultCollapsed: true, keys: ['qingzhi_nu', 'qingzhi_xi', 'qingzhi_si', 'qingzhi_bei', 'qingzhi_kong', 'qingzhi_jing'] }
     ];
 
@@ -804,7 +834,6 @@
       return { valid: true, d, startAngle: startAng - Math.PI / 2, endAngle: endAng + Math.PI / 2, midX, midY };
     }
 
-    // 依附圖（image_0cecbe.png）繪製：多段圓弧重疊、弧度大小不一、瓣間帶明顯內凹收尾
     function buildCloudPath(minX, minY, bw, bh) {
       const cx = minX + bw / 2;
       const cy = minY + bh / 2;
@@ -846,7 +875,6 @@
       return d.trim();
     }
 
-    // 爆炸圖：不規則多尖角放射框
     function buildExplosionPath(minX, minY, bw, bh) {
       const cx = minX + bw / 2;
       const cy = minY + bh / 2;
@@ -1307,32 +1335,64 @@
       setSelectedColor('#ff0000');
     }
 
-    function createStickerSvgElement(def, itemScale = 1, zoomRatio = getZoomRatio()) {
-      const svg = document.createElementNS(SVG_NS, 'svg');
+    function getStickerDimensions(def, itemScale = 1, zoomRatio = getZoomRatio()) {
       const eff = itemScale * zoomRatio;
       const baseH = Math.max(12, Math.round(68 * eff));
-
+      if (def.shape === 'oval_wide') {
+        return { width: Math.max(36, Math.round(baseH * 2.55)), height: baseH };
+      }
       if (def.shape === 'oval') {
-        const width = Math.max(20, Math.round(baseH * 1.56));
-        svg.setAttribute('viewBox', '0 0 150 96');
-        svg.setAttribute('width', width);
-        svg.setAttribute('height', baseH);
+        return { width: Math.max(24, Math.round(baseH * 1.62)), height: baseH };
+      }
+      return { width: baseH, height: baseH };
+    }
+
+    function createStickerSvgElement(def, itemScale = 1, zoomRatio = getZoomRatio()) {
+      const svg = document.createElementNS(SVG_NS, 'svg');
+      const { width, height } = getStickerDimensions(def, itemScale, zoomRatio);
+
+      if (def.shape === 'oval_wide') {
+        svg.setAttribute('viewBox', '0 0 260 96');
+        svg.setAttribute('width', String(width));
+        svg.setAttribute('height', String(height));
         const ellipse = document.createElementNS(SVG_NS, 'ellipse');
-        ellipse.setAttribute('cx', '75'); ellipse.setAttribute('cy', '48'); ellipse.setAttribute('rx', '69'); ellipse.setAttribute('ry', '41');
+        ellipse.setAttribute('cx', '130'); ellipse.setAttribute('cy', '48'); ellipse.setAttribute('rx', '123'); ellipse.setAttribute('ry', '41');
         ellipse.setAttribute('fill', def.fill || 'none');
         if (def.stroke) { ellipse.setAttribute('stroke', def.stroke); ellipse.setAttribute('stroke-width', '6.5'); }
         svg.appendChild(ellipse);
         const t = document.createElementNS(SVG_NS, 'text');
-        t.setAttribute('x', '75'); t.setAttribute('y', '50'); t.setAttribute('text-anchor', 'middle'); t.setAttribute('dominant-baseline', 'central');
+        t.setAttribute('x', '130'); t.setAttribute('y', '50'); t.setAttribute('text-anchor', 'middle'); t.setAttribute('dominant-baseline', 'central');
+        t.setAttribute('fill', def.textColor); t.setAttribute('font-size', '44'); t.setAttribute('font-weight', 'bold'); t.setAttribute('font-family', FONT_FAMILY);
+        t.textContent = def.label; svg.appendChild(t);
+        return svg;
+      }
+
+      if (def.shape === 'oval') {
+        svg.setAttribute('viewBox', '0 0 156 96');
+        svg.setAttribute('width', String(width));
+        svg.setAttribute('height', String(height));
+        const ellipse = document.createElementNS(SVG_NS, 'ellipse');
+        ellipse.setAttribute('cx', '78'); ellipse.setAttribute('cy', '48'); ellipse.setAttribute('rx', '72'); ellipse.setAttribute('ry', '41');
+        ellipse.setAttribute('fill', def.fill || 'none');
+        if (def.stroke) { ellipse.setAttribute('stroke', def.stroke); ellipse.setAttribute('stroke-width', '6.5'); }
+        svg.appendChild(ellipse);
+        const t = document.createElementNS(SVG_NS, 'text');
+        t.setAttribute('x', '78'); t.setAttribute('y', '50'); t.setAttribute('text-anchor', 'middle'); t.setAttribute('dominant-baseline', 'central');
         t.setAttribute('fill', def.textColor); t.setAttribute('font-size', '46'); t.setAttribute('font-weight', 'bold'); t.setAttribute('font-family', FONT_FAMILY);
         t.textContent = def.label; svg.appendChild(t);
         return svg;
       }
 
-      svg.setAttribute('viewBox', '0 0 100 100'); svg.setAttribute('width', baseH); svg.setAttribute('height', baseH);
-      const c = document.createElementNS(SVG_NS, 'circle'); c.setAttribute('cx', '50'); c.setAttribute('cy', '50'); c.setAttribute('r', '44'); c.setAttribute('fill', def.fill || 'none');
-      if (def.stroke) { c.setAttribute('stroke', def.stroke); c.setAttribute('stroke-width', '6.5'); } svg.appendChild(c);
-      const t = document.createElementNS(SVG_NS, 'text'); t.setAttribute('x', '50'); t.setAttribute('y', '53'); t.setAttribute('text-anchor', 'middle'); t.setAttribute('dominant-baseline', 'central');
+      svg.setAttribute('viewBox', '0 0 100 100');
+      svg.setAttribute('width', String(width));
+      svg.setAttribute('height', String(height));
+      const c = document.createElementNS(SVG_NS, 'circle');
+      c.setAttribute('cx', '50'); c.setAttribute('cy', '50'); c.setAttribute('r', '44');
+      c.setAttribute('fill', def.fill || 'none');
+      if (def.stroke) { c.setAttribute('stroke', def.stroke); c.setAttribute('stroke-width', '6.5'); }
+      svg.appendChild(c);
+      const t = document.createElementNS(SVG_NS, 'text');
+      t.setAttribute('x', '50'); t.setAttribute('y', '53'); t.setAttribute('text-anchor', 'middle'); t.setAttribute('dominant-baseline', 'central');
       t.setAttribute('fill', def.textColor); t.setAttribute('font-size', '50'); t.setAttribute('font-weight', 'bold'); t.setAttribute('font-family', FONT_FAMILY);
       t.textContent = def.label; svg.appendChild(t);
       return svg;
@@ -1347,7 +1407,7 @@
         const box = document.createElement('div'); box.className = 'sticker-group-items';
         group.keys.forEach((key) => {
           const def = STICKER_DEFS[key]; if (!def) return;
-          const btn = document.createElement('button'); btn.type = 'button'; btn.className = 'sticker-btn'; btn.appendChild(createStickerSvgElement(def, 0.32, 1));
+          const btn = document.createElement('button'); btn.type = 'button'; btn.className = 'sticker-btn'; btn.title = `${group.name}：${def.label}`; btn.appendChild(createStickerSvgElement(def, 0.32, 1));
           btn.addEventListener('click', () => { pushUndoState(); const rel = pxToRel((viewerContainerEl?.scrollLeft || 0) + 28, (viewerContainerEl?.scrollTop || 0) + 28); const item = { id: `st_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`, key, nx: rel.nx, ny: rel.ny, stickerScale: 1.0 }; stickerItems.push(item); selectedStickerId = item.id; selectedTextId = null; editingTextId = null; selectedShapeId = null; renderOverlays(true); renderVectorShapes(); });
           box.appendChild(btn);
         });
@@ -1449,13 +1509,9 @@
           );
           sItem.stickerScale = nextScale;
 
-          const eff = nextScale * getZoomRatio();
-          const baseH = Math.max(12, Math.round(68 * eff));
-          svgEl.setAttribute('height', String(baseH));
-          svgEl.setAttribute(
-            'width',
-            String(def.shape === 'oval' ? Math.max(20, Math.round(baseH * 1.56)) : baseH)
-          );
+          const dim = getStickerDimensions(def, nextScale, getZoomRatio());
+          svgEl.setAttribute('width', String(dim.width));
+          svgEl.setAttribute('height', String(dim.height));
         });
 
         const finishStickerResize = (e) => {

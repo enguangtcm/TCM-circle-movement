@@ -71,6 +71,12 @@
       position: relative;
       z-index: 40;
     }
+    .toolbar.sticker-bar {
+      border-top: 1px solid #e2e8f0;
+      background: #f8fafc;
+      position: relative;
+      z-index: 35;
+    }
     .toolbar-divider {
       width: 1px;
       height: 16px;
@@ -140,14 +146,14 @@
       position: absolute;
       top: calc(100% + 4px);
       left: 0;
-      width: 344px;
-      max-height: 360px;
+      width: 428px;
+      max-height: 390px;
       overflow-y: auto;
       background: #eef3f9;
       border: 1px solid #7c93b5;
       box-shadow: 0 8px 22px rgba(15, 23, 42, 0.22);
       border-radius: 4px;
-      padding: 4px;
+      padding: 5px;
       z-index: 120;
       user-select: none;
     }
@@ -173,9 +179,9 @@
       border-radius: 2px;
     }
     .word-shape-btn {
-      width: 25px;
-      height: 25px;
-      padding: 1px;
+      width: 32px;
+      height: 32px;
+      padding: 2px;
       display: inline-flex;
       align-items: center;
       justify-content: center;
@@ -235,11 +241,11 @@
     .palette-more-row { display: flex; align-items: center; gap: 8px; padding: 5px 6px; margin-top: 4px; border-top: 1px solid #e2e8f0; cursor: pointer; font-size: 13px; }
     .palette-more-row:hover { background: #e2e8f0; }
 
-    .sticker-strip { display: inline-flex; align-items: center; gap: 4px; flex-wrap: wrap; }
-    .sticker-group-card { display: inline-flex; align-items: center; background: #ffffff; border: 1px solid #cbd5e1; border-radius: 5px; padding: 1px 3px; gap: 2px; }
-    .sticker-group-toggle { border: none; background: #eff6ff; color: #1e3a8a; font-weight: bold; font-size: 11.5px; padding: 2px 5px; border-radius: 4px; cursor: pointer; }
+    .sticker-strip { display: inline-flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .sticker-group-card { display: inline-flex; align-items: center; background: #ffffff; border: 1px solid #cbd5e1; border-radius: 5px; padding: 2px 4px; gap: 3px; }
+    .sticker-group-toggle { border: none; background: #eff6ff; color: #1e3a8a; font-weight: bold; font-size: 12px; padding: 2px 6px; border-radius: 4px; cursor: pointer; }
     .sticker-group-toggle:hover { background: #dbeafe; }
-    .sticker-group-items { display: inline-flex; align-items: center; gap: 2px; flex-wrap: wrap; padding-left: 2px; }
+    .sticker-group-items { display: inline-flex; align-items: center; gap: 3px; flex-wrap: wrap; padding-left: 2px; }
     .sticker-group-card.collapsed .sticker-group-items { display: none; }
     .sticker-btn { display: inline-flex; align-items: center; justify-content: center; padding: 1px 3px; background: #ffffff; border: 1px solid #cbd5e1; border-radius: 4px; cursor: pointer; }
     .sticker-btn:hover { background: #eff6ff; border-color: #3b82f6; }
@@ -463,8 +469,9 @@
 
       <button id="draw-undo" disabled>復原</button>
       <button id="draw-clear">清除</button>
+    </div>
 
-      <span class="toolbar-divider"></span>
+    <div class="toolbar sticker-bar">
       <div id="sticker-groups" class="sticker-strip"></div>
     </div>
 
@@ -490,7 +497,7 @@
     const MIN_STICKER_SCALE = 0.3;
     const MAX_STICKER_SCALE = 3.0;
     const DEFAULT_ARC_BULGE = 0.55;
-    const TOOLBAR_STICKER_SCALE = 0.42; // 約為原本 0.32 的 1.3 倍
+    const TOOLBAR_STICKER_SCALE = 0.42;
 
     const THEME_BASE_COLORS = [
       '#ffffff', '#000000', '#eeece1', '#1f497d', '#4f81bd',
@@ -579,27 +586,25 @@
     const WORD_SHAPE_MAP = Object.fromEntries(ALL_WORD_SHAPES.map((item) => [item.id, item]));
 
     const STICKER_DEFS = {
+      // 五行
       wood: { key: 'wood', label: '木', shape: 'ring', fill: 'none', stroke: '#0000ff', textColor: '#0000ff' },
       fire_wuxing: { key: 'fire_wuxing', label: '火', shape: 'ring', fill: 'none', stroke: '#ff0000', textColor: '#ff0000' },
       earth: { key: 'earth', label: '土', shape: 'ring', fill: 'none', stroke: '#f5b800', textColor: '#f5b800' },
       metal: { key: 'metal', label: '金', shape: 'ring', fill: 'none', stroke: '#b3b3b3', textColor: '#b3b3b3' },
       water: { key: 'water', label: '水', shape: 'ring', fill: 'none', stroke: '#000000', textColor: '#000000' },
 
-      wind: { key: 'wind', label: '風', shape: 'circle', fill: '#00f0ff', textColor: '#ffffff' },
-      fire_waiyin_a: { key: 'fire_waiyin_a', label: '火', shape: 'circle', fill: '#ff0000', textColor: '#ffffff' },
-      summer: { key: 'summer', label: '暑', shape: 'circle', fill: '#ff00ff', textColor: '#ffffff' },
-      damp: { key: 'damp', label: '濕', shape: 'circle', fill: '#ff8000', textColor: '#ffffff' },
-      dry: { key: 'dry', label: '燥', shape: 'circle', fill: '#a6a6a6', textColor: '#ffffff' },
-      bacteria: { key: 'bacteria', label: '細菌', shape: 'oval', fill: 'none', stroke: '#000000', textColor: '#000000' },
-      virus: { key: 'virus', label: '病毒', shape: 'oval', fill: 'none', stroke: '#000000', textColor: '#000000' },
+      // 外因：風、寒、暑、熱、濕、燥、火、細菌、病毒
+      wind: { key: 'wind', label: '風', shape: 'circle', fill: '#00f0ff', stroke: '#0284c7', textColor: '#0f172a' },
+      cold: { key: 'cold', label: '寒', shape: 'circle', fill: '#1d4ed8', stroke: '#1e3a8a', textColor: '#ffffff' },
+      summer: { key: 'summer', label: '暑', shape: 'circle', fill: '#e879f9', stroke: '#a21caf', textColor: '#ffffff' },
+      heat: { key: 'heat', label: '熱', shape: 'circle', fill: '#f97316', stroke: '#c2410c', textColor: '#ffffff' },
+      damp: { key: 'damp', label: '濕', shape: 'circle', fill: '#0d9488', stroke: '#115e59', textColor: '#ffffff' },
+      dry: { key: 'dry', label: '燥', shape: 'circle', fill: '#a6a6a6', stroke: '#525252', textColor: '#ffffff' },
+      fire_waiyin_a: { key: 'fire_waiyin_a', label: '火', shape: 'circle', fill: '#ef4444', stroke: '#991b1b', textColor: '#ffffff' },
+      bacteria: { key: 'bacteria', label: '細菌', shape: 'oval', fill: '#fef3c7', stroke: '#b45309', textColor: '#78350f' },
+      virus: { key: 'virus', label: '病毒', shape: 'oval', fill: '#ede9fe', stroke: '#6d28d9', textColor: '#4c1d95' },
 
-      qingzhi_nu: { key: 'qingzhi_nu', label: '怒', shape: 'circle', fill: '#e11d48', textColor: '#ffffff' },
-      qingzhi_xi: { key: 'qingzhi_xi', label: '喜', shape: 'circle', fill: '#f59e0b', textColor: '#ffffff' },
-      qingzhi_si: { key: 'qingzhi_si', label: '思', shape: 'circle', fill: '#10b981', textColor: '#ffffff' },
-      qingzhi_bei: { key: 'qingzhi_bei', label: '悲', shape: 'circle', fill: '#3b82f6', textColor: '#ffffff' },
-      qingzhi_kong: { key: 'qingzhi_kong', label: '恐', shape: 'circle', fill: '#1e293b', textColor: '#ffffff' },
-      qingzhi_jing: { key: 'qingzhi_jing', label: '驚', shape: 'circle', fill: '#8b5cf6', textColor: '#ffffff' },
-
+      // 內因（預設收合）
       neiyin_buzu: { key: 'neiyin_buzu', label: '不足', shape: 'oval', fill: '#e0f2fe', stroke: '#0284c7', textColor: '#0369a1' },
       neiyin_tuo: { key: 'neiyin_tuo', label: '脫', shape: 'circle', fill: '#f1f5f9', stroke: '#475569', textColor: '#1e293b' },
       neiyin_xian: { key: 'neiyin_xian', label: '陷', shape: 'circle', fill: '#dbeafe', stroke: '#2563eb', textColor: '#1d4ed8' },
@@ -618,12 +623,27 @@
       neiyin_xuexu: { key: 'neiyin_xuexu', label: '血虛', shape: 'oval', fill: '#fce7f3', stroke: '#db2777', textColor: '#9d174d' },
       neiyin_xueyu: { key: 'neiyin_xueyu', label: '血瘀', shape: 'oval', fill: '#4c0519', stroke: '#881337', textColor: '#ffe4e6' },
       neiyin_chuxue: { key: 'neiyin_chuxue', label: '出血', shape: 'oval', fill: '#b91c1c', stroke: '#7f1d1d', textColor: '#ffffff' },
-      neiyin_zhengjiajiju: { key: 'neiyin_zhengjiajiju', label: '癥瘕積聚', shape: 'oval_wide', fill: '#3b0764', stroke: '#6b21a8', textColor: '#f3e8ff' }
+      neiyin_zhengjiajiju: { key: 'neiyin_zhengjiajiju', label: '癥瘕積聚', shape: 'oval_wide', fill: '#3b0764', stroke: '#6b21a8', textColor: '#f3e8ff' },
+
+      // 情志（1 字圓形、2 字橢圓形）
+      qingzhi_nu: { key: 'qingzhi_nu', label: '怒', shape: 'circle', fill: '#e11d48', stroke: '#9f1239', textColor: '#ffffff' },
+      qingzhi_xi: { key: 'qingzhi_xi', label: '喜', shape: 'circle', fill: '#f59e0b', stroke: '#b45309', textColor: '#ffffff' },
+      qingzhi_si: { key: 'qingzhi_si', label: '思', shape: 'circle', fill: '#10b981', stroke: '#047857', textColor: '#ffffff' },
+      qingzhi_bei: { key: 'qingzhi_bei', label: '悲', shape: 'circle', fill: '#3b82f6', stroke: '#1d4ed8', textColor: '#ffffff' },
+      qingzhi_kong: { key: 'qingzhi_kong', label: '恐', shape: 'circle', fill: '#1e293b', stroke: '#0f172a', textColor: '#ffffff' },
+      qingzhi_jing: { key: 'qingzhi_jing', label: '驚', shape: 'circle', fill: '#8b5cf6', stroke: '#5b21b6', textColor: '#ffffff' },
+      qingzhi_fan: { key: 'qingzhi_fan', label: '煩', shape: 'circle', fill: '#fb923c', stroke: '#c2410c', textColor: '#ffffff' },
+      qingzhi_zao: { key: 'qingzhi_zao', label: '躁', shape: 'circle', fill: '#ef4444', stroke: '#b91c1c', textColor: '#ffffff' },
+      qingzhi_jiaolv: { key: 'qingzhi_jiaolv', label: '焦慮', shape: 'oval', fill: '#fef08a', stroke: '#ca8a04', textColor: '#713f12' },
+      qingzhi_jinzhang: { key: 'qingzhi_jinzhang', label: '緊張', shape: 'oval', fill: '#fed7aa', stroke: '#ea580c', textColor: '#9a3412' },
+      qingzhi_youyu: { key: 'qingzhi_youyu', label: '憂鬱', shape: 'oval', fill: '#c7d2fe', stroke: '#4338ca', textColor: '#312e81' },
+      qingzhi_dichen: { key: 'qingzhi_dichen', label: '低沉', shape: 'oval', fill: '#cbd5e1', stroke: '#475569', textColor: '#1e293b' },
+      qingzhi_kangfen: { key: 'qingzhi_kangfen', label: '亢奮', shape: 'oval', fill: '#fecdd3', stroke: '#e11d48', textColor: '#881337' }
     };
 
     const STICKER_GROUP_LIST = [
       { name: '五行', defaultCollapsed: true, keys: ['wood', 'fire_wuxing', 'earth', 'metal', 'water'] },
-      { name: '外因', defaultCollapsed: true, keys: ['wind', 'fire_waiyin_a', 'summer', 'damp', 'dry', 'bacteria', 'virus'] },
+      { name: '外因', defaultCollapsed: true, keys: ['wind', 'cold', 'summer', 'heat', 'damp', 'dry', 'fire_waiyin_a', 'bacteria', 'virus'] },
       {
         name: '內因',
         defaultCollapsed: true,
@@ -633,7 +653,14 @@
           'neiyin_xuexu', 'neiyin_xueyu', 'neiyin_chuxue', 'neiyin_zhengjiajiju'
         ]
       },
-      { name: '情志', defaultCollapsed: true, keys: ['qingzhi_nu', 'qingzhi_xi', 'qingzhi_si', 'qingzhi_bei', 'qingzhi_kong', 'qingzhi_jing'] }
+      {
+        name: '情志',
+        defaultCollapsed: true,
+        keys: [
+          'qingzhi_nu', 'qingzhi_xi', 'qingzhi_si', 'qingzhi_bei', 'qingzhi_kong', 'qingzhi_jing',
+          'qingzhi_fan', 'qingzhi_zao', 'qingzhi_jiaolv', 'qingzhi_jinzhang', 'qingzhi_youyu', 'qingzhi_dichen', 'qingzhi_kangfen'
+        ]
+      }
     ];
 
     const ARC_OR_CURVE_KINDS = new Set(['arc_curve', 'arc_arrow', 'arc_dbl', 'curve']);
@@ -767,7 +794,7 @@
           btn.className = 'word-shape-btn';
           btn.dataset.shapeKind = item.id;
           btn.title = `${cat.title}：${item.label}`;
-          btn.innerHTML = `<svg width="20" height="20" viewBox="0 0 24 24">${item.svg}</svg>`;
+          btn.innerHTML = `<svg width="26" height="26" viewBox="0 0 24 24">${item.svg}</svg>`;
           btn.addEventListener('click', (e) => {
             e.stopPropagation();
             draftVectorShape = null;
@@ -835,13 +862,10 @@
     }
 
     function buildCloudPath(minX, minY, bw, bh) {
-      const cx = minX + bw / 2;
-      const cy = minY + bh / 2;
-      const sx = Math.max(12, bw) / 24;
-      const sy = Math.max(10, bh) / 24;
+      const cx = minX + bw / 2, cy = minY + bh / 2;
+      const sx = Math.max(12, bw) / 24, sy = Math.max(10, bh) / 24;
       const p = (x, y) => [cx + (x - 12) * sx, cy + (y - 12) * sy];
       const r = (rx, ry) => [Math.max(1, rx * sx), Math.max(1, ry * sy)];
-
       const segments = [
         { from: [6.0, 17.6], rx: 3.4, ry: 3.4, rot: 0, large: 0, sweep: 1, to: [2.9, 12.8], tuck: 0.20 },
         { from: [2.9, 12.8], rx: 4.2, ry: 4.2, rot: 0, large: 0, sweep: 1, to: [5.6, 7.4],  tuck: 0.16 },
@@ -853,7 +877,6 @@
         { from: [16.5, 18.4],rx: 4.4, ry: 3.6, rot: 0, large: 0, sweep: 1, to: [11.1, 18.6], tuck: 0.22 },
         { from: [11.1, 18.6],rx: 3.6, ry: 3.3, rot: 0, large: 0, sweep: 1, to: [6.0, 17.6],  tuck: 0.16 },
       ];
-
       let d = '';
       for (let i = 0; i < segments.length; i++) {
         const seg = segments[i];
@@ -861,59 +884,38 @@
         const [x1, y1] = p(seg.to[0], seg.to[1]);
         const [arx, ary] = r(seg.rx, seg.ry);
         d += `M ${x0.toFixed(1)} ${y0.toFixed(1)} A ${arx.toFixed(1)} ${ary.toFixed(1)} ${seg.rot} ${seg.large} ${seg.sweep} ${x1.toFixed(1)} ${y1.toFixed(1)} `;
-
         const next = segments[(i + 1) % segments.length];
         const [nx, ny] = p(next.from[0], next.from[1]);
-        const vx = cx - x1;
-        const vy = cy - y1;
-        const tx = nx - x1;
-        const ty = ny - y1;
-        const cxTuck = x1 + vx * seg.tuck + tx * 0.28;
-        const cyTuck = y1 + vy * seg.tuck + ty * 0.28;
+        const cxTuck = x1 + (cx - x1) * seg.tuck + (nx - x1) * 0.28;
+        const cyTuck = y1 + (cy - y1) * seg.tuck + (ny - y1) * 0.28;
         d += `Q ${cxTuck.toFixed(1)} ${cyTuck.toFixed(1)} ${nx.toFixed(1)} ${ny.toFixed(1)} `;
       }
       return d.trim();
     }
 
     function buildExplosionPath(minX, minY, bw, bh) {
-      const cx = minX + bw / 2;
-      const cy = minY + bh / 2;
-      const rx = Math.max(10, bw / 2);
-      const ry = Math.max(8, bh / 2);
+      const cx = minX + bw / 2, cy = minY + bh / 2;
+      const rx = Math.max(10, bw / 2), ry = Math.max(8, bh / 2);
       const spikes = [
-        { ang: -1.55, tip: 1.06, base: 0.56 },
-        { ang: -1.16, tip: 0.88, base: 0.54 },
-        { ang: -0.78, tip: 1.18, base: 0.58 },
-        { ang: -0.35, tip: 0.86, base: 0.55 },
-        { ang: 0.04,  tip: 1.12, base: 0.56 },
-        { ang: 0.44,  tip: 0.84, base: 0.53 },
-        { ang: 0.86,  tip: 1.04, base: 0.55 },
-        { ang: 1.28,  tip: 0.78, base: 0.52 },
-        { ang: 1.66,  tip: 1.14, base: 0.56 },
-        { ang: 2.04,  tip: 0.82, base: 0.52 },
-        { ang: 2.42,  tip: 0.96, base: 0.54 },
-        { ang: 2.78,  tip: 0.76, base: 0.52 },
-        { ang: 3.14,  tip: 1.10, base: 0.55 },
-        { ang: -2.74, tip: 0.84, base: 0.53 },
-        { ang: -2.35, tip: 1.15, base: 0.57 },
-        { ang: -1.96, tip: 0.86, base: 0.54 },
+        { ang: -1.55, tip: 1.06, base: 0.56 }, { ang: -1.16, tip: 0.88, base: 0.54 }, { ang: -0.78, tip: 1.18, base: 0.58 },
+        { ang: -0.35, tip: 0.86, base: 0.55 }, { ang: 0.04,  tip: 1.12, base: 0.56 }, { ang: 0.44,  tip: 0.84, base: 0.53 },
+        { ang: 0.86,  tip: 1.04, base: 0.55 }, { ang: 1.28,  tip: 0.78, base: 0.52 }, { ang: 1.66,  tip: 1.14, base: 0.56 },
+        { ang: 2.04,  tip: 0.82, base: 0.52 }, { ang: 2.42,  tip: 0.96, base: 0.54 }, { ang: 2.78,  tip: 0.76, base: 0.52 },
+        { ang: 3.14,  tip: 1.10, base: 0.55 }, { ang: -2.74, tip: 0.84, base: 0.53 }, { ang: -2.35, tip: 1.15, base: 0.57 },
+        { ang: -1.96, tip: 0.86, base: 0.54 }
       ];
-
       const pts = [];
       for (let i = 0; i < spikes.length; i++) {
         const s = spikes[i];
         const prev = spikes[(i - 1 + spikes.length) % spikes.length];
         const next = spikes[(i + 1) % spikes.length];
-        const valley1Ang = prev.ang + (((s.ang - prev.ang + Math.PI * 3) % (Math.PI * 2)) - Math.PI) * 0.52;
-        const valley2Ang = s.ang + (((next.ang - s.ang + Math.PI * 3) % (Math.PI * 2)) - Math.PI) * 0.48;
-        pts.push([cx + Math.cos(valley1Ang) * rx * s.base, cy + Math.sin(valley1Ang) * ry * s.base]);
+        const v1 = prev.ang + (((s.ang - prev.ang + Math.PI * 3) % (Math.PI * 2)) - Math.PI) * 0.52;
+        const v2 = s.ang + (((next.ang - s.ang + Math.PI * 3) % (Math.PI * 2)) - Math.PI) * 0.48;
+        pts.push([cx + Math.cos(v1) * rx * s.base, cy + Math.sin(v1) * ry * s.base]);
         pts.push([cx + Math.cos(s.ang) * rx * s.tip, cy + Math.sin(s.ang) * ry * s.tip]);
-        pts.push([cx + Math.cos(valley2Ang) * rx * s.base, cy + Math.sin(valley2Ang) * ry * s.base]);
+        pts.push([cx + Math.cos(v2) * rx * s.base, cy + Math.sin(v2) * ry * s.base]);
       }
-
-      return pts
-        .map(([x, y], idx) => `${idx === 0 ? 'M' : 'L'} ${x.toFixed(1)} ${y.toFixed(1)}`)
-        .join(' ') + ' Z';
+      return pts.map(([x, y], idx) => `${idx === 0 ? 'M' : 'L'} ${x.toFixed(1)} ${y.toFixed(1)}`).join(' ') + ' Z';
     }
 
     function getShapePivotPx(shape) {
@@ -1032,18 +1034,10 @@
 
     function makeHandleCircle(cx, cy, r, fill, stroke, className, title) {
       const c = document.createElementNS(SVG_NS, 'circle');
-      c.setAttribute('cx', cx.toFixed(1));
-      c.setAttribute('cy', cy.toFixed(1));
-      c.setAttribute('r', String(r));
-      c.setAttribute('fill', fill);
-      c.setAttribute('stroke', stroke);
-      c.setAttribute('stroke-width', '2');
+      c.setAttribute('cx', cx.toFixed(1)); c.setAttribute('cy', cy.toFixed(1)); c.setAttribute('r', String(r));
+      c.setAttribute('fill', fill); c.setAttribute('stroke', stroke); c.setAttribute('stroke-width', '2');
       c.setAttribute('class', `shape-handle ${className}`);
-      if (title) {
-        const t = document.createElementNS(SVG_NS, 'title');
-        t.textContent = title;
-        c.appendChild(t);
-      }
+      if (title) { const t = document.createElementNS(SVG_NS, 'title'); t.textContent = title; c.appendChild(t); }
       return c;
     }
 
@@ -1057,8 +1051,7 @@
       const shapeScale = Number(shape.shapeScale ?? 1.0);
       const rotationDeg = Number(shape.rotationDeg ?? 0);
       const pivot = getShapePivotPx(shape);
-      const hasTransform = Math.abs(shapeScale - 1.0) > 1e-4 || Math.abs(rotationDeg) > 1e-4;
-      if (hasTransform) {
+      if (Math.abs(shapeScale - 1.0) > 1e-4 || Math.abs(rotationDeg) > 1e-4) {
         g.setAttribute('transform', `translate(${pivot.x.toFixed(1)}, ${pivot.y.toFixed(1)}) rotate(${rotationDeg}) scale(${shapeScale.toFixed(3)}) translate(${(-pivot.x).toFixed(1)}, ${(-pivot.y).toFixed(1)})`);
       }
 
@@ -1178,28 +1171,16 @@
     }
 
     function beginShapeManipulation(e, shape, mode) {
-      e.stopPropagation();
-      e.preventDefault();
+      e.stopPropagation(); e.preventDefault();
       if (activeTool !== 'none') setTool('none');
-
-      selectedShapeId = shape.id;
-      selectedTextId = null;
-      editingTextId = null;
-      selectedStickerId = null;
-
+      selectedShapeId = shape.id; selectedTextId = null; editingTextId = null; selectedStickerId = null;
       const pt = clientToLayerPx(e);
-      shapeManipMode = mode;
-      shapeManipTarget = shape;
-      shapeManipSnapshot = cloneVectorShape(shape);
-      shapeManipSnapshotPushed = false;
-      shapeManipStartX = pt.x;
-      shapeManipStartY = pt.y;
+      shapeManipMode = mode; shapeManipTarget = shape; shapeManipSnapshot = cloneVectorShape(shape);
+      shapeManipSnapshotPushed = false; shapeManipStartX = pt.x; shapeManipStartY = pt.y;
       shapeManipPivot = getShapePivotPx(shape);
       shapeManipStartAngle = Math.atan2(pt.y - shapeManipPivot.y, pt.x - shapeManipPivot.x);
-
       const captureEl = e.currentTarget || vectorDrawLayerEl;
-      shapeManipCaptureEl = captureEl;
-      shapeManipPointerId = e.pointerId;
+      shapeManipCaptureEl = captureEl; shapeManipPointerId = e.pointerId;
       try { captureEl.setPointerCapture(e.pointerId); } catch (_) {}
       renderVectorShapes();
     }
@@ -1210,7 +1191,6 @@
         ...vectorShapes.filter((s) => s.id !== selectedShapeId),
         ...vectorShapes.filter((s) => s.id === selectedShapeId),
       ];
-
       for (const shape of ordered) {
         const node = buildVectorShapeNode(shape, getZoomRatio(), true);
         node.addEventListener('pointerdown', (e) => {
@@ -1222,8 +1202,7 @@
           }
           if (activeTool === 'none') {
             e.stopPropagation();
-            selectedShapeId = shape.id;
-            selectedTextId = null; editingTextId = null; selectedStickerId = null;
+            selectedShapeId = shape.id; selectedTextId = null; editingTextId = null; selectedStickerId = null;
             if (lineStyleSelect) lineStyleSelect.value = shape.lineStyle || 'solid';
             renderVectorShapes(); renderOverlays(true);
             beginShapeManipulation(e, shape, 'move');
@@ -1237,40 +1216,27 @@
 
     window.addEventListener('pointermove', (e) => {
       if (!shapeManipMode || !shapeManipTarget || !shapeManipSnapshot) return;
-      const shape = shapeManipTarget;
-      const snap = shapeManipSnapshot;
+      const shape = shapeManipTarget, snap = shapeManipSnapshot;
       const { w, h } = getLayerDimensions();
       const pt = clientToLayerPx(e);
-      const dx = pt.x - shapeManipStartX;
-      const dy = pt.y - shapeManipStartY;
-
-      if (Math.hypot(dx, dy) > 2 && !shapeManipSnapshotPushed) {
-        pushUndoState();
-        shapeManipSnapshotPushed = true;
-      }
-
+      const dx = pt.x - shapeManipStartX, dy = pt.y - shapeManipStartY;
+      if (Math.hypot(dx, dy) > 2 && !shapeManipSnapshotPushed) { pushUndoState(); shapeManipSnapshotPushed = true; }
       if (shapeManipMode === 'rotate') {
         const curAng = Math.atan2(pt.y - shapeManipPivot.y, pt.x - shapeManipPivot.x);
         let deg = (snap.rotationDeg ?? 0) + ((curAng - shapeManipStartAngle) * 180) / Math.PI;
         if (e.shiftKey) deg = Math.round(deg / 15) * 15;
         deg = ((deg % 360) + 360) % 360;
-        shape.rotationDeg = Math.round(deg);
-        shape.shapeScale = snap.shapeScale;
-        shape.arcBulge = snap.arcBulge;
+        shape.rotationDeg = Math.round(deg); shape.shapeScale = snap.shapeScale; shape.arcBulge = snap.arcBulge;
         defaultShapeRotation = shape.rotationDeg;
       } else if (shapeManipMode === 'scale') {
         const baseDist = Math.max(24, Math.hypot(shapeManipStartX - shapeManipPivot.x, shapeManipStartY - shapeManipPivot.y));
         const curDist = Math.max(8, Math.hypot(pt.x - shapeManipPivot.x, pt.y - shapeManipPivot.y));
         const nextScale = Math.min(MAX_SHAPE_SCALE, Math.max(MIN_SHAPE_SCALE, (snap.shapeScale ?? 1.0) * (curDist / baseDist)));
-        shape.shapeScale = Number(nextScale.toFixed(2));
-        shape.rotationDeg = snap.rotationDeg;
-        shape.arcBulge = snap.arcBulge;
+        shape.shapeScale = Number(nextScale.toFixed(2)); shape.rotationDeg = snap.rotationDeg; shape.arcBulge = snap.arcBulge;
         defaultShapeScale = shape.shapeScale;
       } else if (shapeManipMode === 'bulge') {
         const nextBulge = Math.min(1.35, Math.max(0.1, (snap.arcBulge ?? DEFAULT_ARC_BULGE) - dy / 75));
-        shape.arcBulge = Number(nextBulge.toFixed(2));
-        shape.shapeScale = snap.shapeScale;
-        shape.rotationDeg = snap.rotationDeg;
+        shape.arcBulge = Number(nextBulge.toFixed(2)); shape.shapeScale = snap.shapeScale; shape.rotationDeg = snap.rotationDeg;
         defaultArcBulge = shape.arcBulge;
       } else if (shapeManipMode === 'endpoint1') {
         shape.nx1 = Math.max(0, Math.min(1, (snap.nx1 ?? 0) + dx / w));
@@ -1280,16 +1246,11 @@
         shape.ny2 = Math.max(0, Math.min(1, (snap.ny2 ?? 0) + dy / h));
       } else if (shapeManipMode === 'move') {
         if (Array.isArray(snap.points)) {
-          shape.points = snap.points.map((p) => ({
-            nx: Math.max(0, Math.min(1, p.nx + dx / w)),
-            ny: Math.max(0, Math.min(1, p.ny + dy / h)),
-          }));
+          shape.points = snap.points.map((p) => ({ nx: Math.max(0, Math.min(1, p.nx + dx / w)), ny: Math.max(0, Math.min(1, p.ny + dy / h)) }));
         } else {
           const dnx = dx / w, dny = dy / h;
-          shape.nx1 = (snap.nx1 ?? 0) + dnx;
-          shape.ny1 = (snap.ny1 ?? 0) + dny;
-          shape.nx2 = (snap.nx2 ?? 0) + dnx;
-          shape.ny2 = (snap.ny2 ?? 0) + dny;
+          shape.nx1 = (snap.nx1 ?? 0) + dnx; shape.ny1 = (snap.ny1 ?? 0) + dny;
+          shape.nx2 = (snap.nx2 ?? 0) + dnx; shape.ny2 = (snap.ny2 ?? 0) + dny;
         }
       }
       renderVectorShapes();
@@ -1298,16 +1259,10 @@
     window.addEventListener('pointerup', (e) => {
       try {
         const pid = e?.pointerId ?? shapeManipPointerId;
-        if (shapeManipCaptureEl && pid != null && shapeManipCaptureEl.hasPointerCapture?.(pid)) {
-          shapeManipCaptureEl.releasePointerCapture(pid);
-        }
+        if (shapeManipCaptureEl && pid != null && shapeManipCaptureEl.hasPointerCapture?.(pid)) shapeManipCaptureEl.releasePointerCapture(pid);
       } catch (_) {}
-      shapeManipCaptureEl = null;
-      shapeManipPointerId = null;
-      shapeManipMode = null;
-      shapeManipTarget = null;
-      shapeManipSnapshot = null;
-      shapeManipSnapshotPushed = false;
+      shapeManipCaptureEl = null; shapeManipPointerId = null; shapeManipMode = null;
+      shapeManipTarget = null; shapeManipSnapshot = null; shapeManipSnapshotPushed = false;
     });
 
     function setSelectedColor(hex) {
@@ -1338,12 +1293,8 @@
     function getStickerDimensions(def, itemScale = 1, zoomRatio = getZoomRatio()) {
       const eff = itemScale * zoomRatio;
       const baseH = Math.max(12, Math.round(68 * eff));
-      if (def.shape === 'oval_wide') {
-        return { width: Math.max(36, Math.round(baseH * 2.55)), height: baseH };
-      }
-      if (def.shape === 'oval') {
-        return { width: Math.max(24, Math.round(baseH * 1.62)), height: baseH };
-      }
+      if (def.shape === 'oval_wide') return { width: Math.max(36, Math.round(baseH * 2.55)), height: baseH };
+      if (def.shape === 'oval') return { width: Math.max(24, Math.round(baseH * 1.62)), height: baseH };
       return { width: baseH, height: baseH };
     }
 
@@ -1352,47 +1303,41 @@
       const { width, height } = getStickerDimensions(def, itemScale, zoomRatio);
 
       if (def.shape === 'oval_wide') {
-        svg.setAttribute('viewBox', '0 0 260 96');
-        svg.setAttribute('width', String(width));
-        svg.setAttribute('height', String(height));
+        svg.setAttribute('viewBox', '0 0 260 96'); svg.setAttribute('width', String(width)); svg.setAttribute('height', String(height));
         const ellipse = document.createElementNS(SVG_NS, 'ellipse');
         ellipse.setAttribute('cx', '130'); ellipse.setAttribute('cy', '48'); ellipse.setAttribute('rx', '123'); ellipse.setAttribute('ry', '41');
         ellipse.setAttribute('fill', def.fill || 'none');
         if (def.stroke) { ellipse.setAttribute('stroke', def.stroke); ellipse.setAttribute('stroke-width', '6.5'); }
         svg.appendChild(ellipse);
         const t = document.createElementNS(SVG_NS, 'text');
-        t.setAttribute('x', '130'); t.setAttribute('y', '50'); t.setAttribute('text-anchor', 'middle'); t.setAttribute('dominant-baseline', 'central');
+        t.setAttribute('x', '130'); t.setAttribute('y', '49'); t.setAttribute('text-anchor', 'middle'); t.setAttribute('dominant-baseline', 'central');
         t.setAttribute('fill', def.textColor); t.setAttribute('font-size', '44'); t.setAttribute('font-weight', 'bold'); t.setAttribute('font-family', FONT_FAMILY);
         t.textContent = def.label; svg.appendChild(t);
         return svg;
       }
 
       if (def.shape === 'oval') {
-        svg.setAttribute('viewBox', '0 0 156 96');
-        svg.setAttribute('width', String(width));
-        svg.setAttribute('height', String(height));
+        svg.setAttribute('viewBox', '0 0 156 96'); svg.setAttribute('width', String(width)); svg.setAttribute('height', String(height));
         const ellipse = document.createElementNS(SVG_NS, 'ellipse');
         ellipse.setAttribute('cx', '78'); ellipse.setAttribute('cy', '48'); ellipse.setAttribute('rx', '72'); ellipse.setAttribute('ry', '41');
         ellipse.setAttribute('fill', def.fill || 'none');
         if (def.stroke) { ellipse.setAttribute('stroke', def.stroke); ellipse.setAttribute('stroke-width', '6.5'); }
         svg.appendChild(ellipse);
         const t = document.createElementNS(SVG_NS, 'text');
-        t.setAttribute('x', '78'); t.setAttribute('y', '50'); t.setAttribute('text-anchor', 'middle'); t.setAttribute('dominant-baseline', 'central');
+        t.setAttribute('x', '78'); t.setAttribute('y', '49'); t.setAttribute('text-anchor', 'middle'); t.setAttribute('dominant-baseline', 'central');
         t.setAttribute('fill', def.textColor); t.setAttribute('font-size', '46'); t.setAttribute('font-weight', 'bold'); t.setAttribute('font-family', FONT_FAMILY);
         t.textContent = def.label; svg.appendChild(t);
         return svg;
       }
 
-      svg.setAttribute('viewBox', '0 0 100 100');
-      svg.setAttribute('width', String(width));
-      svg.setAttribute('height', String(height));
+      svg.setAttribute('viewBox', '0 0 100 100'); svg.setAttribute('width', String(width)); svg.setAttribute('height', String(height));
       const c = document.createElementNS(SVG_NS, 'circle');
       c.setAttribute('cx', '50'); c.setAttribute('cy', '50'); c.setAttribute('r', '44');
       c.setAttribute('fill', def.fill || 'none');
       if (def.stroke) { c.setAttribute('stroke', def.stroke); c.setAttribute('stroke-width', '6.5'); }
       svg.appendChild(c);
       const t = document.createElementNS(SVG_NS, 'text');
-      t.setAttribute('x', '50'); t.setAttribute('y', '53'); t.setAttribute('text-anchor', 'middle'); t.setAttribute('dominant-baseline', 'central');
+      t.setAttribute('x', '50'); t.setAttribute('y', '52'); t.setAttribute('text-anchor', 'middle'); t.setAttribute('dominant-baseline', 'central');
       t.setAttribute('fill', def.textColor); t.setAttribute('font-size', '50'); t.setAttribute('font-weight', 'bold'); t.setAttribute('font-family', FONT_FAMILY);
       t.textContent = def.label; svg.appendChild(t);
       return svg;
@@ -1425,12 +1370,9 @@
 
     function syncAllTextBoxDomValues() {
       const { w, h } = getLayerDimensions();
-      const boxes = overlayLayerEl.querySelectorAll('.floating-text-box');
-      boxes.forEach((box, idx) => {
-        const item = textItems[idx];
-        if (!item) return;
-        const ta = box.querySelector('textarea');
-        if (ta) item.text = ta.value;
+      overlayLayerEl.querySelectorAll('.floating-text-box').forEach((box, idx) => {
+        const item = textItems[idx]; if (!item) return;
+        const ta = box.querySelector('textarea'); if (ta) item.text = ta.value;
         if (box.offsetWidth > 10) item.nw = box.offsetWidth / w;
         if (box.offsetHeight > 10) item.nh = box.offsetHeight / h;
       });
@@ -1446,175 +1388,96 @@
       const padPx = getPad015CmPx(zoomRatio);
 
       for (const sItem of stickerItems) {
-        const def = STICKER_DEFS[sItem.key];
-        if (!def) continue;
+        const def = STICKER_DEFS[sItem.key]; if (!def) continue;
         const pos = relToPx(sItem.nx, sItem.ny);
         const wrap = document.createElement('div');
         wrap.className = 'vector-sticker-item' + (sItem.id === selectedStickerId ? ' selected' : '');
-        wrap.style.left = `${pos.x}px`;
-        wrap.style.top = `${pos.y}px`;
-
+        wrap.style.left = `${pos.x}px`; wrap.style.top = `${pos.y}px`;
         const svgEl = createStickerSvgElement(def, sItem.stickerScale || 1, zoomRatio);
         wrap.appendChild(svgEl);
 
-        const rh = document.createElement('div');
-        rh.className = 'sticker-resize-handle';
-        wrap.appendChild(rh);
-
-        const del = document.createElement('span');
-        del.className = 'sticker-del-badge';
-        del.textContent = '刪除';
+        const rh = document.createElement('div'); rh.className = 'sticker-resize-handle'; wrap.appendChild(rh);
+        const del = document.createElement('span'); del.className = 'sticker-del-badge'; del.textContent = '刪除';
         del.addEventListener('pointerdown', (e) => e.stopPropagation());
         del.addEventListener('click', (e) => {
-          e.stopPropagation();
-          pushUndoState();
+          e.stopPropagation(); pushUndoState();
           stickerItems = stickerItems.filter((x) => x.id !== sItem.id);
           if (selectedStickerId === sItem.id) selectedStickerId = null;
           renderOverlays(true);
         });
         wrap.appendChild(del);
 
-        let resizeSnapshotPending = false;
-        let resizePointerId = null;
+        let resizeSnapshotPending = false, resizePointerId = null;
         rh.addEventListener('pointerdown', (e) => {
-          if (activeTool === 'hand') return;
-          e.stopPropagation();
-          e.preventDefault();
-          selectedStickerId = sItem.id;
-          selectedTextId = null;
-          editingTextId = null;
-          selectedShapeId = null;
-
-          resizingStickerId = sItem.id;
-          resizePointerId = e.pointerId;
-          resizeSnapshotPending = true;
-          stickerResizeStartX = e.clientX;
-          stickerResizeStartY = e.clientY;
-          stickerResizeStartScale = Number(sItem.stickerScale || 1);
+          if (activeTool === 'hand') return; e.stopPropagation(); e.preventDefault();
+          selectedStickerId = sItem.id; selectedTextId = null; editingTextId = null; selectedShapeId = null;
+          resizingStickerId = sItem.id; resizePointerId = e.pointerId; resizeSnapshotPending = true;
+          stickerResizeStartX = e.clientX; stickerResizeStartY = e.clientY; stickerResizeStartScale = Number(sItem.stickerScale || 1);
           try { rh.setPointerCapture(e.pointerId); } catch (_) {}
         });
-
         rh.addEventListener('pointermove', (e) => {
           if (resizingStickerId !== sItem.id) return;
-          const dx = e.clientX - stickerResizeStartX;
-          const dy = e.clientY - stickerResizeStartY;
-          if (resizeSnapshotPending && Math.hypot(dx, dy) > 2) {
-            pushUndoState();
-            resizeSnapshotPending = false;
-          }
-          const delta = Math.max(dx, dy) / 90;
-          const nextScale = Math.min(
-            MAX_STICKER_SCALE,
-            Math.max(MIN_STICKER_SCALE, +(stickerResizeStartScale + delta).toFixed(2))
-          );
+          const dx = e.clientX - stickerResizeStartX, dy = e.clientY - stickerResizeStartY;
+          if (resizeSnapshotPending && Math.hypot(dx, dy) > 2) { pushUndoState(); resizeSnapshotPending = false; }
+          const nextScale = Math.min(MAX_STICKER_SCALE, Math.max(MIN_STICKER_SCALE, +(stickerResizeStartScale + Math.max(dx, dy) / 90).toFixed(2)));
           sItem.stickerScale = nextScale;
-
           const dim = getStickerDimensions(def, nextScale, getZoomRatio());
-          svgEl.setAttribute('width', String(dim.width));
-          svgEl.setAttribute('height', String(dim.height));
+          svgEl.setAttribute('width', String(dim.width)); svgEl.setAttribute('height', String(dim.height));
         });
-
         const finishStickerResize = (e) => {
           if (resizingStickerId !== sItem.id) return;
-          try {
-            const pid = e?.pointerId ?? resizePointerId;
-            if (pid != null && rh.hasPointerCapture?.(pid)) rh.releasePointerCapture(pid);
-          } catch (_) {}
-          resizingStickerId = null;
-          resizePointerId = null;
-          resizeSnapshotPending = false;
-          renderOverlays(true);
+          try { const pid = e?.pointerId ?? resizePointerId; if (pid != null && rh.hasPointerCapture?.(pid)) rh.releasePointerCapture(pid); } catch (_) {}
+          resizingStickerId = null; resizePointerId = null; resizeSnapshotPending = false; renderOverlays(true);
         };
-        rh.addEventListener('pointerup', finishStickerResize);
-        rh.addEventListener('pointercancel', finishStickerResize);
+        rh.addEventListener('pointerup', finishStickerResize); rh.addEventListener('pointercancel', finishStickerResize);
 
-        let dragSnapshotPending = false;
-        let dragPointerId = null;
+        let dragSnapshotPending = false, dragPointerId = null;
         wrap.addEventListener('pointerdown', (e) => {
           if (activeTool === 'hand' || resizingStickerId === sItem.id || e.target === rh || e.target === del) return;
-          e.stopPropagation();
-          e.preventDefault();
-
+          e.stopPropagation(); e.preventDefault();
           const wasSelected = selectedStickerId === sItem.id;
-          selectedStickerId = sItem.id;
-          selectedTextId = null;
-          editingTextId = null;
-          selectedShapeId = null;
+          selectedStickerId = sItem.id; selectedTextId = null; editingTextId = null; selectedShapeId = null;
           if (!wasSelected) {
             renderVectorShapes();
-            overlayLayerEl.querySelectorAll('.vector-sticker-item.selected').forEach((el) => {
-              if (el !== wrap) el.classList.remove('selected');
-            });
+            overlayLayerEl.querySelectorAll('.vector-sticker-item.selected').forEach((el) => { if (el !== wrap) el.classList.remove('selected'); });
             wrap.classList.add('selected');
           }
-
-          draggingStickerId = sItem.id;
-          dragPointerId = e.pointerId;
-          dragSnapshotPending = true;
-          const r = overlayLayerEl.getBoundingClientRect();
-          const cur = relToPx(sItem.nx, sItem.ny);
-          stickerDragOffsetX = e.clientX - r.left - cur.x;
-          stickerDragOffsetY = e.clientY - r.top - cur.y;
+          draggingStickerId = sItem.id; dragPointerId = e.pointerId; dragSnapshotPending = true;
+          const r = overlayLayerEl.getBoundingClientRect(), cur = relToPx(sItem.nx, sItem.ny);
+          stickerDragOffsetX = e.clientX - r.left - cur.x; stickerDragOffsetY = e.clientY - r.top - cur.y;
           try { wrap.setPointerCapture(e.pointerId); } catch (_) {}
         });
-
         wrap.addEventListener('pointermove', (e) => {
           if (draggingStickerId !== sItem.id || resizingStickerId === sItem.id) return;
-          const r = overlayLayerEl.getBoundingClientRect();
-          const cur = relToPx(sItem.nx, sItem.ny);
-          const rawX = e.clientX - r.left - stickerDragOffsetX;
-          const rawY = e.clientY - r.top - stickerDragOffsetY;
-          if (dragSnapshotPending && Math.hypot(rawX - cur.x, rawY - cur.y) > 2) {
-            pushUndoState();
-            dragSnapshotPending = false;
-          }
-          const px = Math.max(0, rawX);
-          const py = Math.max(0, rawY);
-          const rel = pxToRel(px, py);
-          sItem.nx = rel.nx;
-          sItem.ny = rel.ny;
-          wrap.style.left = `${px}px`;
-          wrap.style.top = `${py}px`;
+          const r = overlayLayerEl.getBoundingClientRect(), cur = relToPx(sItem.nx, sItem.ny);
+          const rawX = e.clientX - r.left - stickerDragOffsetX, rawY = e.clientY - r.top - stickerDragOffsetY;
+          if (dragSnapshotPending && Math.hypot(rawX - cur.x, rawY - cur.y) > 2) { pushUndoState(); dragSnapshotPending = false; }
+          const px = Math.max(0, rawX), py = Math.max(0, rawY);
+          const rel = pxToRel(px, py); sItem.nx = rel.nx; sItem.ny = rel.ny;
+          wrap.style.left = `${px}px`; wrap.style.top = `${py}px`;
         });
-
         const finishStickerDrag = (e) => {
           if (draggingStickerId !== sItem.id) return;
-          try {
-            const pid = e?.pointerId ?? dragPointerId;
-            if (pid != null && wrap.hasPointerCapture?.(pid)) wrap.releasePointerCapture(pid);
-          } catch (_) {}
-          draggingStickerId = null;
-          dragPointerId = null;
-          dragSnapshotPending = false;
+          try { const pid = e?.pointerId ?? dragPointerId; if (pid != null && wrap.hasPointerCapture?.(pid)) wrap.releasePointerCapture(pid); } catch (_) {}
+          draggingStickerId = null; dragPointerId = null; dragSnapshotPending = false;
         };
-        wrap.addEventListener('pointerup', finishStickerDrag);
-        wrap.addEventListener('pointercancel', finishStickerDrag);
-
+        wrap.addEventListener('pointerup', finishStickerDrag); wrap.addEventListener('pointercancel', finishStickerDrag);
         overlayLayerEl.appendChild(wrap);
       }
 
       for (const item of textItems) {
         const pos = relToPx(item.nx, item.ny);
-        const boxW = Math.max(100, Math.round((item.nw || 0.18) * w));
-        const boxH = Math.max(46, Math.round((item.nh || 0.08) * h));
+        const boxW = Math.max(100, Math.round((item.nw || 0.18) * w)), boxH = Math.max(46, Math.round((item.nh || 0.08) * h));
         const isEditing = editingTextId === item.id;
-
         const box = document.createElement('div');
         box.className = 'floating-text-box' + (item.id === selectedTextId ? ' selected' : '') + (isEditing ? ' editing' : '');
         box.style.left = `${pos.x}px`; box.style.top = `${pos.y}px`; box.style.width = `${boxW}px`; box.style.height = `${boxH}px`; box.style.padding = `${padPx.toFixed(2)}px`;
-
         const ta = document.createElement('textarea');
         ta.className = 'floating-text-editor'; ta.placeholder = '直接在此輸入文字...'; ta.value = item.text || '';
         ta.style.color = item.color; ta.style.fontSize = `${Math.max(8, Math.round(item.fontSize * zoomRatio))}px`;
         ta.addEventListener('input', () => { item.text = ta.value; });
-        ta.addEventListener('pointerdown', (e) => {
-          if (activeTool === 'hand') return; e.stopPropagation();
-          selectedTextId = item.id; editingTextId = item.id; selectedStickerId = null; selectedShapeId = null;
-          box.classList.add('selected', 'editing');
-        });
-        ta.addEventListener('keydown', (e) => {
-          if (e.key === 'Escape') { e.preventDefault(); commitTextareaValue(box, ta, item); editingTextId = null; setTool('none'); renderOverlays(true); }
-        });
+        ta.addEventListener('pointerdown', (e) => { if (activeTool === 'hand') return; e.stopPropagation(); selectedTextId = item.id; editingTextId = item.id; selectedStickerId = null; selectedShapeId = null; box.classList.add('selected', 'editing'); });
+        ta.addEventListener('keydown', (e) => { if (e.key === 'Escape') { e.preventDefault(); commitTextareaValue(box, ta, item); editingTextId = null; setTool('none'); renderOverlays(true); } });
         ta.addEventListener('blur', () => { commitTextareaValue(box, ta, item); if (editingTextId === item.id) editingTextId = null; box.classList.remove('editing'); });
         box.appendChild(ta);
 
@@ -1632,13 +1495,12 @@
         box.addEventListener('dblclick', (e) => { e.stopPropagation(); selectedTextId = item.id; editingTextId = item.id; renderOverlays(true); });
         box.addEventListener('pointerdown', (e) => {
           if (activeTool === 'hand' || resizingTextId === item.id) return; e.stopPropagation(); selectedTextId = item.id; selectedStickerId = null; selectedShapeId = null; renderVectorShapes();
-          pushUndoState(); draggingTextId = item.id; const r = overlayLayerEl.getBoundingClientRect(); const cur = relToPx(item.nx, item.ny);
+          pushUndoState(); draggingTextId = item.id; const r = overlayLayerEl.getBoundingClientRect(), cur = relToPx(item.nx, item.ny);
           textDragOffsetX = e.clientX - r.left - cur.x; textDragOffsetY = e.clientY - r.top - cur.y; box.setPointerCapture(e.pointerId);
         });
         box.addEventListener('pointermove', (e) => { if (draggingTextId !== item.id) return; const r = overlayLayerEl.getBoundingClientRect(); const px = Math.max(0, e.clientX - r.left - textDragOffsetX); const py = Math.max(0, e.clientY - r.top - textDragOffsetY); const rel = pxToRel(px, py); item.nx = rel.nx; item.ny = rel.ny; box.style.left = `${px}px`; box.style.top = `${py}px`; });
         box.addEventListener('pointerup', () => { draggingTextId = null; });
         overlayLayerEl.appendChild(box);
-
         if (isEditing) { requestAnimationFrame(() => { ta.focus(); ta.setSelectionRange(ta.value.length, ta.value.length); }); }
       }
     }
@@ -1648,20 +1510,8 @@
       if (e.key !== 'Delete' && e.key !== 'Backspace') return;
       const activeTag = document.activeElement?.tagName;
       if (activeTag === 'TEXTAREA' || activeTag === 'INPUT') return;
-      if (selectedShapeId) {
-        pushUndoState();
-        vectorShapes = vectorShapes.filter((s) => s.id !== selectedShapeId);
-        selectedShapeId = null;
-        renderVectorShapes();
-        return;
-      }
-      if (selectedTextId) {
-        pushUndoState();
-        textItems = textItems.filter((t) => t.id !== selectedTextId);
-        if (editingTextId === selectedTextId) editingTextId = null;
-        selectedTextId = null;
-        renderOverlays(true);
-      }
+      if (selectedShapeId) { pushUndoState(); vectorShapes = vectorShapes.filter((s) => s.id !== selectedShapeId); selectedShapeId = null; renderVectorShapes(); return; }
+      if (selectedTextId) { pushUndoState(); textItems = textItems.filter((t) => t.id !== selectedTextId); if (editingTextId === selectedTextId) editingTextId = null; selectedTextId = null; renderOverlays(true); }
     });
 
     function updateTextDraftMarquee() {
@@ -1797,31 +1647,20 @@
     function drawWatermark(ctx, w, h, zoomRatio = 1) {
       const label = `TCM 中醫之五行圓運動  ${formatWatermarkTimestamp()}`;
       const fontPx = Math.max(14, Math.round(18 * zoomRatio));
-
       ctx.save();
       ctx.font = `600 ${fontPx}px ${FONT_FAMILY}`;
-      ctx.textAlign = 'center';
-      ctx.textBaseline = 'middle';
+      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
       ctx.fillStyle = 'rgba(100, 116, 139, 0.16)';
-
       const textWidth = Math.max(220, ctx.measureText(label).width);
-      const stepX = textWidth + Math.round(220 * zoomRatio);
-      const stepY = Math.round(190 * zoomRatio);
-      const angleRad = (-24 * Math.PI) / 180;
-
+      const stepX = textWidth + Math.round(220 * zoomRatio), stepY = Math.round(190 * zoomRatio);
       const diag = Math.hypot(w, h);
-      ctx.translate(w / 2, h / 2);
-      ctx.rotate(angleRad);
-
+      ctx.translate(w / 2, h / 2); ctx.rotate((-24 * Math.PI) / 180);
       let rowIndex = 0;
       for (let y = -diag; y <= diag; y += stepY) {
         const offsetX = (rowIndex % 2 === 1) ? stepX / 2 : 0;
-        for (let x = -diag; x <= diag; x += stepX) {
-          ctx.fillText(label, x + offsetX, y);
-        }
+        for (let x = -diag; x <= diag; x += stepX) ctx.fillText(label, x + offsetX, y);
         rowIndex += 1;
       }
-
       ctx.restore();
     }
 
@@ -1830,84 +1669,51 @@
       const { w, h } = getLayerDimensions();
       const zoomRatio = getZoomRatio();
       const padPx = getPad015CmPx(zoomRatio);
-
       const exp = document.createElement('canvas');
-      exp.width = w;
-      exp.height = h;
+      exp.width = w; exp.height = h;
       const ctx = exp.getContext('2d');
-      ctx.fillStyle = '#ffffff';
-      ctx.fillRect(0, 0, w, h);
-      ctx.drawImage(canvas, 0, 0, w, h);
-      ctx.drawImage(drawCanvas, 0, 0, w, h);
+      ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, w, h);
+      ctx.drawImage(canvas, 0, 0, w, h); ctx.drawImage(drawCanvas, 0, 0, w, h);
 
       if (vectorShapes.length > 0) {
         const tempSvg = document.createElementNS(SVG_NS, 'svg');
-        tempSvg.setAttribute('xmlns', SVG_NS);
-        tempSvg.setAttribute('width', String(w));
-        tempSvg.setAttribute('height', String(h));
-        tempSvg.setAttribute('viewBox', `0 0 ${w} ${h}`);
-        for (const shape of vectorShapes) {
-          tempSvg.appendChild(buildVectorShapeNode(shape, zoomRatio, false));
-        }
+        tempSvg.setAttribute('xmlns', SVG_NS); tempSvg.setAttribute('width', String(w)); tempSvg.setAttribute('height', String(h)); tempSvg.setAttribute('viewBox', `0 0 ${w} ${h}`);
+        for (const shape of vectorShapes) tempSvg.appendChild(buildVectorShapeNode(shape, zoomRatio, false));
         const vecImg = await svgElementToImage(tempSvg, w, h);
         ctx.drawImage(vecImg, 0, 0, w, h);
       }
 
       for (const sItem of stickerItems) {
-        const def = STICKER_DEFS[sItem.key];
-        if (!def) continue;
+        const def = STICKER_DEFS[sItem.key]; if (!def) continue;
         const pos = relToPx(sItem.nx, sItem.ny);
         const svgEl = createStickerSvgElement(def, sItem.stickerScale || 1, zoomRatio);
         svgEl.setAttribute('xmlns', SVG_NS);
-        const sw = Number(svgEl.getAttribute('width')) || 68;
-        const sh = Number(svgEl.getAttribute('height')) || 68;
+        const sw = Number(svgEl.getAttribute('width')) || 68, sh = Number(svgEl.getAttribute('height')) || 68;
         const stImg = await svgElementToImage(svgEl, sw, sh);
         ctx.drawImage(stImg, pos.x, pos.y, sw, sh);
       }
 
       for (const item of textItems) {
         const pos = relToPx(item.nx, item.ny);
-        const boxW = Math.max(100, Math.round((item.nw || 0.18) * w));
-        const boxH = Math.max(46, Math.round((item.nh || 0.08) * h));
+        const boxW = Math.max(100, Math.round((item.nw || 0.18) * w)), boxH = Math.max(46, Math.round((item.nh || 0.08) * h));
         const fontPx = Math.max(8, Math.round((item.fontSize || 20) * zoomRatio));
-
         ctx.save();
-        ctx.fillStyle = 'rgba(255, 255, 255, 0.94)';
-        ctx.strokeStyle = '#1d4ed8';
-        ctx.lineWidth = Math.max(1, 1.5 * zoomRatio);
-        ctx.beginPath();
-        ctx.roundRect(pos.x, pos.y, boxW, boxH, 4);
-        ctx.fill();
-        ctx.stroke();
-
-        ctx.fillStyle = item.color || '#ff0000';
-        ctx.font = `bold ${fontPx}px ${FONT_FAMILY}`;
-        ctx.textBaseline = 'top';
-        const lineHeight = fontPx * 1.3;
-        const innerX = pos.x + padPx;
-        let innerY = pos.y + padPx;
-        const lines = String(item.text || '').split('\n');
-        for (const line of lines) {
-          ctx.fillText(line, innerX, innerY);
-          innerY += lineHeight;
-        }
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.94)'; ctx.strokeStyle = '#1d4ed8'; ctx.lineWidth = Math.max(1, 1.5 * zoomRatio);
+        ctx.beginPath(); ctx.roundRect(pos.x, pos.y, boxW, boxH, 4); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = item.color || '#ff0000'; ctx.font = `bold ${fontPx}px ${FONT_FAMILY}`; ctx.textBaseline = 'top';
+        const lineHeight = fontPx * 1.3, innerX = pos.x + padPx; let innerY = pos.y + padPx;
+        for (const line of String(item.text || '').split('\n')) { ctx.fillText(line, innerX, innerY); innerY += lineHeight; }
         ctx.restore();
       }
 
       drawWatermark(ctx, w, h, zoomRatio);
-
       const link = document.createElement('a');
       link.download = `TCM 中醫之五行圓運動_${formatFilenameTimestamp()}.png`;
       link.href = exp.toDataURL('image/png');
       link.click();
     }
 
-    downloadPngBtn?.addEventListener('click', () => {
-      exportAnnotatedPng().catch((err) => {
-        console.error('PNG 匯出失敗：', err);
-      });
-    });
-
+    downloadPngBtn?.addEventListener('click', () => { exportAnnotatedPng().catch((err) => console.error('PNG 匯出失敗：', err)); });
     initWordShapesPalette(); initStickerGroups(); initColorPalette(); setTool('none');
   </script>
 

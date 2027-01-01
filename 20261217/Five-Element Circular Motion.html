@@ -108,11 +108,6 @@
       color: #fff;
       border-color: #1d4ed8;
     }
-    input[type="range"] {
-      width: 52px;
-      vertical-align: middle;
-      cursor: pointer;
-    }
     .inline-group {
       display: inline-flex;
       align-items: center;
@@ -253,6 +248,13 @@
     #viewer-container { flex: 1; overflow: auto; padding: 0; text-align: left; }
     #viewer-container.hand-mode { cursor: grab; }
     #viewer-container.hand-mode.hand-grabbing { cursor: grabbing; user-select: none; }
+    #viewer-container.single-delete-mode,
+    #viewer-container.single-delete-mode .vector-shape-group,
+    #viewer-container.single-delete-mode .vector-sticker-item,
+    #viewer-container.single-delete-mode .floating-text-box,
+    #viewer-container.single-delete-mode .floating-text-editor {
+      cursor: not-allowed;
+    }
     #canvas-stack { position: relative; display: inline-block; margin: 0; box-shadow: 0 4px 16px rgba(0, 0, 0, 0.12); background: #fff; }
     #pdf-canvas { display: block; }
     #draw-canvas { position: absolute; top: 0; left: 0; touch-action: none; z-index: 3; }
@@ -277,17 +279,6 @@
     .shape-handle-scale { cursor: nwse-resize; }
     .shape-handle-rotate { cursor: crosshair; }
     .shape-handle-bulge { cursor: ns-resize; }
-    #eraser-cursor {
-      display: none;
-      position: absolute;
-      border: 1.5px solid #334155;
-      background: rgba(255, 255, 255, 0.28);
-      border-radius: 50%;
-      pointer-events: none;
-      transform: translate(-50%, -50%);
-      box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.85);
-      z-index: 9;
-    }
     #overlay-layer { position: absolute; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; overflow: hidden; z-index: 5; }
     #overlay-layer.text-placing { pointer-events: auto; cursor: crosshair; z-index: 8; }
     #text-draft-marquee { display: none; position: absolute; border: 1.5px dashed #1d4ed8; background: rgba(29, 78, 216, 0.12); pointer-events: none; z-index: 8; }
@@ -417,9 +408,8 @@
       </div>
 
       <span class="inline-group">
-        <button id="tool-eraser">橡皮擦</button>
-        <input type="range" id="eraser-size" min="8" max="60" value="20" title="橡皮擦大小" />
-        <span id="eraser-size-label">20</span>
+        <button id="tool-eraser" title="點擊單一圖案、貼紙或圖文框將其刪除">單物件清除</button>
+        <button id="draw-clear" title="清除畫面上所有圖案、貼紙與圖文框">全部物件清除</button>
       </span>
 
       <span class="toolbar-divider"></span>
@@ -468,7 +458,6 @@
       </label>
 
       <button id="draw-undo" disabled>復原</button>
-      <button id="draw-clear">清除</button>
     </div>
 
     <div class="toolbar sticker-bar">
@@ -480,7 +469,6 @@
         <canvas id="pdf-canvas" width="600" height="360"></canvas>
         <canvas id="draw-canvas" width="600" height="360"></canvas>
         <svg id="vector-draw-layer" width="600" height="360" viewBox="0 0 600 360" xmlns="http://www.w3.org/2000/svg"></svg>
-        <div id="eraser-cursor"></div>
         <div id="overlay-layer" style="width:600px;height:360px;">
           <div id="text-draft-marquee"></div>
         </div>
@@ -586,14 +574,12 @@
     const WORD_SHAPE_MAP = Object.fromEntries(ALL_WORD_SHAPES.map((item) => [item.id, item]));
 
     const STICKER_DEFS = {
-      // 五行
       wood: { key: 'wood', label: '木', shape: 'ring', fill: 'none', stroke: '#0000ff', textColor: '#0000ff' },
       fire_wuxing: { key: 'fire_wuxing', label: '火', shape: 'ring', fill: 'none', stroke: '#ff0000', textColor: '#ff0000' },
       earth: { key: 'earth', label: '土', shape: 'ring', fill: 'none', stroke: '#f5b800', textColor: '#f5b800' },
       metal: { key: 'metal', label: '金', shape: 'ring', fill: 'none', stroke: '#b3b3b3', textColor: '#b3b3b3' },
       water: { key: 'water', label: '水', shape: 'ring', fill: 'none', stroke: '#000000', textColor: '#000000' },
 
-      // 外因：風、寒、暑、熱、濕、燥、火、細菌、病毒
       wind: { key: 'wind', label: '風', shape: 'circle', fill: '#00f0ff', stroke: '#0284c7', textColor: '#0f172a' },
       cold: { key: 'cold', label: '寒', shape: 'circle', fill: '#1d4ed8', stroke: '#1e3a8a', textColor: '#ffffff' },
       summer: { key: 'summer', label: '暑', shape: 'circle', fill: '#e879f9', stroke: '#a21caf', textColor: '#ffffff' },
@@ -604,7 +590,6 @@
       bacteria: { key: 'bacteria', label: '細菌', shape: 'oval', fill: '#fef3c7', stroke: '#b45309', textColor: '#78350f' },
       virus: { key: 'virus', label: '病毒', shape: 'oval', fill: '#ede9fe', stroke: '#6d28d9', textColor: '#4c1d95' },
 
-      // 內因（預設收合）
       neiyin_buzu: { key: 'neiyin_buzu', label: '不足', shape: 'oval', fill: '#e0f2fe', stroke: '#0284c7', textColor: '#0369a1' },
       neiyin_tuo: { key: 'neiyin_tuo', label: '脫', shape: 'circle', fill: '#f1f5f9', stroke: '#475569', textColor: '#1e293b' },
       neiyin_xian: { key: 'neiyin_xian', label: '陷', shape: 'circle', fill: '#dbeafe', stroke: '#2563eb', textColor: '#1d4ed8' },
@@ -625,7 +610,6 @@
       neiyin_chuxue: { key: 'neiyin_chuxue', label: '出血', shape: 'oval', fill: '#b91c1c', stroke: '#7f1d1d', textColor: '#ffffff' },
       neiyin_zhengjiajiju: { key: 'neiyin_zhengjiajiju', label: '癥瘕積聚', shape: 'oval_wide', fill: '#3b0764', stroke: '#6b21a8', textColor: '#f3e8ff' },
 
-      // 情志（1 字圓形、2 字橢圓形）
       qingzhi_nu: { key: 'qingzhi_nu', label: '怒', shape: 'circle', fill: '#e11d48', stroke: '#9f1239', textColor: '#ffffff' },
       qingzhi_xi: { key: 'qingzhi_xi', label: '喜', shape: 'circle', fill: '#f59e0b', stroke: '#b45309', textColor: '#ffffff' },
       qingzhi_si: { key: 'qingzhi_si', label: '思', shape: 'circle', fill: '#10b981', stroke: '#047857', textColor: '#ffffff' },
@@ -664,6 +648,7 @@
     ];
 
     const ARC_OR_CURVE_KINDS = new Set(['arc_curve', 'arc_arrow', 'arc_dbl', 'curve']);
+    const SINGLE_ERASER_SIZE = 24;
 
     window.__APP_STATE__ = window.__APP_STATE__ || { scale: BASE_SCALE };
 
@@ -718,7 +703,6 @@
     const wordShapesTrigger = document.getElementById('word-shapes-trigger');
     const wordShapesPopover = document.getElementById('word-shapes-popover');
     const wordActiveIcon = document.getElementById('word-active-icon');
-    const eraserCursorEl = document.getElementById('eraser-cursor');
     const overlayLayerEl = document.getElementById('overlay-layer');
     const textDraftMarqueeEl = document.getElementById('text-draft-marquee');
     const stickerGroupsEl = document.getElementById('sticker-groups');
@@ -730,8 +714,6 @@
     const lineStyleSelect = document.getElementById('line-style');
     const lineWidthSelect = document.getElementById('line-width');
     const fontSizeInput = document.getElementById('font-size');
-    const eraserSizeInput = document.getElementById('eraser-size');
-    const eraserSizeLabel = document.getElementById('eraser-size-label');
     const undoBtn = document.getElementById('draw-undo');
     const clearBtn = document.getElementById('draw-clear');
     const downloadPngBtn = document.getElementById('download-png');
@@ -1195,7 +1177,7 @@
         const node = buildVectorShapeNode(shape, getZoomRatio(), true);
         node.addEventListener('pointerdown', (e) => {
           if (activeTool === 'eraser') {
-            e.stopPropagation(); pushUndoState();
+            e.stopPropagation(); e.preventDefault(); pushUndoState();
             vectorShapes = vectorShapes.filter((s) => s.id !== shape.id);
             if (selectedShapeId === shape.id) selectedShapeId = null;
             renderVectorShapes(); return;
@@ -1409,7 +1391,7 @@
 
         let resizeSnapshotPending = false, resizePointerId = null;
         rh.addEventListener('pointerdown', (e) => {
-          if (activeTool === 'hand') return; e.stopPropagation(); e.preventDefault();
+          if (activeTool === 'hand' || activeTool === 'eraser') return; e.stopPropagation(); e.preventDefault();
           selectedStickerId = sItem.id; selectedTextId = null; editingTextId = null; selectedShapeId = null;
           resizingStickerId = sItem.id; resizePointerId = e.pointerId; resizeSnapshotPending = true;
           stickerResizeStartX = e.clientX; stickerResizeStartY = e.clientY; stickerResizeStartScale = Number(sItem.stickerScale || 1);
@@ -1433,7 +1415,14 @@
 
         let dragSnapshotPending = false, dragPointerId = null;
         wrap.addEventListener('pointerdown', (e) => {
-          if (activeTool === 'hand' || resizingStickerId === sItem.id || e.target === rh || e.target === del) return;
+          if (activeTool === 'hand') return;
+          if (activeTool === 'eraser') {
+            e.stopPropagation(); e.preventDefault(); pushUndoState();
+            stickerItems = stickerItems.filter((x) => x.id !== sItem.id);
+            if (selectedStickerId === sItem.id) selectedStickerId = null;
+            renderOverlays(true); return;
+          }
+          if (resizingStickerId === sItem.id || e.target === rh || e.target === del) return;
           e.stopPropagation(); e.preventDefault();
           const wasSelected = selectedStickerId === sItem.id;
           selectedStickerId = sItem.id; selectedTextId = null; editingTextId = null; selectedShapeId = null;
@@ -1476,7 +1465,17 @@
         ta.className = 'floating-text-editor'; ta.placeholder = '直接在此輸入文字...'; ta.value = item.text || '';
         ta.style.color = item.color; ta.style.fontSize = `${Math.max(8, Math.round(item.fontSize * zoomRatio))}px`;
         ta.addEventListener('input', () => { item.text = ta.value; });
-        ta.addEventListener('pointerdown', (e) => { if (activeTool === 'hand') return; e.stopPropagation(); selectedTextId = item.id; editingTextId = item.id; selectedStickerId = null; selectedShapeId = null; box.classList.add('selected', 'editing'); });
+        ta.addEventListener('pointerdown', (e) => {
+          if (activeTool === 'hand') return;
+          if (activeTool === 'eraser') {
+            e.stopPropagation(); e.preventDefault(); pushUndoState();
+            textItems = textItems.filter((t) => t.id !== item.id);
+            if (editingTextId === item.id) editingTextId = null;
+            if (selectedTextId === item.id) selectedTextId = null;
+            renderOverlays(true); return;
+          }
+          e.stopPropagation(); selectedTextId = item.id; editingTextId = item.id; selectedStickerId = null; selectedShapeId = null; box.classList.add('selected', 'editing');
+        });
         ta.addEventListener('keydown', (e) => { if (e.key === 'Escape') { e.preventDefault(); commitTextareaValue(box, ta, item); editingTextId = null; setTool('none'); renderOverlays(true); } });
         ta.addEventListener('blur', () => { commitTextareaValue(box, ta, item); if (editingTextId === item.id) editingTextId = null; box.classList.remove('editing'); });
         box.appendChild(ta);
@@ -1489,12 +1488,20 @@
         del.addEventListener('click', (e) => { e.stopPropagation(); pushUndoState(); textItems = textItems.filter((t) => t.id !== item.id); if (editingTextId === item.id) editingTextId = null; if (selectedTextId === item.id) selectedTextId = null; renderOverlays(true); });
         actions.appendChild(del); box.appendChild(actions);
 
-        rh.addEventListener('pointerdown', (e) => { e.stopPropagation(); pushUndoState(); resizingTextId = item.id; textResizeStartX = e.clientX; textResizeStartY = e.clientY; textResizeStartW = box.offsetWidth; textResizeStartH = box.offsetHeight; rh.setPointerCapture(e.pointerId); });
+        rh.addEventListener('pointerdown', (e) => { if (activeTool === 'eraser') return; e.stopPropagation(); pushUndoState(); resizingTextId = item.id; textResizeStartX = e.clientX; textResizeStartY = e.clientY; textResizeStartW = box.offsetWidth; textResizeStartH = box.offsetHeight; rh.setPointerCapture(e.pointerId); });
         rh.addEventListener('pointermove', (e) => { if (resizingTextId !== item.id) return; const nextW = Math.max(100, textResizeStartW + (e.clientX - textResizeStartX)); const nextH = Math.max(46, textResizeStartH + (e.clientY - textResizeStartY)); item.nw = nextW / w; item.nh = nextH / h; box.style.width = `${nextW}px`; box.style.height = `${nextH}px`; });
         rh.addEventListener('pointerup', () => { resizingTextId = null; });
-        box.addEventListener('dblclick', (e) => { e.stopPropagation(); selectedTextId = item.id; editingTextId = item.id; renderOverlays(true); });
+        box.addEventListener('dblclick', (e) => { if (activeTool === 'eraser') return; e.stopPropagation(); selectedTextId = item.id; editingTextId = item.id; renderOverlays(true); });
         box.addEventListener('pointerdown', (e) => {
-          if (activeTool === 'hand' || resizingTextId === item.id) return; e.stopPropagation(); selectedTextId = item.id; selectedStickerId = null; selectedShapeId = null; renderVectorShapes();
+          if (activeTool === 'hand') return;
+          if (activeTool === 'eraser') {
+            e.stopPropagation(); e.preventDefault(); pushUndoState();
+            textItems = textItems.filter((t) => t.id !== item.id);
+            if (editingTextId === item.id) editingTextId = null;
+            if (selectedTextId === item.id) selectedTextId = null;
+            renderOverlays(true); return;
+          }
+          if (resizingTextId === item.id) return; e.stopPropagation(); selectedTextId = item.id; selectedStickerId = null; selectedShapeId = null; renderVectorShapes();
           pushUndoState(); draggingTextId = item.id; const r = overlayLayerEl.getBoundingClientRect(), cur = relToPx(item.nx, item.ny);
           textDragOffsetX = e.clientX - r.left - cur.x; textDragOffsetY = e.clientY - r.top - cur.y; box.setPointerCapture(e.pointerId);
         });
@@ -1562,8 +1569,9 @@
       eraserBtn?.classList.toggle('active', toolName === 'eraser'); handTopBtn?.classList.toggle('active', toolName === 'hand');
       updateWordShapeSelectionUI(); vectorDrawLayerEl.classList.toggle('drawing-active', toolName === 'shape');
       overlayLayerEl.classList.toggle('text-placing', toolName === 'text'); drawCanvas.style.pointerEvents = toolName === 'eraser' ? 'auto' : 'none';
-      viewerContainerEl?.classList.toggle('hand-mode', toolName === 'hand'); eraserCursorEl.style.display = 'none';
-      vectorDrawLayerEl.style.cursor = toolName === 'shape' ? 'crosshair' : 'default';
+      viewerContainerEl?.classList.toggle('hand-mode', toolName === 'hand');
+      viewerContainerEl?.classList.toggle('single-delete-mode', toolName === 'eraser');
+      vectorDrawLayerEl.style.cursor = toolName === 'shape' ? 'crosshair' : (toolName === 'eraser' ? 'not-allowed' : 'default');
     }
     noneBtn?.addEventListener('click', () => setTool('none')); eraserBtn?.addEventListener('click', () => setTool('eraser'));
     handTopBtn?.addEventListener('click', () => setTool(activeTool === 'hand' ? 'none' : 'hand'));
@@ -1608,17 +1616,21 @@
     vectorDrawLayerEl.addEventListener('pointercancel', finishVectorDrawing);
 
     let isErasing = false;
-    drawCanvas.addEventListener('pointerdown', (e) => { if (activeTool !== 'eraser') return; const { x, y } = getStackCoords(e, drawCanvas); pushUndoState(); isErasing = true; drawCanvas.setPointerCapture(e.pointerId); drawCtx.beginPath(); drawCtx.moveTo(x, y); });
-    drawCanvas.addEventListener('pointermove', (e) => {
-      const { x, y } = getStackCoords(e, drawCanvas); const sz = Number(eraserSizeInput?.value || 20);
-      eraserCursorEl.style.width = `${sz}px`; eraserCursorEl.style.height = `${sz}px`; eraserCursorEl.style.left = `${x}px`; eraserCursorEl.style.top = `${y}px`; eraserCursorEl.style.display = 'block';
-      if (!isErasing || activeTool !== 'eraser') return;
-      drawCtx.save(); drawCtx.globalCompositeOperation = 'destination-out'; drawCtx.lineWidth = sz; drawCtx.lineCap = 'round'; drawCtx.lineTo(x, y); drawCtx.stroke(); drawCtx.restore();
+    drawCanvas.addEventListener('pointerdown', (e) => {
+      if (activeTool !== 'eraser') return;
+      const { x, y } = getStackCoords(e, drawCanvas);
+      pushUndoState(); isErasing = true; drawCanvas.setPointerCapture(e.pointerId);
+      drawCtx.save(); drawCtx.globalCompositeOperation = 'destination-out'; drawCtx.lineWidth = SINGLE_ERASER_SIZE; drawCtx.lineCap = 'round';
+      drawCtx.beginPath(); drawCtx.moveTo(x, y); drawCtx.lineTo(x + 0.01, y); drawCtx.stroke(); drawCtx.restore();
     });
-    drawCanvas.addEventListener('pointerleave', () => { eraserCursorEl.style.display = 'none'; });
+    drawCanvas.addEventListener('pointermove', (e) => {
+      if (!isErasing || activeTool !== 'eraser') return;
+      const { x, y } = getStackCoords(e, drawCanvas);
+      drawCtx.save(); drawCtx.globalCompositeOperation = 'destination-out'; drawCtx.lineWidth = SINGLE_ERASER_SIZE; drawCtx.lineCap = 'round';
+      drawCtx.lineTo(x, y); drawCtx.stroke(); drawCtx.restore();
+    });
     drawCanvas.addEventListener('pointerup', () => { isErasing = false; });
 
-    eraserSizeInput?.addEventListener('input', () => { if (eraserSizeLabel) eraserSizeLabel.textContent = eraserSizeInput.value; });
     toggleSidebarBtn?.addEventListener('click', () => sidebarEl?.classList.toggle('collapsed'));
 
     function svgElementToImage(svgEl, width, height) {

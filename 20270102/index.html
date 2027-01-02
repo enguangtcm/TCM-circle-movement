@@ -1792,16 +1792,20 @@
         title: '五行圓運動生理圖',
         url: '../chart.pdf',
         defaultCollapsed: false,
+        hiddenNumbers: [90, 16, 54],
+        sortMode: 'numeric',
       },
       {
         id: 'qi-blood-fluid',
         title: '氣血津液變化圖',
         url: '../qi-blood-fluid.pdf',
         defaultCollapsed: true,
+        hiddenNumbers: [],
+        sortMode: 'explicit',
+        layerOrder: ['氣血津液-變化', '氣血津液-病理'],
       },
     ];
 
-    const HIDDEN_NUMBERS = [90, 16, 54];
     const catalogListEl = document.getElementById('catalog-list');
     const zoomLabelEl = document.getElementById('zoom-label');
     const canvas = document.getElementById('pdf-canvas'), ctx = canvas.getContext('2d');
@@ -1825,42 +1829,97 @@
       }])
     );
 
+    function normalizeLayerLabel(name) {
+      return String(name || '')
+        .replace(/[０-９]/g, (c) => String.fromCharCode(c.charCodeAt(0) - 0xfee0))
+        .trim();
+    }
+
     function extractLeadingNumber(name) {
-      const m = String(name || '').replace(/[０-９]/g, (c) => String.fromCharCode(c.charCodeAt(0) - 0xfee0)).trim().match(/^(\d+)/);
+      const m = normalizeLayerLabel(name).match(/^(\d+)/);
       return m ? parseInt(m[1], 10) : Number.MAX_SAFE_INTEGER;
     }
-    function isHiddenLayer(name) { return HIDDEN_NUMBERS.includes(extractLeadingNumber(name)); }
+
+    function isHiddenLayer(name, hiddenNumbers = []) {
+      if (!hiddenNumbers.length) return false;
+      return hiddenNumbers.includes(extractLeadingNumber(name));
+    }
+
+    function sortGroupIds(groupIds, groups, chartItem) {
+      const sortMode = chartItem.sortMode || 'numeric';
+      const layerOrder = (chartItem.layerOrder || []).map((x) => normalizeLayerLabel(x));
+
+      return [...groupIds].sort((a, b) => {
+        const nameA = normalizeLayerLabel(groups?.[a]?.name || a);
+        const nameB = normalizeLayerLabel(groups?.[b]?.name || b);
+
+        if (sortMode === 'explicit' && layerOrder.length) {
+          const idxA = layerOrder.indexOf(nameA);
+          const idxB = layerOrder.indexOf(nameB);
+          if (idxA !== -1 && idxB !== -1) return idxA - idxB;
+          if (idxA !== -1) return -1;
+          if (idxB !== -1) return 1;
+        }
+
+        const numA = extractLeadingNumber(nameA);
+        const numB = extractLeadingNumber(nameB);
+        if (numA !== numB) return numA - numB;
+
+        return nameA.localeCompare(nameB, 'zh-Hant');
+      });
+    }
 
     async function ensureChartLoaded(chartItem) {
       const st = chartStateMap.get(chartItem.id);
       if (!st || st.loaded) return st;
+
       if (!pdfjsLib) {
         const url = 'https://cdn.jsdelivr.net/npm/pdfjs-dist@4.6.82/build/pdf.min.mjs';
         pdfjsLib = await import(url);
         pdfjsLib.GlobalWorkerOptions.workerSrc = url.replace('/pdf.min.mjs', '/pdf.worker.min.mjs');
       }
+
+      const hiddenNumbers = chartItem.hiddenNumbers || [];
+
       try {
-        const doc = await pdfjsLib.getDocument(chartItem.url).promise;
+        const loadingTask = pdfjsLib.getDocument(chartItem.url);
+        const doc = await Promise.race([
+          loadingTask.promise,
+          new Promise((_, reject) => setTimeout(() => reject(new Error('載入逾時')), 15000)),
+        ]);
+
         let occ = null;
-        try { occ = await doc.getOptionalContentConfig(); } catch (_) { occ = null; }
+        try {
+          occ = await doc.getOptionalContentConfig();
+        } catch (ocErr) {
+          console.warn(`讀取圖層失敗 (${chartItem.title}):`, ocErr);
+          occ = null;
+        }
+
         const visibleIds = [];
         if (occ) {
           const groups = occ.getGroups();
           if (groups) {
             for (const [gid, g] of Object.entries(groups)) {
-              if (isHiddenLayer(g.name || gid)) occ.setVisibility(gid, false);
-            }
-            for (const [gid, g] of Object.entries(groups)) {
-              if (!isHiddenLayer(g.name || gid)) visibleIds.push(gid);
+              const label = g?.name || gid;
+              if (isHiddenLayer(label, hiddenNumbers)) {
+                occ.setVisibility(gid, false);
+              } else {
+                visibleIds.push(gid);
+              }
             }
           }
+          st.visibleGroupIds = sortGroupIds(visibleIds, groups, chartItem);
+        } else {
+          st.visibleGroupIds = [];
         }
+
         st.pdfDoc = doc;
         st.optionalContentConfig = occ;
-        st.visibleGroupIds = visibleIds;
         st.error = '';
         st.loaded = true;
       } catch (err) {
+        console.error(`PDF 載入失敗 (${chartItem.url}):`, err);
         st.error = `載入失敗（請確認 ${chartItem.url}）`;
         st.loaded = true;
       }
@@ -1899,6 +1958,7 @@
           activeChartId = chart.id;
           st.collapsed = false;
           window.__APP_STATE__.activeChartTitle = chart.title;
+          renderCatalogUI();
           await ensureChartLoaded(chart);
           activePdfDoc = st.pdfDoc;
           activeOptionalContentConfig = st.optionalContentConfig;
